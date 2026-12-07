@@ -23,15 +23,15 @@
       <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6">
           <div class="about-story-image">
-            <img src="../assets/imgHome.png" alt="The garden veranda at Casa Eskenita">
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
             <div class="about-story-caption">Family-run, locally loved</div>
           </div>
         </div>
         <div class="col-lg-6">
           <p class="eyebrow">Our story</p>
           <h2>A warm welcome, <em>every stay</em></h2>
-          <p class="section-copy">Casa Eskenita is a family-run guesthouse in Batangas, created for guests looking for a restful and welcoming place to stay.</p>
-          <p class="section-copy">Whether you are visiting family, travelling for work, or taking a break from the city, our cozy rooms and garden setting offer a comfortable place to settle in. We believe a good stay starts with simple comforts and the feeling of being treated like family.</p>
+          <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, Batangas, welcoming guests looking for a comfortable place to stay.</p>
+          <p class="section-copy">Whether you are visiting family, travelling for work, or exploring the city, our cozy rooms offer a comfortable place to settle in. We believe a good stay starts with simple comforts and the feeling of being treated like family.</p>
           <a class="pill pill-green mt-4" href="rooms.php">Explore our rooms <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
         </div>
       </div>
@@ -44,15 +44,15 @@
         <div class="col-sm-6 col-lg-3">
           <article class="highlight highlight-dark">
             <div class="highlight-top"><img src="../assets/imgIcon10.svg" alt=""><span>01</span></div>
-            <h3>Garden setting</h3>
-            <p>Enjoy a quiet moment surrounded by greenery.</p>
+            <h3>A comfortable place to stay</h3>
+            <p>Settle into a cozy, home-like space.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
           <article class="highlight">
-            <div class="highlight-top"><img src="../assets/imgIcon11.svg" alt=""><span>02</span></div>
-            <h3>Breakfast on the veranda</h3>
-            <p>Start the day with Filipino breakfast and barako coffee.</p>
+            <div class="highlight-top"><img src="../assets/imgIcon18.svg" alt=""><span>02</span></div>
+            <h3>Free amenities</h3>
+            <p>Complimentary shampoo, body wash, and towels are available, subject to stock.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -65,8 +65,8 @@
         <div class="col-sm-6 col-lg-3">
           <article class="highlight">
             <div class="highlight-top"><img src="../assets/imgIcon13.svg" alt=""><span>04</span></div>
-            <h3>Secure parking</h3>
-            <p>Gated on-site parking is available for staying guests.</p>
+            <h3>Free parking</h3>
+            <p>Free parking is available for guests.</p>
           </article>
         </div>
       </div>
@@ -90,8 +90,8 @@
         <div class="col-md-6">
           <div class="row g-3">
             <div class="col-6">
-              <figure class="about-gallery-small"><img src="../assets/imgHome.png" alt="Garden veranda">
-                <figcaption>Garden veranda</figcaption>
+              <figure class="about-gallery-small"><img src="../assets/imgImageFamilyRoom.png" alt="Example of a guest room">
+                <figcaption>A place to unwind</figcaption>
               </figure>
             </div>
             <div class="col-6">
@@ -122,7 +122,6 @@
           <p class="section-copy">Brgy. San Rafael, Sto. Tomas City, Batangas</p>
           <div class="visit-details">
             <div><span>Front desk</span><strong>Open 24 hours, daily</strong></div>
-            <div><span>Breakfast</span><strong>6:30 AM – 10:00 AM, daily</strong></div>
             <div><span>Check-in / Check-out</span><strong>2:00 PM / 12:00 NN</strong></div>
           </div>
           <p class="map-note">The map shows the San Rafael area. Contact us for the exact location and directions.</p>

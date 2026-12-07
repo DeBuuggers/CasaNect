@@ -52,60 +52,48 @@
       <div class="row g-4 g-lg-5 align-items-stretch">
         <div class="col-lg-5">
           <div class="about-photo">
-            <img src="../assets/imgHome.png" alt="Garden veranda">
-            <div class="about-caption">
-              <img src="../assets/imgIcon10.svg" alt="">
-              <div>
-                <strong>Family-run, locally loved</strong>
-                <br>
-                <span>Hosted by people who treat you like kin.</span>
-              </div>
-            </div>
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
           </div>
         </div>
         <div class="col-lg-7">
           <p class="eyebrow">Property highlights</p>
           <h2>Your comfort <em>begins</em> here</h2>
-          <p class="section-copy">Casa Eskenita is a guesthouse built for restful stays, whether you are visiting relatives, travelling for work, or simply taking a break from the city.</p>
+          <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, offering cozy rooms and a welcoming place to stay for work, travel, or time with family.</p>
           <div class="row g-3 mt-4">
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <img src="../assets/imgIcon10.svg" alt="">
-                  <span>01</span>
+                  <svg class="highlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V21h13V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
                 </div>
-                <h3>Quiet garden setting</h3>
-                <p>Wake up to birdsong and greenery, minutes from the town proper.</p>
+                <h3>A comfortable place to stay</h3>
+                <p>Relax in a cozy, home-like space during your visit.</p>
               </article>
             </div>
             <div class="col-sm-6">
-              <article class="highlight">
+              <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <img src="../assets/imgIcon11.svg" alt="">
-                  <span>02</span>
+                  <svg class="highlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Z"></path><path d="M10 13h4m-2-2v4"></path></svg>
                 </div>
-                <h3>Breakfast included</h3>
-                <p>Filipino breakfast and barako coffee served daily on the veranda.</p>
+                <h3>Free Amenities</h3>
+                <p>Enjoy complimentary shampoo, body wash, and towels, subject to availability.</p>
               </article>
             </div>
             <div class="col-sm-6">
-              <article class="highlight">
+              <article class="highlight highlight-dark">
                 <div class="highlight-top">
                   <img src="../assets/imgIcon12.svg" alt="">
-                  <span>03</span>
                 </div>
-                <h3>Fast, free Wi-Fi</h3>
-                <p>Reliable fiber connection in every room and common area.</p>
+                <h3>Free Wi-Fi</h3>
+                <p>Stay connected with complimentary Wi-Fi during your stay.</p>
               </article>
             </div>
             <div class="col-sm-6">
-              <article class="highlight">
+              <article class="highlight highlight-dark">
                 <div class="highlight-top">
                   <img src="../assets/imgIcon13.svg" alt="">
-                  <span>04</span>
                 </div>
-                <h3>Free secure parking</h3>
-                <p>Gated on-site parking with CCTV for all staying guests.</p>
+                <h3>Free Parking</h3>
+                <p>Enjoy complimentary parking during your stay, making it easier to come and go at your convenience.</p>
               </article>
             </div>
           </div>
@@ -175,16 +163,16 @@
           </h2>
         </div>
         <div class="col-md-4">
-          <p class="section-copy">From our sunlit rooms to the garden veranda, every corner is made for slowing down.</p>
+          <p class="section-copy">Explore our cozy rooms and find a comfortable place to stay.</p>
         </div>
       </div>
       <div class="row g-3">
         <div class="col-lg-6">
           <figure class="gallery-main">
-            <img src="../assets/imgHome.png" alt="Garden veranda">
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
             <figcaption>
-              <strong>Garden Veranda</strong>
-              <br>Breakfast daily, 6:30 to 10:00 AM
+              <strong>Cozy rooms</strong>
+              <br>A welcoming place to stay
             </figcaption>
           </figure>
         </div>
@@ -252,9 +240,9 @@
               <span class="eyebrow">Update</span>
             </div>
             <div>
-              <p class="eyebrow muted">Posted this week</p>
-              <h3>Our garden veranda is now open for breakfast</h3>
-              <p>Start your mornings with brewed barako coffee and a classic silog plate served from 6:30 to 10:00 AM.</p>
+              <p class="eyebrow muted">Guest information</p>
+              <h3>Comforts for your stay</h3>
+              <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
             </div>
           </article>
           <article class="news-card">

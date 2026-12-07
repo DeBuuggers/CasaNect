@@ -2313,3 +2313,42 @@ footer {
   transform: scale(1.05);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
 }
+
+.about-photo,
+.highlight {
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.about-photo:hover {
+  transform: translateX(6px) rotate(1deg);
+  box-shadow: 0 16px 30px rgba(31, 59, 44, .15);
+}
+
+.highlight:hover {
+  transform: translateX(6px) rotate(1deg);
+  box-shadow: 0 16px 30px rgba(31, 59, 44, .15);
+}
+
+.about-photo {
+  border-radius: 28px;
+}
+
+
+.highlight-top .highlight-icon {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  background: white;
+  color: #1f3b2c;
+}
+
+.highlight-dark .highlight-top .highlight-icon {
+  background: rgba(255, 255, 255, .1);
+  color: white;
+}
+
+.highlight-dark .highlight-top img {
+  background: transparent;
+  filter: brightness(0) invert(1);
+}
