@@ -81,7 +81,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <img src="../assets/imgIcon12.svg" alt="">
+                  <span class="highlight-icon-circle"><img src="../assets/imgIcon12.svg" alt=""></span>
                 </div>
                 <h3>Free Wi-Fi</h3>
                 <p>Stay connected with complimentary Wi-Fi during your stay.</p>
@@ -90,7 +90,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <img src="../assets/imgIcon13.svg" alt="">
+                  <span class="highlight-icon-circle"><img src="../assets/imgIcon13.svg" alt=""></span>
                 </div>
                 <h3>Free Parking</h3>
                 <p>Enjoy complimentary parking during your stay, making it easier to come and go at your convenience.</p>

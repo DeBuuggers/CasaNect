@@ -2352,3 +2352,19 @@ footer {
   background: transparent;
   filter: brightness(0) invert(1);
 }
+
+.highlight .highlight-icon-circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  opacity: 1;
+}
+
+.highlight .highlight-icon-circle img {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
