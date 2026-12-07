@@ -50,7 +50,7 @@
     </section>
     <section id="about" class="section-space">
       <div class="row g-4 g-lg-5 align-items-stretch">
-        <div class="col-lg-5">
+        <div class="col-lg-5 d-none d-lg-block">
           <div class="about-photo">
             <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
           </div>
@@ -59,6 +59,9 @@
           <p class="eyebrow">Property highlights</p>
           <h2>Your comfort <em>begins</em> here</h2>
           <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, offering cozy rooms and a welcoming place to stay for work, travel, or time with family.</p>
+          <div class="about-photo about-photo-mobile d-lg-none mt-4">
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
+          </div>
           <div class="row g-3 mt-4">
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
@@ -106,52 +109,62 @@
         <h2>Choose your <em>room</em></h2>
         <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
       </div>
-      <p class="rooms-note mb-4">Rates shown are per night for 1–2 overnight stays. Photos are illustrative.</p>
-      <div class="row g-3">
-        <div class="col-sm-6 col-lg-3">
-          <article class="room">
-            <div class="room-image"><img src="../assets/imgImageStandardQueen.png" alt="Example of Standard Room"><span>Room 102</span></div>
-            <div class="room-body">
-              <h3>Standard Room</h3>
-              <p>Up to 3 guests</p>
-              <div class="tags"><span>2 guests included</span><span>Wi-Fi</span></div>
-              <div class="room-price"><strong>&#8369;1,450</strong> / night <a href="booking.php?room=102" aria-label="Book room 102">Book</a></div>
-            </div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-          <article class="room">
-            <div class="room-image"><img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe"><span>Room 101</span></div>
-            <div class="room-body">
-              <h3>Standard Deluxe</h3>
-              <p>Up to 5 guests</p>
-              <div class="tags"><span>2 guests included</span><span>Wi-Fi</span></div>
-              <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=101" aria-label="Book room 101">Book</a></div>
-            </div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-          <article class="room">
-            <div class="room-image"><img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe"><span>Room 103</span></div>
-            <div class="room-body">
-              <h3>Standard Deluxe</h3>
-              <p>Up to 5 guests</p>
-              <div class="tags"><span>2 guests included</span><span>Wi-Fi</span></div>
-              <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=103" aria-label="Book room 103">Book</a></div>
-            </div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-          <article class="room">
-            <div class="room-image"><img src="../assets/imgImageEskenitaSuite.png" alt="Example of Garden Suite"><span>Room 108</span></div>
-            <div class="room-body">
-              <h3>Garden Suite</h3>
-              <p>Up to 3 guests</p>
-              <div class="tags"><span>2 guests included</span><span>Wi-Fi</span></div>
-              <div class="room-price"><strong>&#8369;1,950</strong> / night <a href="booking.php?room=108" aria-label="Book room 108">Book</a></div>
-            </div>
-          </article>
-        </div>
+      <div class="featured-rooms-scroll" role="region" aria-label="Featured rooms, scroll horizontally" tabindex="0">
+        <article class="room featured-room-card">
+          <div class="room-image">
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of Standard Room">
+            <span>Standard Room</span>
+          </div>
+          <div class="room-body">
+            <h3>Room 102</h3>
+            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
+            <div class="room-price"><strong>&#8369;1,450</strong> / night <a href="booking.php?room=102" aria-label="Book room 102">Book</a></div>
+          </div>
+        </article>
+        <article class="room featured-room-card">
+          <div class="room-image">
+            <img src="../assets/imgImageStandardQueen.png" alt="Example of Standard Room">
+            <span>Standard Room</span>
+          </div>
+          <div class="room-body">
+            <h3>Room 104</h3>
+            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
+            <div class="room-price"><strong>&#8369;1,450</strong> / night <a href="booking.php?room=104" aria-label="Book room 104">Book</a></div>
+          </div>
+        </article>
+        <article class="room featured-room-card">
+          <div class="room-image">
+            <img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
+            <span>Standard Deluxe</span>
+          </div>
+          <div class="room-body">
+            <h3>Room 101</h3>
+            <div class="tags"><span>Up to 5 guests</span><span>Free Amenities</span></div>
+            <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=101" aria-label="Book room 101">Book</a></div>
+          </div>
+        </article>
+        <article class="room featured-room-card">
+          <div class="room-image">
+            <img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
+            <span>Standard Deluxe</span>
+          </div>
+          <div class="room-body">
+            <h3>Room 103</h3>
+            <div class="tags"><span>Up to 5 guests</span><span>Free Amenities</span></div>
+            <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=103" aria-label="Book room 103">Book</a></div>
+          </div>
+        </article>
+        <article class="room featured-room-card">
+          <div class="room-image">
+            <img src="../assets/imgImageEskenitaSuite.png" alt="Example of Garden Suite">
+            <span>Garden Suite</span>
+          </div>
+          <div class="room-body">
+            <h3>Room 108</h3>
+            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
+            <div class="room-price"><strong>&#8369;1,950</strong> / night <a href="booking.php?room=108" aria-label="Book room 108">Book</a></div>
+          </div>
+        </article>
       </div>
     </section>
     <section class="section-space">
