@@ -121,6 +121,19 @@ function updatePasswordFeedback() {
 }
 
 if (signupPassword && signupConfirm) {
+  [[signupPassword, '#password-requirements'], [signupConfirm, '#password-match']].forEach(([input, selector]) => {
+    const field = input.closest('.auth-field');
+    const feedback = document.querySelector(selector);
+    field.addEventListener('focusin', () => {
+      feedback.classList.add('is-visible');
+      feedback.setAttribute('aria-hidden', 'false');
+    });
+    field.addEventListener('focusout', (event) => {
+      if (field.contains(event.relatedTarget)) return;
+      feedback.classList.remove('is-visible');
+      feedback.setAttribute('aria-hidden', 'true');
+    });
+  });
   signupPassword.addEventListener('input', updatePasswordFeedback);
   signupConfirm.addEventListener('input', updatePasswordFeedback);
   updatePasswordFeedback();

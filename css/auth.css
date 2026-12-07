@@ -479,3 +479,60 @@
   padding-inline: 20px;
   text-align: center;
 }
+
+.admin-auth .admin-welcome {
+  align-items: center;
+  padding: clamp(36px, 5vw, 64px);
+  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../assets/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+}
+
+.admin-auth .admin-welcome .auth-brand-logo {
+  display: block;
+  width: min(100%, 280px);
+  margin: 0 0 12px -24px;
+}
+
+.admin-auth .admin-welcome .auth-brand-logo img {
+  width: 100%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .85)) drop-shadow(0 8px 14px rgba(0, 0, 0, .7));
+}
+
+.admin-auth .admin-welcome h2 {
+  font-size: clamp(2.5rem, 3.6vw, 3.75rem);
+  line-height: 1.08;
+}
+
+.admin-auth .auth-submit {
+  justify-content: center;
+  padding-inline: 20px;
+  text-align: center;
+}
+
+.password-requirements,
+.password-match {
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: max-height .3s ease, margin-top .3s ease, opacity .25s ease, transform .3s ease;
+}
+
+.password-requirements.is-visible {
+  max-height: 100px;
+  margin-top: 11px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.password-match.is-visible {
+  max-height: 50px;
+  margin-top: 10px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.auth-shell.reduce-motion .password-requirements,
+.auth-shell.reduce-motion .password-match {
+  transition: none;
+}
