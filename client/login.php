@@ -23,7 +23,7 @@
           <div class="auth-form-wrap" id="auth-form-wrap">
             <section id="login-view" aria-labelledby="login-heading">
               <p class="auth-eyebrow">Your stay starts here</p>
-              <h1 id="login-heading">Welcome<em>back!</em></h1>
+              <h1 id="login-heading">Welcome <em>back!</em></h1>
               <p class="auth-intro">Sign in to manage your stays at Casa Eskenita.</p>
               <form id="user-login-form" class="auth-form" novalidate>
                 <div class="auth-field"><label for="user-identifier">Email or phone number</label><input id="user-identifier" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required><div class="auth-error" id="user-identifier-error"></div></div>
@@ -38,21 +38,34 @@
               <h1 id="signup-heading">Create your <em>account</em></h1>
               <p class="auth-intro">A few details to make your future stays feel like home.</p>
               <form id="signup-form" class="auth-form" novalidate>
-                <div class="row g-3">
-                  <div class="col-sm-6 auth-field"><label for="first-name">First name</label><input id="first-name" name="first_name" class="form-control" autocomplete="given-name" required><div class="auth-error" id="first-name-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="last-name">Last name</label><input id="last-name" name="last_name" class="form-control" autocomplete="family-name" required><div class="auth-error" id="last-name-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="company">Company name <span>(optional)</span></label><input id="company" name="company" class="form-control" autocomplete="organization"><div class="auth-error" id="company-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-email">Email address <span>(optional)</span></label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email" aria-describedby="email-hint"><div class="auth-error" id="signup-email-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-phone">Phone number</label><input id="signup-phone" name="phone" type="tel" inputmode="numeric" class="form-control" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required><div class="auth-error" id="signup-phone-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="barangay">Barangay <span>(optional)</span></label><input id="barangay" name="barangay" class="form-control"><div class="auth-error" id="barangay-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="municipality">Municipality</label><input id="municipality" name="municipality" class="form-control" autocomplete="address-level2" required><div class="auth-error" id="municipality-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="province">Province</label><input id="province" name="province" class="form-control" autocomplete="address-level1" required><div class="auth-error" id="province-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-password">Password</label><div class="auth-password"><input id="signup-password" name="password" class="form-control" type="password" autocomplete="new-password" aria-describedby="password-hint" required><button type="button" data-password-toggle="signup-password" aria-label="Show password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-password-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-confirm">Confirm password</label><div class="auth-password"><input id="signup-confirm" name="confirm_password" class="form-control" type="password" autocomplete="new-password" required><button type="button" data-password-toggle="signup-confirm" aria-label="Show confirm password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-confirm-error"></div></div>
+                <fieldset class="signup-section">
+                  <legend>Personal Information</legend>
+                  <div class="row g-3">
+                    <div class="col-sm-6 auth-field"><label for="first-name">First name</label><input id="first-name" name="first_name" class="form-control" autocomplete="given-name" required><div class="auth-error" id="first-name-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="last-name">Last name</label><input id="last-name" name="last_name" class="form-control" autocomplete="family-name" required><div class="auth-error" id="last-name-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="signup-phone">Phone number</label><input id="signup-phone" name="phone" type="tel" inputmode="numeric" class="form-control" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required><div class="auth-error" id="signup-phone-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="signup-email">Email address <span>(optional)</span></label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email"><div class="auth-error" id="signup-email-error"></div></div>
+                  </div>
+                </fieldset>
+                <fieldset class="signup-section">
+                  <legend>Address</legend>
+                  <div class="row g-3">
+                    <div class="col-sm-6 auth-field"><label for="barangay">Barangay <span>(optional)</span></label><input id="barangay" name="barangay" class="form-control"><div class="auth-error" id="barangay-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="municipality">Municipality / City</label><input id="municipality" name="municipality" class="form-control" autocomplete="address-level2" required><div class="auth-error" id="municipality-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="province">Province</label><input id="province" name="province" class="form-control" autocomplete="address-level1" required><div class="auth-error" id="province-error"></div></div>
+                  </div>
+                </fieldset>
+                <div class="signup-section">
+                  <div class="auth-field"><label for="signup-password">Password</label><div class="auth-password"><input id="signup-password" name="password" class="form-control" type="password" autocomplete="new-password" aria-describedby="password-requirements" required><button type="button" data-password-toggle="signup-password" aria-label="Show password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-password-error"></div>
+                    <ul id="password-requirements" class="password-requirements" aria-label="Password requirements">
+                      <li data-requirement="length"><span aria-hidden="true">i</span> At least 8 characters</li>
+                      <li data-requirement="uppercase"><span aria-hidden="true">i</span> At least one uppercase letter</li>
+                      <li data-requirement="special"><span aria-hidden="true">i</span> At least one special character</li>
+                    </ul>
+                  </div>
+                  <div class="auth-field signup-confirm-field"><label for="signup-confirm">Confirm password</label><div class="auth-password"><input id="signup-confirm" name="confirm_password" class="form-control" type="password" autocomplete="new-password" aria-describedby="password-match" required><button type="button" data-password-toggle="signup-confirm" aria-label="Show confirm password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-confirm-error"></div><p id="password-match" class="password-match" aria-live="polite"><span aria-hidden="true">i</span> Enter your password again</p></div>
                 </div>
-                <p id="password-hint" class="auth-hint">At least 8 characters, including an uppercase letter and a special character.</p>
-                <p id="email-hint" class="auth-hint">An email address will be needed for email delivery.</p>
-                <button class="auth-submit" type="submit">Create account <span aria-hidden="true">&#8594;</span></button>
+                <button class="auth-submit" type="submit">Create account</button>
                 <p class="auth-result" role="status"></p>
               </form>
               <p class="auth-switch-inline">Already have an account?  <button type="button" data-switch="login">Log in</button></p>
@@ -63,7 +76,7 @@
       </div>
       <aside class="auth-welcome d-none d-lg-flex" id="auth-welcome">
         <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to have<br><em>you here.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
-        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Welcome<br><em>back!</em></h2><p>Your next stay is waiting. Sign in to pick up where you left off.</p><button type="button" class="auth-outline" data-switch="login">Log in <span aria-hidden="true">&#8594;</span></button></div>
+        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Welcome</span><span>to your</span><em>new home.</em></h2><button type="button" class="auth-outline" data-switch="login">Log In</button></div>
       </aside>
     </div>
   </main>

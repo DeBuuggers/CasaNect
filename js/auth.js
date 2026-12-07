@@ -93,3 +93,35 @@ document.querySelectorAll('.auth-form').forEach((form) => {
     form.querySelector('.auth-result').textContent = 'Authentication is not connected yet. No information was submitted.';
   });
 });
+const signupPassword = document.querySelector('#signup-password');
+const signupConfirm = document.querySelector('#signup-confirm');
+
+function updatePasswordFeedback() {
+  if (!signupPassword || !signupConfirm) return;
+  const password = signupPassword.value;
+  const requirements = {
+    length: password.length >= 8,
+    uppercase: /[A-Z]/.test(password),
+    special: /[^A-Za-z0-9\s]/.test(password)
+  };
+  document.querySelectorAll('[data-requirement]').forEach((item) => {
+    const met = requirements[item.dataset.requirement];
+    item.classList.toggle('is-met', met);
+    item.querySelector('span').textContent = met ? '✓' : 'i';
+  });
+  const match = document.querySelector('#password-match');
+  const matches = Boolean(signupConfirm.value) && signupConfirm.value === password;
+  match.classList.toggle('is-met', matches);
+  match.replaceChildren();
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = matches ? '✓' : 'i';
+  const message = !signupConfirm.value ? 'Enter your password again' : matches ? 'Passwords match' : 'Passwords do not match';
+  match.append(icon, document.createTextNode(` ${message}`));
+}
+
+if (signupPassword && signupConfirm) {
+  signupPassword.addEventListener('input', updatePasswordFeedback);
+  signupConfirm.addEventListener('input', updatePasswordFeedback);
+  updatePasswordFeedback();
+}

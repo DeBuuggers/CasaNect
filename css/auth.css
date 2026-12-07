@@ -417,3 +417,65 @@
 .auth-mobile-welcome {
   padding-top: 16px;
 }
+
+.signup-section {
+  min-width: 0;
+  margin: 0 0 26px;
+  padding: 0;
+  border: 0;
+}
+
+.signup-section legend {
+  float: none;
+  width: auto;
+  margin: 0 0 14px;
+  color: #1f3b2c;
+  font: 500 15px Switzer, sans-serif;
+}
+
+.signup-confirm-field {
+  margin-top: 20px;
+}
+
+.password-requirements {
+  display: grid;
+  gap: 6px;
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.password-requirements li,
+.password-match {
+  color: #a7473b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.password-requirements li span,
+.password-match span {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-right: 4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.password-requirements .is-met,
+.password-match.is-met {
+  color: #2c7040;
+}
+
+.password-match {
+  margin: 10px 0 0;
+}
+
+.user-auth #signup-form .auth-submit {
+  justify-content: center;
+  padding-inline: 20px;
+  text-align: center;
+}
