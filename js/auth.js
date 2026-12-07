@@ -18,7 +18,7 @@ function switchView(mode, instant = false) {
   const signup = mode === 'signup';
   const noMotion = instant || reducedMotion.matches;
   clearTimeout(switchTimer);
-  shell.classList.toggle('reduce-motion', noMotion);
+  shell.classList.toggle('reduce-motion', reducedMotion.matches);
   formWrap.classList.toggle('is-changing', !noMotion);
   shell.classList.toggle('is-signup', signup);
   const finishSwitch = () => {
@@ -44,7 +44,7 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     const input = document.getElementById(button.dataset.passwordToggle);
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.textContent = show ? 'Hide' : 'Show';
+    if (!button.querySelector('.auth-eye')) button.textContent = show ? 'Hide' : 'Show';
     button.setAttribute('aria-pressed', String(show));
     button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} ${input.id.includes('confirm') ? 'confirm password' : 'password'}`);
   });

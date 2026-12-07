@@ -9,14 +9,13 @@
   <script src="../js/auth.js" defer></script>
 </head>
 <body class="auth-body user-auth">
-  <header class="auth-header d-flex align-items-center justify-content-between gap-3">
-    <a href="index.php" class="auth-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
-    <a class="auth-header-link" href="../admin/admin-login.php">Admin Login <span aria-hidden="true">&#8599;</span></a>
+  <header class="auth-header d-flex align-items-center justify-content-end gap-3">
+    <a class="auth-header-link" href="../admin/admin-login.php">Admin Login</a>
   </header>
   <main class="auth-main container-fluid">
     <div class="auth-shell" id="auth-shell">
       <div class="auth-mobile-welcome d-lg-none">
-        <span class="auth-mobile-label">Casa Eskenita &middot; Batangas</span>
+        <a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
         <p>A little closer to <em>home.</em></p>
       </div>
       <div class="row g-0 align-items-stretch">
@@ -24,15 +23,15 @@
           <div class="auth-form-wrap" id="auth-form-wrap">
             <section id="login-view" aria-labelledby="login-heading">
               <p class="auth-eyebrow">Your stay starts here</p>
-              <h1 id="login-heading">Welcome <em>back</em></h1>
+              <h1 id="login-heading">Welcome <em>back!</em></h1>
               <p class="auth-intro">Sign in to manage your stays at Casa Eskenita.</p>
               <form id="user-login-form" class="auth-form" novalidate>
                 <div class="auth-field"><label for="user-identifier">Email or phone number</label><input id="user-identifier" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required><div class="auth-error" id="user-identifier-error"></div></div>
-                <div class="auth-field"><label for="user-password">Password</label><div class="auth-password"><input id="user-password" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-password-toggle="user-password" aria-label="Show password" aria-pressed="false">Show</button></div><div class="auth-error" id="user-password-error"></div></div>
-                <button class="auth-submit" type="submit">Log in <span aria-hidden="true">&#8594;</span></button>
+                <div class="auth-field"><label for="user-password">Password</label><div class="auth-password"><input id="user-password" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-password-toggle="user-password" aria-label="Show password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="user-password-error"></div></div>
+                <button class="auth-submit" type="submit">Log In</button>
                 <p class="auth-result" role="status"></p>
               </form>
-              <p class="auth-switch-inline">New to Casa Eskenita? <button type="button" data-switch="signup">Create an account</button></p>
+              <p class="auth-switch-inline">New to Casa Eskenita?  <button type="button" data-switch="signup">Create an account</button></p>
             </section>
             <section id="signup-view" aria-labelledby="signup-heading" hidden inert>
               <p class="auth-eyebrow">Make yourself at home</p>
@@ -48,26 +47,25 @@
                   <div class="col-sm-6 auth-field"><label for="barangay">Barangay <span>(optional)</span></label><input id="barangay" name="barangay" class="form-control"><div class="auth-error" id="barangay-error"></div></div>
                   <div class="col-sm-6 auth-field"><label for="municipality">Municipality</label><input id="municipality" name="municipality" class="form-control" autocomplete="address-level2" required><div class="auth-error" id="municipality-error"></div></div>
                   <div class="col-sm-6 auth-field"><label for="province">Province</label><input id="province" name="province" class="form-control" autocomplete="address-level1" required><div class="auth-error" id="province-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-password">Password</label><div class="auth-password"><input id="signup-password" name="password" class="form-control" type="password" autocomplete="new-password" aria-describedby="password-hint" required><button type="button" data-password-toggle="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div><div class="auth-error" id="signup-password-error"></div></div>
-                  <div class="col-sm-6 auth-field"><label for="signup-confirm">Confirm password</label><div class="auth-password"><input id="signup-confirm" name="confirm_password" class="form-control" type="password" autocomplete="new-password" required><button type="button" data-password-toggle="signup-confirm" aria-label="Show confirm password" aria-pressed="false">Show</button></div><div class="auth-error" id="signup-confirm-error"></div></div>
+                  <div class="col-sm-6 auth-field"><label for="signup-password">Password</label><div class="auth-password"><input id="signup-password" name="password" class="form-control" type="password" autocomplete="new-password" aria-describedby="password-hint" required><button type="button" data-password-toggle="signup-password" aria-label="Show password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-password-error"></div></div>
+                  <div class="col-sm-6 auth-field"><label for="signup-confirm">Confirm password</label><div class="auth-password"><input id="signup-confirm" name="confirm_password" class="form-control" type="password" autocomplete="new-password" required><button type="button" data-password-toggle="signup-confirm" aria-label="Show confirm password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="signup-confirm-error"></div></div>
                 </div>
                 <p id="password-hint" class="auth-hint">At least 8 characters, including an uppercase letter and a special character.</p>
                 <p id="email-hint" class="auth-hint">An email address will be needed for email delivery.</p>
                 <button class="auth-submit" type="submit">Create account <span aria-hidden="true">&#8594;</span></button>
                 <p class="auth-result" role="status"></p>
               </form>
-              <p class="auth-switch-inline">Already have an account? <button type="button" data-switch="login">Log in</button></p>
+              <p class="auth-switch-inline">Already have an account?  <button type="button" data-switch="login">Log in</button></p>
             </section>
           </div>
         </div>
         <div class="col-lg-6 d-none d-lg-block" aria-hidden="true"></div>
       </div>
       <aside class="auth-welcome d-none d-lg-flex" id="auth-welcome">
-        <div class="auth-welcome-content" id="welcome-login"><span class="auth-welcome-label">Casa Eskenita &middot; Batangas</span><h2>Good to have<br><em>you here.</em></h2><p>Discover quiet mornings, warm hospitality, and a place to come back to.</p><button type="button" class="auth-outline" data-switch="signup">Create an account <span aria-hidden="true">&#8594;</span></button></div>
-        <div class="auth-welcome-content" id="welcome-signup" hidden inert><span class="auth-welcome-label">Casa Eskenita &middot; Batangas</span><h2>Welcome<br><em>back.</em></h2><p>Your next stay is waiting. Sign in to pick up where you left off.</p><button type="button" class="auth-outline" data-switch="login">Log in <span aria-hidden="true">&#8594;</span></button></div>
+        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Good to</span><span>have you</span><em>here again.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
+        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Welcome<br><em>back.</em></h2><p>Your next stay is waiting. Sign in to pick up where you left off.</p><button type="button" class="auth-outline" data-switch="login">Log in <span aria-hidden="true">&#8594;</span></button></div>
       </aside>
     </div>
-    <p class="auth-footer">A warm welcome awaits at Casa Eskenita <span aria-hidden="true">&middot;</span> Your Right Choice.</p>
   </main>
 </body>
 </html>

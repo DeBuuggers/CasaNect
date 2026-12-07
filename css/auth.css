@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: Switzer;
   src: url('../assets/Switzer-Regular.otf');
 }
@@ -224,4 +224,196 @@
 
 .auth-mobile-welcome em {
   color: #dcebd8;
+}
+
+.user-auth .auth-header-link {
+  background: #1f3b2c;
+  border-color: #1f3b2c;
+  color: white;
+  transition: transform .2s ease, background-color .2s ease;
+}
+
+.user-auth .auth-header-link:hover {
+  background: #2c5240;
+  color: white;
+  transform: scale(1.05);
+}
+
+.user-auth .auth-shell {
+  background: url('../assets/imgHome.png') center / cover;
+}
+
+.user-auth {
+  position: relative;
+  isolation: isolate;
+}
+
+.user-auth::before {
+  content: '';
+  position: fixed;
+  inset: -18px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgba(28, 48, 34, .24), rgba(28, 48, 34, .24)), url('../assets/imgHome.png') center / cover;
+  filter: blur(7px);
+}
+
+.user-auth .auth-shell {
+  background: transparent;
+}
+
+.user-auth .auth-form-column {
+  background: rgba(244, 248, 242, .78);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.user-auth .auth-field .form-control {
+  background-color: rgba(255, 255, 255, .78);
+}
+
+.user-auth .auth-welcome-content {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.auth-brand-logo {
+  display: inline-block;
+  margin-bottom: 26px;
+}
+
+.auth-brand-logo img {
+  display: block;
+  width: min(100%, 245px);
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5));
+}
+
+.auth-mobile-welcome .auth-brand-logo {
+  margin-bottom: 0;
+}
+
+.auth-mobile-welcome .auth-brand-logo img {
+  width: 180px;
+}
+
+.user-auth .auth-outline {
+  justify-content: center;
+  margin-top: 28px;
+  transition: transform .2s ease, background-color .2s ease;
+}
+
+.user-auth .auth-outline:hover {
+  transform: scale(1.05);
+}
+
+.user-auth #user-login-form .auth-submit {
+  justify-content: center;
+  padding-inline: 20px;
+  text-align: center;
+}
+
+.auth-eye {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.auth-password button[aria-pressed="true"] .auth-eye-slash {
+  display: none;
+}
+
+.user-auth .auth-shell.reduce-motion .auth-outline,
+.user-auth:has(.auth-shell.reduce-motion) .auth-header-link {
+  transition: none;
+}
+
+.user-auth .auth-password .form-control {
+  padding-right: 50px;
+}
+
+
+.user-auth .auth-shell {
+  border: 0;
+}
+
+.user-auth .auth-welcome-heading {
+  font-size: clamp(2.5rem, 3.6vw, 3.75rem);
+  line-height: 1.08;
+}
+
+.auth-welcome-heading span,
+.auth-welcome-heading em {
+  display: block;
+}
+
+.user-auth .auth-welcome {
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.user-auth .auth-welcome-content:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.user-auth .auth-welcome-content p {
+  margin-inline: 0;
+}
+
+.user-auth .auth-welcome .auth-brand-logo {
+  display: flex;
+  justify-content: flex-start;
+  width: min(100%, 280px);
+  margin: 0 0 12px -24px;
+}
+
+.user-auth .auth-welcome .auth-brand-logo img {
+  width: 100%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .85)) drop-shadow(0 8px 14px rgba(0, 0, 0, .7));
+}
+
+
+.user-auth .auth-header-link,
+.user-auth .auth-outline,
+.user-auth .auth-submit,
+.user-auth .auth-switch-inline button {
+  transition: transform .3s cubic-bezier(.2, .7, .3, 1), background-color .3s ease, color .3s ease;
+}
+
+.user-auth .auth-submit:hover {
+  transform: scale(1.025);
+}
+
+.user-auth .auth-switch-inline button {
+  display: inline-block;
+}
+
+.user-auth .auth-switch-inline button:hover {
+  transform: scale(1.05);
+}
+
+.user-auth:has(.auth-shell.reduce-motion) .auth-header-link,
+.user-auth .auth-shell.reduce-motion .auth-outline,
+.user-auth .auth-shell.reduce-motion .auth-submit,
+.user-auth .auth-shell.reduce-motion .auth-switch-inline button {
+  transition: none;
+}
+
+.auth-mobile-welcome .auth-brand-logo {
+  margin-left: -15px;
+}
+
+.auth-mobile-welcome p {
+  margin-top: 3px;
+}
+
+.auth-mobile-welcome .auth-brand-logo img {
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .85)) drop-shadow(0 8px 14px rgba(0, 0, 0, .7));
+}
+
+.auth-mobile-welcome {
+  padding-top: 16px;
 }
