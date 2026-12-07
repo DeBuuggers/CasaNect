@@ -130,8 +130,8 @@ h2 em {
 }
 
 .hero-content {
-  min-height: 720px;
-  padding: clamp(24px, 4vw, 48px);
+  min-height: clamp(440px, 45vw, 540px);
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 4vw, 48px);
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -2259,4 +2259,57 @@ footer {
 .site-navbar .navbar-toggler {
   border-color: rgba(31, 59, 44, .2);
   border-radius: 14px;
+}
+
+
+.featured-card {
+  transition: transform .3s ease, background-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+
+.featured-card .eyebrow,
+.featured-card .arrow,
+.featured-card .arrow img {
+  transition: color .3s ease, background-color .3s ease, filter .3s ease;
+}
+
+.featured-card .featured-type {
+  margin-bottom: 10px;
+  color: #69786d;
+  font-size: 12px;
+  transition: color .3s ease;
+}
+
+.featured-card:hover,
+.featured-card:focus-visible {
+  background: #1f3b2c;
+  color: white;
+  transform: translateY(-8px) rotate(0deg);
+  box-shadow: 0 30px 36px rgba(0, 0, 0, .35);
+}
+
+.featured-card:hover .eyebrow,
+.featured-card:hover .featured-type,
+.featured-card:focus-visible .eyebrow,
+.featured-card:focus-visible .featured-type {
+  color: #dcebd8;
+}
+
+.featured-card:hover .arrow,
+.featured-card:focus-visible .arrow {
+  background: white;
+}
+
+.featured-card:hover .arrow img,
+.featured-card:focus-visible .arrow img {
+  filter: brightness(0);
+}
+
+.hero .pill {
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.hero .pill:hover,
+.hero .pill:focus-visible {
+  transform: scale(1.05);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
 }

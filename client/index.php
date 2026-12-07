@@ -17,11 +17,10 @@
       <div class="hero-content">
         <div class="row align-items-center gy-4 flex-grow-1">
           <div class="col-lg-9">
-            <span class="rating">
-              <img src="../assets/imgIcon6.svg" alt=""> 4.9 guest rating · Batangas, Philippines</span>
+            <span class="rating"><img src="../assets/imgIcon6.svg" alt=""> The Budget Hotel</span>
             <h1>Casa Eskenita</h1>
             <p class="hero-tagline">Your Right Choice.</p>
-            <p class="hero-copy">Clean, cozy rooms wrapped in a lush tropical garden. Simple comforts, warm Filipino hospitality, and rates that make sense.</p>
+            <p class="hero-copy">A comfortable, home-like hotel with cozy rooms and warm hospitality to make you feel right at home.</p>
             <div class="d-flex flex-wrap gap-2">
               <a class="pill pill-light" href="rooms.php">Book a Room <span>
                   <img src="../assets/imgIcon7.svg" alt="">
@@ -30,11 +29,12 @@
             </div>
           </div>
           <div class="col-lg-3">
-            <a href="rooms.php" class="featured-card">
+            <a href="booking.php?room=103" class="featured-card" aria-label="View Room 103">
               <img class="featured-image" src="../assets/imgImageDeluxeTwin.png" alt="Standard Deluxe">
               <div class="p-2 pt-3">
                 <div class="eyebrow">Featured room</div>
-                <h3>Standard Deluxe</h3>
+                <h3>Room 103</h3>
+                <p class="featured-type">Standard Deluxe</p>
                 <div class="d-flex justify-content-between align-items-center">
                   <span>
                     <strong>₱1,850</strong> / night</span>
@@ -43,31 +43,6 @@
                   </span>
                 </div>
               </div>
-            </a>
-          </div>
-        </div>
-        <div class="hero-details row g-3 align-items-center">
-          <div class="col-6 col-md">
-            <span>Rooms from</span>
-            <strong>₱1,450 <small>/ night</small>
-            </strong>
-          </div>
-          <div class="col-6 col-md">
-            <span>Check-in</span>
-            <strong>2:00 PM</strong>
-          </div>
-          <div class="col-6 col-md">
-            <span>Check-out</span>
-            <strong>12:00 NN</strong>
-          </div>
-          <div class="col-6 col-md">
-            <span>Front desk</span>
-            <strong>Open 24/7</strong>
-          </div>
-          <div class="col-md-auto">
-            <a class="pill pill-green" href="mailto:eskenitacasa@gmail.com">Message Us <span>
-                <img src="../assets/imgIcon8.svg" alt="">
-              </span>
             </a>
           </div>
         </div>
