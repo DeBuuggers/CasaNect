@@ -1,0 +1,227 @@
+﻿@font-face {
+  font-family: Switzer;
+  src: url('../assets/Switzer-Regular.otf');
+}
+
+@font-face {
+  font-family: Switzer;
+  src: url('../assets/Switzer-Medium.otf');
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: Gambetta;
+  src: url('../assets/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-Variable.woff2');
+  font-weight: 300 700;
+}
+
+@font-face {
+  font-family: Gambetta;
+  src: url('../assets/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-VariableItalic.woff2');
+  font-style: italic;
+  font-weight: 300 700;
+}
+
+.auth-body {
+  min-height: 100vh;
+  background: #f6f8f4;
+  color: #111311;
+  font-family: Switzer, sans-serif;
+}
+
+.auth-body a { color: inherit; text-decoration: none; }
+.auth-body button { font: inherit; }
+.auth-body [hidden] { display: none; }
+.auth-header { max-width: 1440px; margin: auto; padding: 24px clamp(20px, 4vw, 48px); }
+.auth-logo img { width: 144px; height: 36px; object-fit: contain; }
+.auth-header-link { color: #2c5240; font-size: 13px; font-weight: 500; text-align: right; }
+.auth-header-link:hover, .auth-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.auth-main { max-width: 1190px; padding: 16px clamp(16px, 3vw, 32px) 32px; }
+.auth-shell { position: relative; overflow: hidden; border: 1px solid rgba(31, 59, 44, .1); border-radius: 28px; background: white; }
+.auth-form-column, .auth-shell .row { min-width: 0; }
+.auth-form-wrap { padding: clamp(28px, 5vw, 64px); transition: opacity .18s ease; }
+.auth-form-wrap.is-changing { opacity: 0; }
+.auth-eyebrow, .auth-welcome-label { margin: 0 0 14px; color: #2c5240; font-size: 11px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; }
+.auth-form-wrap h1, .auth-welcome h2, .admin-welcome h2 { margin: 0; font-family: Gambetta, serif; font-size: clamp(2.8rem, 4vw, 4rem); font-weight: 300; line-height: 1.05; }
+.auth-form-wrap h1 em { color: #2c5240; }
+.auth-intro { margin: 14px 0 0; color: rgba(17, 19, 17, .62); font-size: 14px; line-height: 1.65; }
+.auth-form { margin-top: 30px; }
+.auth-form > .auth-field + .auth-field { margin-top: 18px; }
+.auth-field label { display: block; margin-bottom: 7px; color: #263a2c; font-size: 13px; font-weight: 500; }
+.auth-field label span { color: #718076; font-weight: 400; }
+.auth-field .form-control { min-width: 0; min-height: 46px; padding: 10px 13px; border: 1px solid #d9e1d9; border-radius: 10px; color: #111311; font-size: 14px; }
+.auth-field .form-control:focus { border-color: #547762; box-shadow: 0 0 0 .2rem rgba(44, 82, 64, .12); }
+.auth-field .form-control[aria-invalid="true"] { border-color: #b65c52; }
+.auth-password { position: relative; }
+.auth-password input { padding-right: 65px; }
+.auth-password button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 5px; border: 0; background: transparent; color: #2c5240; font-size: 12px; font-weight: 500; }
+.auth-error { color: #a83f34; font-size: 12px; line-height: 1.4; }
+.auth-error:not(:empty) { margin-top: 5px; }
+.auth-hint { margin: 12px 0 0; color: #6d7c71; font-size: 12px; line-height: 1.5; }
+.auth-submit { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 24px; padding: 13px 18px; border: 0; border-radius: 30px; background: #1f3b2c; color: white; font-size: 14px; font-weight: 500; text-align: left; }
+.auth-submit span { font-size: 19px; }
+.auth-submit:hover { background: #2c5240; }
+.auth-result { margin: 0; color: #2c5240; font-size: 13px; line-height: 1.5; }
+.auth-result:not(:empty) { margin-top: 16px; }
+.auth-switch-inline { margin: 24px 0 0; color: #6d7c71; font-size: 13px; }
+.auth-switch-inline button { padding: 0; border: 0; background: none; color: #1f3b2c; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.auth-welcome { position: absolute; inset: 0 0 0 50%; align-items: flex-end; padding: clamp(36px, 5vw, 64px); color: white; background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .32)), url('../assets/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover; transition: transform .45s ease; }
+.auth-shell.is-signup .auth-welcome { transform: translateX(-100%); }
+.auth-welcome-content { max-width: 370px; }
+.auth-welcome-label { display: block; color: #d6e7d4; }
+.auth-welcome h2 em, .admin-welcome h2 em { color: #dcebd8; }
+.auth-welcome p, .admin-welcome p { max-width: 330px; margin: 22px 0 28px; color: rgba(255, 255, 255, .82); font-size: 14px; line-height: 1.7; }
+.auth-outline { padding: 11px 18px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 30px; background: transparent; color: white; font-size: 13px; }
+.auth-outline span { margin-left: 20px; }
+.auth-outline:hover { background: rgba(255, 255, 255, .12); }
+.auth-footer { margin: 22px 0 0; color: #718076; font-size: 12px; text-align: center; }
+.admin-welcome { align-items: flex-end; padding: clamp(36px, 5vw, 64px); color: white; background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .4)), url('../assets/imgHome.png') center / cover; }
+.admin-form-wrap { padding-block: clamp(42px, 8vw, 90px); }
+.auth-back { display: inline-block; margin-top: 24px; color: #2c5240; font-size: 13px; }
+.auth-shell.reduce-motion .auth-welcome, .auth-shell.reduce-motion .auth-form-wrap { transition: none; }
+
+.user-auth {
+  background: #f2f5ef;
+}
+
+.user-auth .auth-header {
+  padding-block: 26px;
+}
+
+.user-auth .auth-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid #d8e2d7;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .7);
+  color: #1f3b2c;
+  white-space: nowrap;
+}
+
+.user-auth .auth-header-link:hover {
+  border-color: #8aa58d;
+  text-decoration: none;
+}
+
+.user-auth .auth-main {
+  max-width: 1240px;
+}
+
+.user-auth .auth-shell {
+  border-color: #e0e8de;
+  border-radius: 30px;
+  box-shadow: 0 20px 55px rgba(31, 59, 44, .07);
+}
+
+.user-auth .auth-form-wrap {
+  width: 100%;
+  padding: clamp(30px, 5vw, 68px);
+}
+
+.user-auth #login-view {
+  max-width: 440px;
+  margin: auto;
+}
+
+.user-auth .auth-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-auth .auth-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: #6d9277;
+}
+
+.user-auth .auth-intro {
+  max-width: 360px;
+}
+
+.user-auth #user-login-form {
+  margin-top: 38px;
+}
+
+.user-auth .auth-field .form-control {
+  min-height: 50px;
+  background-color: #fbfcfa;
+}
+
+.user-auth .auth-field .form-control::placeholder {
+  color: #9aa89b;
+  opacity: 1;
+}
+
+.user-auth .auth-field .form-control:focus {
+  background-color: white;
+}
+
+.user-auth .auth-submit {
+  min-height: 52px;
+  padding-inline: 20px 9px;
+}
+
+.user-auth .auth-submit span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+}
+
+.user-auth .auth-switch-inline {
+  padding-top: 22px;
+  border-top: 1px solid #e8eee7;
+}
+
+.user-auth .auth-welcome {
+  align-items: flex-end;
+  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../assets/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+}
+
+.user-auth .auth-welcome-content {
+  width: 100%;
+  max-width: 390px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, .45);
+}
+
+.user-auth .auth-welcome h2 {
+  font-size: clamp(3.2rem, 4.8vw, 4.8rem);
+}
+
+.user-auth .auth-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 200px;
+  padding: 13px 18px;
+}
+
+.auth-mobile-welcome {
+  min-height: 150px;
+  padding: 26px 30px;
+  color: white;
+  background: linear-gradient(90deg, rgba(18, 40, 28, .9), rgba(18, 40, 28, .35)), url('../assets/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+}
+
+.auth-mobile-label {
+  color: #dcebd8;
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.auth-mobile-welcome p {
+  margin: 20px 0 0;
+  font: 300 clamp(2rem, 5vw, 2.8rem)/1.1 Gambetta, serif;
+}
+
+.auth-mobile-welcome em {
+  color: #dcebd8;
+}

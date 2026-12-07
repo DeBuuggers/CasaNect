@@ -1,0 +1,290 @@
+const booking = document.querySelector('#booking');
+const maxGuests = Number(booking.dataset.max);
+const baseRate = Number(booking.dataset.rate);
+const longRate = Number(booking.dataset.longRate);
+const promoRate = Number(booking.dataset.promoRate);
+const checkoutField = document.querySelector('#checkout-date');
+const dateField = document.querySelector('#stay-date');
+const adultsField = document.querySelector('#adults');
+const childrenField = document.querySelector('#children');
+const agesContainer = document.querySelector('#child-ages');
+const error = document.querySelector('#booking-error');
+const nextButton = document.querySelector('#next-step');
+const backButton = document.querySelector('#back-step');
+let step = 1;
+
+const localDate = new Date();
+localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset());
+dateField.min = localDate.toISOString().slice(0, 10);
+document.querySelector('#availability-note').textContent = 'This calendar uses sample bookings for demonstration. Actual availability is not connected yet.';
+const calendarGrid = document.querySelector('#calendar-grid');
+const calendarMonth = document.querySelector('#calendar-month');
+const previousMonth = document.querySelector('#previous-month');
+const now = new Date();
+let displayedMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function isSampleBooked(date) {
+  return (date.getDate() + Number(booking.dataset.number) + date.getMonth()) % 7 === 0;
+}
+
+function validateDate() {
+  const value = dateField.value;
+  const date = value ? new Date(`${value}T12:00:00`) : null;
+  dateField.setCustomValidity(date && isSampleBooked(date) ? 'This sample date is booked. Please choose another date.' : '');
+}
+
+function renderCalendar() {
+  calendarMonth.textContent = displayedMonth.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
+  previousMonth.disabled = displayedMonth.getFullYear() === now.getFullYear() && displayedMonth.getMonth() === now.getMonth();
+  calendarGrid.replaceChildren();
+  for (let i = 0; i < displayedMonth.getDay(); i++) {
+    calendarGrid.append(document.createElement('span'));
+  }
+  const days = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0).getDate();
+  for (let day = 1; day <= days; day++) {
+    const date = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), day, 12);
+    const key = dateKey(date);
+    const booked = isSampleBooked(date);
+    const past = key < dateField.min;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'calendar-day';
+    button.textContent = day;
+    const choosingCheckout = document.querySelector('input[name="package"]:checked').value === 'overnight' && dateField.value && !checkoutField.value;
+    button.disabled = past || (booked && !(choosingCheckout && key > dateField.value));
+    button.classList.toggle('is-booked', booked && !past);
+    button.classList.toggle('is-selected', key === dateField.value || key === checkoutField.value);
+    button.classList.toggle('in-range', Boolean(dateField.value && checkoutField.value && key > dateField.value && key < checkoutField.value));
+    button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}, ${past ? 'past date' : booked ? 'sample booked' : 'sample available'}`);
+    if (key === dateField.value || key === checkoutField.value) button.setAttribute('aria-pressed', 'true');
+    button.addEventListener('click', () => {
+      if (choosingCheckout && key > dateField.value) {
+        checkoutField.value = key;
+        updateNightCount();
+      } else {
+        if (booked) return;
+        dateField.value = key;
+        checkoutField.value = '';
+        updateCheckout();
+        validateDate();
+      }
+      error.classList.add('d-none');
+      updateCalendarInstruction();
+      renderCalendar();
+    });
+    calendarGrid.append(button);
+  }
+}
+
+previousMonth.addEventListener('click', () => {
+  displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
+  renderCalendar();
+});
+document.querySelector('#next-month').addEventListener('click', () => {
+  displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
+  renderCalendar();
+});
+dateField.addEventListener('input', () => {
+  updateCheckout();
+  validateDate();
+  if (dateField.value) {
+    const date = new Date(`${dateField.value}T12:00:00`);
+    displayedMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+  updateCalendarInstruction();
+  renderCalendar();
+});
+renderCalendar();
+
+function updateCheckout() {
+  if (!dateField.value) return;
+  const next = new Date(`${dateField.value}T12:00:00`);
+  next.setDate(next.getDate() + 1);
+  checkoutField.min = dateKey(next);
+  if (checkoutField.value && checkoutField.value < checkoutField.min) checkoutField.value = '';
+  updateNightCount();
+}
+
+function nightCount() {
+  return Math.round((Date.parse(`${checkoutField.value}T00:00:00Z`) - Date.parse(`${dateField.value}T00:00:00Z`)) / 86400000);
+}
+
+function updateNightCount() {
+  const nights = nightCount();
+  const rate = nights >= 3 ? longRate : baseRate;
+  document.querySelector('#night-count').textContent = Number.isFinite(nights) && nights > 0
+    ? `${nights} night${nights === 1 ? '' : 's'} at ${money(rate)} per night${nights >= 3 ? ' (3+ nights rate)' : ''}.`
+    : 'Choose a checkout date after your arrival.';
+}
+
+function updateCalendarInstruction() {
+  const overnight = document.querySelector('input[name="package"]:checked').value === 'overnight';
+  document.querySelector('#calendar-instruction').textContent = !dateField.value
+    ? 'Select your check-in date on the calendar.'
+    : overnight && !checkoutField.value
+      ? 'Now select your checkout date on the calendar.'
+      : overnight ? 'Dates selected. Click another date to start over, or use the fields below.' : 'Check-in selected. Click another date to change it.';
+}
+
+function updatePackage() {
+  const overnight = document.querySelector('input[name="package"]:checked').value === 'overnight';
+  document.querySelector('#overnight-dates').hidden = !overnight;
+  checkoutField.required = overnight;
+  checkoutField.setCustomValidity('');
+  if (overnight) updateCheckout();
+  else checkoutField.value = '';
+  updateCalendarInstruction();
+  renderCalendar();
+}
+
+checkoutField.addEventListener('input', () => { checkoutField.setCustomValidity(''); updateNightCount(); updateCalendarInstruction(); renderCalendar(); });
+document.querySelectorAll('input[name="package"]').forEach((input) => input.addEventListener('change', updatePackage));
+
+function money(amount) {
+  return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function updateAges() {
+  const oldValues = [...agesContainer.querySelectorAll('input')].map((input) => input.value);
+  const count = Math.min(maxGuests, Math.max(0, Number(childrenField.value) || 0));
+  agesContainer.replaceChildren();
+  for (let i = 0; i < count; i++) {
+    const column = document.createElement('div');
+    column.className = 'col-sm-6';
+    const label = document.createElement('label');
+    label.className = 'form-label';
+    label.htmlFor = `child-age-${i}`;
+    label.textContent = `Child ${i + 1} age`;
+    const input = document.createElement('input');
+    input.className = 'form-control';
+    input.type = 'number';
+    input.id = label.htmlFor;
+    input.min = '0';
+    input.max = '17';
+    input.required = true;
+    input.value = oldValues[i] ?? '';
+    column.append(label, input);
+    agesContainer.append(column);
+  }
+  updateCharge();
+}
+
+function guestDetails() {
+  const adults = Number(adultsField.value);
+  const ages = [...agesContainer.querySelectorAll('input')].map((input) => Number(input.value));
+  const guests = adults + ages.length;
+  const extras = Math.max(0, guests - 2);
+  const youngChildren = ages.filter((age) => age <= 5).length;
+  const freeChild = extras > 0 && youngChildren > 0 ? 1 : 0;
+  return { adults, ages, guests, charge: (extras - freeChild) * 350 };
+}
+
+function updateCharge() {
+  const incomplete = [...agesContainer.querySelectorAll('input')].some((input) => input.value === '' || !input.checkValidity());
+  document.querySelector('#guest-charge').textContent = incomplete ? 'Enter all child ages to calculate guest charges.' : `Additional guest charge: ${money(guestDetails().charge)}`;
+}
+
+function showStep() {
+  document.querySelectorAll('.booking-step').forEach((item) => { item.hidden = Number(item.dataset.step) !== step; });
+  document.querySelectorAll('[data-progress]').forEach((item) => {
+    const number = Number(item.dataset.progress);
+    item.classList.toggle('active', number === step);
+    item.classList.toggle('complete', number < step);
+    if (number === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  backButton.hidden = step === 1;
+  nextButton.hidden = step === 5;
+  error.classList.add('d-none');
+  if (step === 5) updateSummary();
+}
+
+function validateStep() {
+  if (step === 2) {
+    validateDate();
+    if (!dateField.reportValidity()) return false;
+  }
+  if (step === 2 && document.querySelector('input[name="package"]:checked').value === 'overnight') {
+    checkoutField.setCustomValidity('');
+    if (!checkoutField.reportValidity()) return false;
+    const date = new Date(`${dateField.value}T12:00:00`);
+    while (dateKey(date) < checkoutField.value) {
+      if (isSampleBooked(date)) {
+        error.textContent = `The sample calendar shows ${dateKey(date)} as booked. Please choose different dates.`;
+        error.classList.remove('d-none');
+        return false;
+      }
+      date.setDate(date.getDate() + 1);
+    }
+  }
+  if (step === 3) {
+    if (!adultsField.reportValidity() || !childrenField.reportValidity()) return false;
+    for (const age of agesContainer.querySelectorAll('input')) if (!age.reportValidity()) return false;
+    if (Number(adultsField.value) + Number(childrenField.value) > maxGuests) {
+      error.textContent = `This room accommodates up to ${maxGuests} guests. Reduce the guest count or choose another room.`;
+      error.classList.remove('d-none');
+      return false;
+    }
+  }
+  return true;
+}
+
+function updateSummary() {
+  const guests = guestDetails();
+  const packageValue = document.querySelector('input[name="package"]:checked').value;
+  const packages = { overnight: ['Overnight', '2:00 PM', '12:00 NN', true], day: ['10-Hour Day Promo', '7:00 AM', '5:00 PM', false], night: ['10-Hour Night Promo', '7:00 PM', '5:00 AM', true] };
+  const selected = packages[packageValue];
+  const date = new Date(`${dateField.value}T12:00:00`);
+  const checkout = packageValue === 'overnight' ? new Date(`${checkoutField.value}T12:00:00`) : new Date(date);
+  if (packageValue !== 'overnight' && selected[3]) checkout.setDate(checkout.getDate() + 1);
+  const nights = packageValue === 'overnight' ? nightCount() : 0;
+  const rate = packageValue === 'overnight' ? (nights >= 3 ? longRate : baseRate) : promoRate;
+  const roomCharge = packageValue === 'overnight' ? rate * nights : rate;
+  const formatDate = (value) => value.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+  const extras = [];
+  if (document.querySelector('#extra-bed').checked) extras.push(['Extra bed', 350]);
+  if (document.querySelector('#toiletries').checked) extras.push(['Toothbrush and toothpaste', 20]);
+  if (document.querySelector('#slippers').checked) extras.push(['Slippers', 20]);
+  const subtotal = roomCharge + guests.charge + extras.reduce((sum, item) => sum + item[1], 0);
+  const fee = document.querySelector('#physical-receipt').checked ? subtotal * 0.035 : 0;
+  const rows = [
+    ['Room', `${booking.dataset.type} · ${booking.dataset.number}`],
+    ['Check-in', `${formatDate(date)} · ${selected[1]}`], ['Checkout', `${formatDate(checkout)} · ${selected[2]}`],
+    ['Package', selected[0]], ['Guests', `${guests.adults} adult(s), ${guests.ages.length} child(ren)${guests.ages.length ? ` (ages: ${guests.ages.join(', ')})` : ''}`],
+    ['Payment', document.querySelector('input[name="payment"]:checked').value], [packageValue === 'overnight' ? `Room rate (${nights} night${nights === 1 ? '' : 's'} x ${money(rate)})` : '10-hour promo rate', money(roomCharge)], ['Additional guests', money(guests.charge)],
+    ...extras.map(([name, price]) => [name, money(price)]), ['Discount', money(0)], ['Subtotal', money(subtotal)], ['Physical receipt fee', money(fee)]
+  ];
+  const summary = document.querySelector('#booking-summary');
+  summary.replaceChildren();
+  rows.forEach(([label, value]) => {
+    const row = document.createElement('div');
+    const title = document.createElement('span');
+    const text = document.createElement('strong');
+    title.textContent = label;
+    text.textContent = value;
+    row.append(title, text);
+    summary.append(row);
+  });
+  document.querySelector('#booking-total').textContent = `Estimated total: ${money(subtotal + fee)}`;
+}
+
+childrenField.addEventListener('input', updateAges);
+adultsField.addEventListener('input', updateCharge);
+agesContainer.addEventListener('input', updateCharge);
+document.querySelector('#physical-receipt').addEventListener('change', updateSummary);
+nextButton.addEventListener('click', () => { if (validateStep()) { step++; showStep(); } });
+backButton.addEventListener('click', () => { step--; showStep(); });
+document.querySelector('#booking-form').addEventListener('submit', (event) => event.preventDefault());
+document.querySelector('#preview-confirm').addEventListener('click', () => {
+  document.querySelector('#preview-result').hidden = false;
+});
+updateAges();
+updatePackage();
+showStep();

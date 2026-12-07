@@ -1,0 +1,95 @@
+const shell = document.querySelector('#auth-shell');
+const formColumn = document.querySelector('#auth-form-column');
+const formWrap = document.querySelector('#auth-form-wrap');
+const loginView = document.querySelector('#login-view');
+const signupView = document.querySelector('#signup-view');
+const welcomeLogin = document.querySelector('#welcome-login');
+const welcomeSignup = document.querySelector('#welcome-signup');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let switchTimer;
+
+function setVisible(element, visible) {
+  element.hidden = !visible;
+  element.inert = !visible;
+}
+
+function switchView(mode, instant = false) {
+  if (!shell) return;
+  const signup = mode === 'signup';
+  const noMotion = instant || reducedMotion.matches;
+  clearTimeout(switchTimer);
+  shell.classList.toggle('reduce-motion', noMotion);
+  formWrap.classList.toggle('is-changing', !noMotion);
+  shell.classList.toggle('is-signup', signup);
+  const finishSwitch = () => {
+    formColumn.classList.toggle('order-lg-2', signup);
+    setVisible(loginView, !signup);
+    setVisible(signupView, signup);
+    setVisible(welcomeLogin, !signup);
+    setVisible(welcomeSignup, signup);
+    formWrap.classList.remove('is-changing');
+    if (!instant) (signup ? document.querySelector('#signup-heading') : document.querySelector('#login-heading')).scrollIntoView({ block: 'nearest' });
+  };
+  if (noMotion) finishSwitch();
+  else switchTimer = setTimeout(finishSwitch, 180);
+}
+
+if (shell) {
+  document.querySelectorAll('[data-switch]').forEach((button) => button.addEventListener('click', () => switchView(button.dataset.switch)));
+  switchView(new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login', true);
+}
+
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Hide' : 'Show';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} ${input.id.includes('confirm') ? 'confirm password' : 'password'}`);
+  });
+});
+
+function errorFor(input, message) {
+  document.getElementById(`${input.id}-error`).textContent = message;
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+  const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== `${input.id}-error`);
+  if (message) ids.push(`${input.id}-error`);
+  if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+  else input.removeAttribute('aria-describedby');
+}
+
+function validateInput(input, form) {
+  const value = input.value.trim();
+  let message = '';
+  if (input.required && !value) message = 'This field is required.';
+  else if (value && input.type === 'email' && input.validity.typeMismatch) message = 'Enter a valid email address.';
+  else if (value && input.name === 'identifier' && !/^[0-9]{11}$/.test(value)) {
+    const email = document.createElement('input');
+    email.type = 'email';
+    email.value = value;
+    if (!email.checkValidity() || !value.includes('@') || /\s/.test(value)) message = 'Enter a valid email address or an 11-digit phone number.';
+  } else if (value && input.name === 'phone' && !/^[0-9]{11}$/.test(value)) message = 'Enter exactly 11 digits.';
+  else if (value && form.id === 'signup-form' && input.name === 'password' && !/^(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).{8,}$/.test(input.value)) message = 'Use at least 8 characters, one uppercase letter, and one special character.';
+  else if (value && input.name === 'confirm_password' && input.value !== form.elements.password.value) message = 'Passwords do not match.';
+  errorFor(input, message);
+  return !message;
+}
+
+document.querySelectorAll('.auth-form').forEach((form) => {
+  const inputs = [...form.querySelectorAll('input')];
+  inputs.forEach((input) => input.addEventListener('input', () => {
+    if (input.getAttribute('aria-invalid') === 'true') validateInput(input, form);
+    if (input.name === 'password' && form.elements.confirm_password && form.elements.confirm_password.value) validateInput(form.elements.confirm_password, form);
+    form.querySelector('.auth-result').textContent = '';
+  }));
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const valid = inputs.map((input) => validateInput(input, form));
+    if (valid.includes(false)) {
+      inputs[valid.indexOf(false)].focus();
+      return;
+    }
+    form.querySelector('.auth-result').textContent = 'Authentication is not connected yet. No information was submitted.';
+  });
+});
