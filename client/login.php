@@ -23,7 +23,7 @@
           <div class="auth-form-wrap" id="auth-form-wrap">
             <section id="login-view" aria-labelledby="login-heading">
               <p class="auth-eyebrow">Your stay starts here</p>
-              <h1 id="login-heading">Welcome <em>back!</em></h1>
+              <h1 id="login-heading">Welcome<em>back!</em></h1>
               <p class="auth-intro">Sign in to manage your stays at Casa Eskenita.</p>
               <form id="user-login-form" class="auth-form" novalidate>
                 <div class="auth-field"><label for="user-identifier">Email or phone number</label><input id="user-identifier" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required><div class="auth-error" id="user-identifier-error"></div></div>
@@ -62,8 +62,8 @@
         <div class="col-lg-6 d-none d-lg-block" aria-hidden="true"></div>
       </div>
       <aside class="auth-welcome d-none d-lg-flex" id="auth-welcome">
-        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Good to</span><span>have you</span><em>here again.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
-        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Welcome<br><em>back.</em></h2><p>Your next stay is waiting. Sign in to pick up where you left off.</p><button type="button" class="auth-outline" data-switch="login">Log in <span aria-hidden="true">&#8594;</span></button></div>
+        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to have<br><em>you here.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
+        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Welcome<br><em>back!</em></h2><p>Your next stay is waiting. Sign in to pick up where you left off.</p><button type="button" class="auth-outline" data-switch="login">Log in <span aria-hidden="true">&#8594;</span></button></div>
       </aside>
     </div>
   </main>
