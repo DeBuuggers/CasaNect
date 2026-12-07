@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
@@ -26,10 +26,10 @@
           <p class="section-copy">Reach out with questions about our rooms, facilities, or your upcoming visit.</p>
           <div class="contact-details">
             <div><span>Visit us</span>
-              <p>Brgy. Poblacion, Batangas, Philippines</p>
+              <p>Brgy. San Rafael, Sto. Tomas City, Batangas</p>
             </div>
-            <div><span>Call us</span><a href="tel:+639171234567">+63 917 123 4567</a></div>
-            <div><span>Email us</span><a href="mailto:hello@casaeskenita.ph">hello@casaeskenita.ph</a></div>
+            <div><span>Call us</span><a href="tel:+639951701271">+63 995 170 1271</a></div>
+            <div><span>Email us</span><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
             <div><span>Front desk</span>
               <p>Open 24 hours, daily</p>
             </div>

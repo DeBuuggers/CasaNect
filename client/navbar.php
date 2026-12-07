@@ -1,19 +1,17 @@
-    <header>
+    <header class="site-header" id="site-header">
       <div class="topbar">
         <div class="container-fluid d-flex flex-wrap justify-content-between gap-2">
           <span>
-            <img src="../assets/imgIcon.svg" alt=""> Brgy. Poblacion, Batangas, Philippines</span>
+            <img src="../assets/imgIcon.svg" alt=""> Brgy. San Rafael, Sto. Tomas City, Batangas</span>
           <span>
-            <img src="../assets/imgIcon1.svg" alt=""> Front desk open 24/7</span>
-          <span>
-            <img src="../assets/imgIcon2.svg" alt=""> +63 917 123 4567 <span class="ms-3">
-              <img src="../assets/imgIcon3.svg" alt=""> hello@casaeskenita.ph</span>
+            <img src="../assets/imgIcon2.svg" alt=""> +63 995 170 1271 <span class="ms-3">
+              <img src="../assets/imgIcon3.svg" alt=""> eskenitacasa@gmail.com</span>
           </span>
         </div>
       </div>
-      <nav class="navbar navbar-expand-lg">
+      <nav class="navbar navbar-expand-lg site-navbar" aria-label="Main navigation">
         <div class="container-fluid page-width">
-          <a class="navbar-brand" href="index.php#home">
+          <a class="navbar-brand" href="index.php" data-home-link>
             <img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita">
           </a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,7 +19,7 @@
           </button>
           <div class="collapse navbar-collapse" id="navigation">
             <div class="navbar-nav mx-auto align-items-lg-center">
-              <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?> href="index.php#home">Home</a>
+              <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?> href="index.php" data-home-link>Home</a>
               <a class="nav-link <?= $currentPage === 'rooms' ? 'active' : '' ?>" <?= $currentPage === 'rooms' ? 'aria-current="page"' : '' ?> href="rooms.php">Rooms</a>
               <a class="nav-link <?= $currentPage === 'about' ? 'active' : '' ?>" <?= $currentPage === 'about' ? 'aria-current="page"' : '' ?> href="about.php">About Us</a>
               <a class="nav-link <?= $currentPage === 'contact' ? 'active' : '' ?>" <?= $currentPage === 'contact' ? 'aria-current="page"' : '' ?> href="contact.php">Contact Us</a>
@@ -65,6 +63,7 @@
       <div class="notification-scroll" id="notification-list" aria-label="Notification list"></div>
       <div class="notification-footer">Sample notifications for preview. Sign-in and live updates are not connected yet.</div>
     </div>
+    <script src="../js/navbar.js" defer></script>
     <script src="../js/notifications.js" defer></script>
 
     <div class="offcanvas offcanvas-end profile-panel" tabindex="-1" id="profile-panel" aria-labelledby="profile-panel-title">

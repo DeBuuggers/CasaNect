@@ -119,17 +119,17 @@
         <div class="col-lg-5">
           <p class="eyebrow">Come find us</p>
           <h2>Plan your <em>visit</em></h2>
-          <p class="section-copy">Brgy. Poblacion, Batangas, Philippines</p>
+          <p class="section-copy">Brgy. San Rafael, Sto. Tomas City, Batangas</p>
           <div class="visit-details">
             <div><span>Front desk</span><strong>Open 24 hours, daily</strong></div>
             <div><span>Breakfast</span><strong>6:30 AM – 10:00 AM, daily</strong></div>
             <div><span>Check-in / Check-out</span><strong>2:00 PM / 12:00 NN</strong></div>
           </div>
-          <p class="map-note">The map shows the Poblacion area. Contact us for the exact location and directions.</p>
-          <a class="pill pill-green mt-4" href="mailto:hello@casaeskenita.ph">Get directions <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
+          <p class="map-note">The map shows the San Rafael area. Contact us for the exact location and directions.</p>
+          <a class="pill pill-green mt-4" href="mailto:eskenitacasa@gmail.com">Get directions <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
         </div>
         <div class="col-lg-7">
-          <iframe class="visit-map" title="Map showing Poblacion, Batangas area" src="https://maps.google.com/maps?q=Poblacion%2C%20Batangas%2C%20Philippines&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="visit-map" title="Map showing San Rafael, Santo Tomas City, Batangas area" src="https://maps.google.com/maps?q=San%20Rafael%2C%20Santo%20Tomas%20City%2C%20Batangas%2C%20Philippines&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
       </div>
     </section>

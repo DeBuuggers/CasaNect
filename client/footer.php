@@ -12,7 +12,7 @@
         </div>
         <div class="footer-links row g-4">
           <div class="col-md-4">
-            <img class="footer-logo" src="../assets/casaeskenita_icon.png" alt="Casa Eskenita">
+            <a href="index.php" data-home-link aria-label="Casa Eskenita home"><img class="footer-logo" src="../assets/casaeskenita_icon.png" alt="Casa Eskenita"></a>
             <p>A warm, family-run guesthouse where every stay feels like coming home.</p>
             <p class="footer-tagline">Your Right Choice.</p>
           </div>
@@ -20,7 +20,7 @@
             <h3>Explore</h3>
             <ul>
               <li>
-                <a href="index.php#home">Home</a>
+                <a href="index.php" data-home-link>Home</a>
               </li>
               <li>
                 <a href="rooms.php">Rooms</a>
@@ -45,9 +45,9 @@
           <div class="col-md">
             <h3>Reach us</h3>
             <ul>
-              <li>Brgy. Poblacion, Batangas</li>
-              <li>+63 917 123 4567</li>
-              <li>hello@casaeskenita.ph</li>
+              <li>Brgy. San Rafael, Sto. Tomas City, Batangas</li>
+              <li>+63 995 170 1271</li>
+              <li>eskenitacasa@gmail.com</li>
             </ul>
           </div>
         </div>

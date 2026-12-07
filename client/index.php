@@ -65,7 +65,7 @@
             <strong>Open 24/7</strong>
           </div>
           <div class="col-md-auto">
-            <a class="pill pill-green" href="mailto:hello@casaeskenita.ph">Message Us <span>
+            <a class="pill pill-green" href="mailto:eskenitacasa@gmail.com">Message Us <span>
                 <img src="../assets/imgIcon8.svg" alt="">
               </span>
             </a>

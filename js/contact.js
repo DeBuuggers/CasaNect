@@ -1,4 +1,4 @@
-﻿const form = document.querySelector('#inquiry-form');
+const form = document.querySelector('#inquiry-form');
 const nameField = document.querySelector('#full-name');
 const emailField = document.querySelector('#email');
 const phoneField = document.querySelector('#phone');
@@ -22,7 +22,7 @@ form.addEventListener('submit', (event) => {
 
   const body = `Full name: ${nameField.value.trim()}\nEmail: ${emailField.value.trim() || 'Not provided'}\nContact number: ${phoneField.value.trim() || 'Not provided'}\n\nMessage:\n${messageField.value.trim()}`;
   const subject = encodeURIComponent('Inquiry for Casa Eskenita');
-  window.location.href = `mailto:hello@casaeskenita.ph?subject=${subject}&body=${encodeURIComponent(body)}`;
-  status.textContent = 'Please send the prepared email in your email app. If it did not open, try again or email hello@casaeskenita.ph directly.';
+  window.location.href = `mailto:eskenitacasa@gmail.com?subject=${subject}&body=${encodeURIComponent(body)}`;
+  status.textContent = 'Please send the prepared email in your email app. If it did not open, try again or email eskenitacasa@gmail.com directly.';
   status.classList.remove('d-none');
 });
