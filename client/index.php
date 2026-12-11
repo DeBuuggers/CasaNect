@@ -48,6 +48,57 @@
         </div>
       </div>
     </section>
+    <section class="section-space announcements" aria-labelledby="announcements-heading">
+      <p class="eyebrow">Announcements</p>
+      <h2 id="announcements-heading" class="mb-4">News from <em>the house</em></h2>
+      <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-ride="carousel" data-bs-interval="6000" aria-label="Casa Eskenita announcements">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <article class="announcement-slide row g-0 align-items-stretch">
+              <div class="col-md-7 announcement-slide-copy">
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Promo</span></div>
+                <p class="announcement-label">3 nights or more</p>
+                <h3>Stay longer with our 3-night rates</h3>
+                <p>Enjoy a lower nightly room rate when you stay for three nights or more.</p>
+                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+              </div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageFamilyRoom.png" alt="Example of a guest room"></div>
+            </article>
+          </div>
+          <div class="carousel-item">
+            <article class="announcement-slide row g-0 align-items-stretch">
+              <div class="col-md-7 announcement-slide-copy">
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Update</span></div>
+                <p class="announcement-label">Guest information</p>
+                <h3>Comforts for your stay</h3>
+                <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
+                <a class="pill pill-light" href="about.php">Learn More <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+              </div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room"></div>
+            </article>
+          </div>
+          <div class="carousel-item">
+            <article class="announcement-slide row g-0 align-items-stretch">
+              <div class="col-md-7 announcement-slide-copy">
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Notice</span></div>
+                <p class="announcement-label">Ongoing</p>
+                <h3>Early check-in on request</h3>
+                <p>Arriving early? Message us ahead of time and we'll do our best to have your room ready.</p>
+                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+              </div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>
+            </article>
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#announcements-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous announcement</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#announcements-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next announcement</span></button>
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Announcement 1"></button>
+          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="1" aria-label="Announcement 2"></button>
+          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="2" aria-label="Announcement 3"></button>
+        </div>
+      </div>
+    </section>
     <section id="about" class="section-space">
       <div class="row g-4 g-lg-5 align-items-stretch">
         <div class="col-lg-5 d-none d-lg-block">
@@ -103,7 +154,7 @@
         </div>
       </div>
     </section>
-    <section id="rooms" class="section-space">
+    <section id="rooms" class="section-space home-featured-rooms">
       <p class="eyebrow">Featured rooms</p>
       <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <h2>Choose your <em>room</em></h2>
@@ -165,111 +216,6 @@
             <div class="room-price"><strong>&#8369;1,950</strong> / night <a href="booking.php?room=108" aria-label="Book room 108">Book</a></div>
           </div>
         </article>
-      </div>
-    </section>
-    <section class="section-space">
-      <p class="eyebrow">Photographs</p>
-      <div class="row align-items-end mb-4">
-        <div class="col-md-8">
-          <h2>A closer look at<br>
-            <em>Casa Eskenita</em>
-          </h2>
-        </div>
-        <div class="col-md-4">
-          <p class="section-copy">Explore our cozy rooms and find a comfortable place to stay.</p>
-        </div>
-      </div>
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <figure class="gallery-main">
-            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
-            <figcaption>
-              <strong>Cozy rooms</strong>
-              <br>A welcoming place to stay
-            </figcaption>
-          </figure>
-        </div>
-        <div class="col-lg-6">
-          <div class="row g-3">
-            <div class="col-6">
-              <figure class="gallery-small">
-                <img src="../assets/imgImageCasaEskenitaGuesthouseAtGoldenHour.png" alt="The house">
-                <figcaption>The house</figcaption>
-              </figure>
-            </div>
-            <div class="col-6">
-              <figure class="gallery-small">
-                <img src="../assets/imgImageEskenitaSuite.png" alt="Eskenita Suite">
-                <figcaption>Eskenita Suite</figcaption>
-              </figure>
-            </div>
-            <div class="col-6">
-              <figure class="gallery-small">
-                <img src="../assets/imgImageDeluxeTwin.png" alt="Deluxe Twin">
-                <figcaption>Deluxe Twin</figcaption>
-              </figure>
-            </div>
-            <div class="col-6">
-              <figure class="gallery-small">
-                <img src="../assets/imgImageStandardQueen.png" alt="Standard Queen">
-                <figcaption>Standard Queen</figcaption>
-              </figure>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="section-space news">
-      <p class="eyebrow">Announcements</p>
-      <h2 class="mb-4">News from <em>the house</em>
-      </h2>
-      <div class="row g-3">
-        <div class="col-lg-7">
-          <article class="promo row g-0 h-100">
-            <div class="col-md-6 promo-copy">
-              <div class="d-flex justify-content-between">
-                <img class="news-icon" src="../assets/imgIcon17.svg" alt="">
-                <span class="promo-label">Promo</span>
-              </div>
-              <div>
-                <p class="eyebrow">3 nights or more</p>
-                <h3>Stay longer with our 3-night rates</h3>
-                <p>Enjoy a lower nightly room rate when you stay for three nights or more.</p>
-                <a class="pill pill-light" href="rooms.php">Book a Room <span>
-                    <img src="../assets/imgIcon7.svg" alt="">
-                  </span>
-                </a>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <img class="promo-image" src="../assets/imgImageFamilyRoom.png" alt="Family Room">
-            </div>
-          </article>
-        </div>
-        <div class="col-lg-5 d-flex flex-column gap-3">
-          <article class="news-card update">
-            <div class="d-flex justify-content-between">
-              <img class="news-icon" src="../assets/imgIcon18.svg" alt="">
-              <span class="eyebrow">Update</span>
-            </div>
-            <div>
-              <p class="eyebrow muted">Guest information</p>
-              <h3>Comforts for your stay</h3>
-              <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
-            </div>
-          </article>
-          <article class="news-card">
-            <div class="d-flex justify-content-between">
-              <img class="news-icon" src="../assets/imgIcon19.svg" alt="">
-              <span class="eyebrow">Notice</span>
-            </div>
-            <div>
-              <p class="eyebrow muted">Ongoing</p>
-              <h3>Early check-in available on request</h3>
-              <p>Arriving early? Message us ahead of time and we will do our best to have your room ready.</p>
-            </div>
-          </article>
-        </div>
       </div>
     </section>
   </main>

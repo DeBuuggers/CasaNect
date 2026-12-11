@@ -1,19 +1,34 @@
     <footer id="contact" class="page-width">
       <div class="footer">
-        <div class="footer-top d-flex flex-wrap align-items-center justify-content-between gap-4">
-          <h2>Have a question before you <em>book?</em>
-          </h2>
-          <div class="footer-action">
-            <a class="pill pill-light footer-message" href="contact.php">Message Us <span>
-                <img src="../assets/imgIcon21.svg" alt="">
-              </span>
-            </a>
-          </div>
+    <section class="home-contact footer-contact" aria-labelledby="home-contact-heading">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <p class="eyebrow">Get in touch</p>
+          <h2 id="home-contact-heading">We'd love to <em>hear from you</em></h2>
+          <p class="section-copy">Have a question about your stay? We're here to help.</p>
         </div>
+        <div class="col-lg-7">
+          <div class="home-contact-details">
+            <div class="home-contact-item">
+              <span class="home-contact-icon"><img src="../assets/imgIcon.svg" alt=""></span>
+              <div><span class="home-contact-label">Visit us</span><p>Brgy. San Rafael, Sto. Tomas City, Batangas</p></div>
+            </div>
+            <div class="home-contact-item">
+              <span class="home-contact-icon"><img src="../assets/imgIcon2.svg" alt=""></span>
+              <div><span class="home-contact-label">Call us</span><a href="tel:+639951701271">+63 995 170 1271</a></div>
+            </div>
+            <div class="home-contact-item">
+              <span class="home-contact-icon"><img src="../assets/imgIcon3.svg" alt=""></span>
+              <div><span class="home-contact-label">Email us</span><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
+            </div>
+          </div>
+          <a class="pill pill-green home-contact-link" href="contact.php">See More <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
+        </div>
+      </div>
+    </section>
         <div class="footer-links row g-4">
-          <div class="col-md-4">
+          <div class="col-md-4 footer-brand">
             <a href="index.php" data-home-link aria-label="Casa Eskenita home"><img class="footer-logo" src="../assets/casaeskenita_icon.png" alt="Casa Eskenita"></a>
-            <p>A warm, family-run guesthouse where every stay feels like coming home.</p>
             <p class="footer-tagline">Your Right Choice.</p>
           </div>
           <div class="col-6 col-md">
@@ -34,26 +49,22 @@
             </ul>
           </div>
           <div class="col-6 col-md">
-            <h3>Stay</h3>
+            <h3>Guest Support</h3>
             <ul>
-              <li>Check-in: 2:00 PM</li>
-              <li>Check-out: 12:00 NN</li>
-              <li>Front desk: 24/7</li>
-              <li>Free parking</li>
+              <li>FAQs</li>
+              <li>Booking Policy</li>
             </ul>
           </div>
-          <div class="col-md">
-            <h3>Reach us</h3>
+          <div class="col-6 col-md">
+            <h3>Legal</h3>
             <ul>
-              <li>Brgy. San Rafael, Sto. Tomas City, Batangas</li>
-              <li>+63 995 170 1271</li>
-              <li>eskenitacasa@gmail.com</li>
+              <li>Terms and Conditions</li>
+              <li>Privacy Policy</li>
             </ul>
           </div>
         </div>
-        <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
-          <span>© 2026 Casa Eskenita. All rights reserved.</span>
-          <span>All rates in Philippine Peso (₱), inclusive of taxes.</span>
+        <div class="footer-bottom text-center">
+          <span>&copy; 2026 Casa Eskenita. All rights reserved.</span>
         </div>
       </div>
     </footer>

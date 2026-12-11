@@ -75,7 +75,7 @@
         <div class="col-lg-6 d-none d-lg-block" aria-hidden="true"></div>
       </div>
       <aside class="auth-welcome d-none d-lg-flex" id="auth-welcome">
-        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to have<br><em>you here.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
+        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to<br>have you<br><em>here again.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
         <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Welcome</span><span>to your</span><em>new home.</em></h2><button type="button" class="auth-outline" data-switch="login">Log In</button></div>
       </aside>
     </div>
