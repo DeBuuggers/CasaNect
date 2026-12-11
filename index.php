@@ -2,35 +2,36 @@
 <html lang="en">
 
 <head>
+  <base href="frontend/pages/client/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Casa Eskenita</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/main.css" rel="stylesheet">
+  <?php include __DIR__ . '/frontend/includes/styles.php'; ?>
 </head>
 
 <body>
   <?php $currentPage = 'home';
-  include 'navbar.php'; ?>
+  include __DIR__ . '/frontend/includes/header.php'; ?>
   <main id="home" class="page-width">
     <section class="hero">
       <div class="hero-content">
         <div class="row align-items-center gy-4 flex-grow-1">
           <div class="col-lg-9">
-            <span class="rating"><img src="../assets/imgIcon6.svg" alt=""> The Budget Hotel</span>
+            <span class="rating"><img src="../../assets/img/icons/imgIcon6.svg" alt=""> The Budget Hotel</span>
             <h1>Casa Eskenita</h1>
             <p class="hero-tagline">Your Right Choice.</p>
             <p class="hero-copy">A comfortable, home-like hotel with cozy rooms and warm hospitality to make you feel right at home.</p>
             <div class="d-flex flex-wrap gap-2">
               <a class="pill pill-light" href="rooms.php">Book a Room <span>
-                  <img src="../assets/imgIcon7.svg" alt="">
+                  <img src="../../assets/img/icons/imgIcon7.svg" alt="">
                 </span>
               </a>
             </div>
           </div>
           <div class="col-lg-3">
             <a href="booking.php?room=103" class="featured-card" aria-label="View Room 103">
-              <img class="featured-image" src="../assets/imgImageDeluxeTwin.png" alt="Standard Deluxe">
+              <img class="featured-image" src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Standard Deluxe">
               <div class="p-2 pt-3">
                 <div class="eyebrow">Featured room</div>
                 <h3>Room 103</h3>
@@ -39,7 +40,7 @@
                   <span>
                     <strong>₱1,850</strong> / night</span>
                   <span class="arrow">
-                    <img src="../assets/imgIcon7.svg" alt="">
+                    <img src="../../assets/img/icons/imgIcon7.svg" alt="">
                   </span>
                 </div>
               </div>
@@ -56,37 +57,37 @@
           <div class="carousel-item active">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Promo</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Promo</span></div>
                 <p class="announcement-label">3 nights or more</p>
                 <h3>Stay longer with our 3-night rates</h3>
                 <p>Enjoy a lower nightly room rate when you stay for three nights or more.</p>
-                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
               </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageFamilyRoom.png" alt="Example of a guest room"></div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageFamilyRoom.png" alt="Example of a guest room"></div>
             </article>
           </div>
           <div class="carousel-item">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Update</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Update</span></div>
                 <p class="announcement-label">Guest information</p>
                 <h3>Comforts for your stay</h3>
                 <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
-                <a class="pill pill-light" href="about.php">Learn More <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="about.php">Learn More <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
               </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room"></div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room"></div>
             </article>
           </div>
           <div class="carousel-item">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../assets/imgIcon17.svg" alt=""><span class="promo-label">Notice</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Notice</span></div>
                 <p class="announcement-label">Ongoing</p>
                 <h3>Early check-in on request</h3>
                 <p>Arriving early? Message us ahead of time and we'll do our best to have your room ready.</p>
-                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
               </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../assets/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>
+              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>
             </article>
           </div>
         </div>
@@ -103,7 +104,7 @@
       <div class="row g-4 g-lg-5 align-items-stretch">
         <div class="col-lg-5 d-none d-lg-block">
           <div class="about-photo">
-            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
+            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room">
           </div>
         </div>
         <div class="col-lg-7">
@@ -111,7 +112,7 @@
           <h2>Your comfort <em>begins</em> here</h2>
           <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, offering cozy rooms and a welcoming place to stay for work, travel, or time with family.</p>
           <div class="about-photo about-photo-mobile d-lg-none mt-4">
-            <img src="../assets/imgImageStandardQueen.png" alt="Example of a guest room">
+            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room">
           </div>
           <div class="row g-3 mt-4">
             <div class="col-sm-6">
@@ -135,7 +136,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <span class="highlight-icon-circle"><img src="../assets/imgIcon12.svg" alt=""></span>
+                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/imgIcon12.svg" alt=""></span>
                 </div>
                 <h3>Free Wi-Fi</h3>
                 <p>Stay connected with complimentary Wi-Fi during your stay.</p>
@@ -144,7 +145,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <span class="highlight-icon-circle"><img src="../assets/imgIcon13.svg" alt=""></span>
+                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/imgIcon13.svg" alt=""></span>
                 </div>
                 <h3>Free Parking</h3>
                 <p>Enjoy complimentary parking during your stay, making it easier to come and go at your convenience.</p>
@@ -158,12 +159,12 @@
       <p class="eyebrow">Featured rooms</p>
       <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <h2>Choose your <em>room</em></h2>
-        <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../assets/imgIcon7.svg" alt=""></span></a>
+        <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
       </div>
       <div class="featured-rooms-scroll" role="region" aria-label="Featured rooms, scroll horizontally" tabindex="0">
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../assets/imgImageStandardQueen.png" alt="Example of Standard Room">
+            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of Standard Room">
             <span>Standard Room</span>
           </div>
           <div class="room-body">
@@ -174,7 +175,7 @@
         </article>
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../assets/imgImageStandardQueen.png" alt="Example of Standard Room">
+            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of Standard Room">
             <span>Standard Room</span>
           </div>
           <div class="room-body">
@@ -185,7 +186,7 @@
         </article>
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
+            <img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
             <span>Standard Deluxe</span>
           </div>
           <div class="room-body">
@@ -196,7 +197,7 @@
         </article>
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../assets/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
+            <img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
             <span>Standard Deluxe</span>
           </div>
           <div class="room-body">
@@ -207,7 +208,7 @@
         </article>
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../assets/imgImageEskenitaSuite.png" alt="Example of Garden Suite">
+            <img src="../../assets/img/rooms/imgImageEskenitaSuite.png" alt="Example of Garden Suite">
             <span>Garden Suite</span>
           </div>
           <div class="room-body">
@@ -219,7 +220,7 @@
       </div>
     </section>
   </main>
-  <?php include 'footer.php'; ?>
+  <?php include __DIR__ . '/frontend/includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

@@ -1,0 +1,5 @@
+.env
+config/.env
+vendor/
+backend/uploads/qrph-proofs/*
+backend/uploads/expense-receipts/*

@@ -1,0 +1,230 @@
+.featured-card {
+  transition: transform .3s ease, background-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+
+.featured-card .eyebrow,
+.featured-card .arrow,
+.featured-card .arrow img {
+  transition: color .3s ease, background-color .3s ease, filter .3s ease;
+}
+
+.featured-card .featured-type {
+  margin-bottom: 10px;
+  color: #69786d;
+  font-size: 12px;
+  transition: color .3s ease;
+}
+
+.featured-card:hover,
+.featured-card:focus-visible {
+  background: #1f3b2c;
+  color: white;
+  transform: translateY(-8px) rotate(0deg);
+  box-shadow: 0 30px 36px rgba(0, 0, 0, .35);
+}
+
+.featured-card:hover .eyebrow,
+.featured-card:hover .featured-type,
+.featured-card:focus-visible .eyebrow,
+.featured-card:focus-visible .featured-type {
+  color: #dcebd8;
+}
+
+.featured-card:hover .arrow,
+.featured-card:focus-visible .arrow {
+  background: white;
+}
+
+.featured-card:hover .arrow img,
+.featured-card:focus-visible .arrow img {
+  filter: brightness(0);
+}
+
+.hero .pill {
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.hero .pill:hover,
+.hero .pill:focus-visible {
+  transform: scale(1.05);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
+}
+
+.about-photo,
+.highlight {
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.about-photo:hover {
+  transform: translateX(6px) rotate(1deg);
+  box-shadow: 0 16px 30px rgba(31, 59, 44, .15);
+}
+
+.highlight:hover {
+  transform: translateX(6px) rotate(1deg);
+  box-shadow: 0 16px 30px rgba(31, 59, 44, .15);
+}
+
+.about-photo {
+  border-radius: 28px;
+}
+
+
+.highlight-top .highlight-icon {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  background: white;
+  color: #1f3b2c;
+}
+
+.highlight-dark .highlight-top .highlight-icon {
+  background: rgba(255, 255, 255, .1);
+  color: white;
+}
+
+.highlight-dark .highlight-top img {
+  background: transparent;
+  filter: brightness(0) invert(1);
+}
+
+.highlight .highlight-icon-circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  opacity: 1;
+}
+
+.highlight .highlight-icon-circle img {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.featured-rooms-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 2px 2px 20px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #668971 #e7eee5;
+}
+
+.featured-rooms-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.featured-rooms-scroll::-webkit-scrollbar-track {
+  border-radius: 20px;
+  background: #e7eee5;
+}
+
+.featured-rooms-scroll::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: #668971;
+}
+
+.featured-rooms-scroll::-webkit-scrollbar-thumb:hover {
+  background: #1f3b2c;
+}
+
+.featured-rooms-scroll:focus-visible {
+  outline: 2px solid #668971;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.featured-room-card {
+  flex: 0 0 clamp(250px, 27%, 320px);
+  height: auto;
+  scroll-snap-align: start;
+}
+
+.about-photo-mobile {
+  height: clamp(280px, 65vw, 420px);
+  min-height: 0;
+}
+
+#rooms .pill-border {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease, transform .3s ease;
+}
+
+#rooms .pill-border span,
+#rooms .pill-border img {
+  transition: background-color .3s ease, filter .3s ease;
+}
+
+#rooms .pill-border:hover,
+#rooms .pill-border:focus-visible {
+  border-color: #1f3b2c;
+  background: #1f3b2c;
+  color: white;
+  transform: scale(1.03);
+}
+
+#rooms .pill-border:hover span,
+#rooms .pill-border:focus-visible span {
+  background: white;
+}
+
+#rooms .pill-border:hover img,
+#rooms .pill-border:focus-visible img {
+  filter: brightness(0);
+}
+
+.featured-rooms-scroll {
+  padding: 12px 12px 22px;
+}
+
+.featured-room-card {
+  transition: transform .3s ease, background-color .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+.featured-room-card .tags span,
+.featured-room-card .room-price,
+.featured-room-card .room-price strong,
+.featured-room-card .room-price a {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+}
+
+.featured-room-card:hover,
+.featured-room-card:focus-within {
+  transform: scale(1.025);
+  border-color: #1f3b2c;
+  background: #1f3b2c;
+  color: white;
+  box-shadow: 0 12px 25px rgba(31, 59, 44, .2);
+}
+
+.featured-room-card:hover .tags span,
+.featured-room-card:focus-within .tags span {
+  background: rgba(255, 255, 255, .14);
+  color: white;
+}
+
+.featured-room-card:hover .room-price,
+.featured-room-card:focus-within .room-price {
+  border-color: rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .75);
+}
+
+.featured-room-card:hover .room-price strong,
+.featured-room-card:focus-within .room-price strong {
+  color: white;
+}
+
+.featured-room-card:hover .room-price a,
+.featured-room-card:focus-within .room-price a {
+  background: white;
+  color: #1f3b2c;
+}
+
+.featured-room-card .room-image > span {
+  color: #111311;
+}
+

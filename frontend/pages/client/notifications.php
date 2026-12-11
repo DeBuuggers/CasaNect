@@ -23,12 +23,12 @@ $notice = $notices[$id];
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notifications</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/main.css" rel="stylesheet">
+  <?php include __DIR__ . '/../../includes/styles.php'; ?>
 </head>
 
 <body>
   <?php $currentPage = '';
-  include 'navbar.php'; ?>
+  include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width notification-detail-page">
     <a class="booking-change" href="rooms.php">&#8592; Back to rooms</a>
     <div class="notification-detail-card">
@@ -36,10 +36,10 @@ $notice = $notices[$id];
       <h1><?= htmlspecialchars($notice[0], ENT_QUOTES, 'UTF-8') ?></h1>
       <p><?= htmlspecialchars($notice[1], ENT_QUOTES, 'UTF-8') ?></p>
       <div class="notification-detail-note"><strong>Preview only</strong><br>This is an example notification. Booking details and receipts will appear here when accounts and reservations are connected.</div>
-      <a class="pill pill-green" href="rooms.php">Explore rooms <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
+      <a class="pill pill-green" href="rooms.php">Explore rooms <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
     </div>
   </main>
-  <?php include 'footer.php'; ?>
+  <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

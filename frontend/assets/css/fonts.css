@@ -1,0 +1,24 @@
+@font-face {
+  font-family: Switzer;
+  src: url('../fonts/Switzer-Regular.otf');
+}
+
+@font-face {
+  font-family: Switzer;
+  src: url('../fonts/Switzer-Medium.otf');
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: Gambetta;
+  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-Variable.woff2');
+  font-weight: 300 700;
+}
+
+@font-face {
+  font-family: Gambetta;
+  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-VariableItalic.woff2');
+  font-weight: 300 700;
+  font-style: italic;
+}
+

@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/auth.css" rel="stylesheet">
-  <script src="../js/auth.js" defer></script>
+  <link href="../../assets/css/fonts.css" rel="stylesheet">
+  <link href="../../assets/css/auth.css" rel="stylesheet">
+  <script src="../../assets/js/auth.js" defer></script>
 </head>
 <body class="auth-body user-auth">
   <header class="auth-header d-flex align-items-center justify-content-end gap-3">
@@ -15,7 +16,7 @@
   <main class="auth-main container-fluid">
     <div class="auth-shell" id="auth-shell">
       <div class="auth-mobile-welcome d-lg-none">
-        <a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
+        <a href="../../../index.php" class="auth-brand-logo"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
         <p>A little closer to <em>home.</em></p>
       </div>
       <div class="row g-0 align-items-stretch">
@@ -75,8 +76,8 @@
         <div class="col-lg-6 d-none d-lg-block" aria-hidden="true"></div>
       </div>
       <aside class="auth-welcome d-none d-lg-flex" id="auth-welcome">
-        <div class="auth-welcome-content" id="welcome-login"><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to<br>have you<br><em>here again.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
-        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Welcome</span><span>to your</span><em>new home.</em></h2><button type="button" class="auth-outline" data-switch="login">Log In</button></div>
+        <div class="auth-welcome-content" id="welcome-login"><a href="../../../index.php" class="auth-brand-logo"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2>Good to<br>have you<br><em>here again.</em></h2><button type="button" class="auth-outline" data-switch="signup">Create an account</button></div>
+        <div class="auth-welcome-content" id="welcome-signup" hidden inert><a href="../../../index.php" class="auth-brand-logo"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita home"></a><h2 class="auth-welcome-heading"><span>Welcome</span><span>to your</span><em>new home.</em></h2><button type="button" class="auth-outline" data-switch="login">Log In</button></div>
       </aside>
     </div>
   </main>

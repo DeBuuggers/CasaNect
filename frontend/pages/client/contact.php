@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact Us</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/main.css" rel="stylesheet">
+  <?php include __DIR__ . '/../../includes/styles.php'; ?>
 </head>
 
 <body>
   <?php $currentPage = 'contact';
-  include 'navbar.php'; ?>
+  include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width contact-page">
     <section class="contact-banner">
       <p class="eyebrow">We're here to help</p>
@@ -53,7 +53,7 @@
                 </div>
               </div>
               <p class="inquiry-note">Your email app will open with your inquiry. Please send it there to reach us.</p>
-              <button class="pill pill-green booking-button mt-3" type="submit">Prepare inquiry <span><img src="../assets/imgIcon8.svg" alt=""></span></button>
+              <button class="pill pill-green booking-button mt-3" type="submit">Prepare inquiry <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button>
               <div id="inquiry-status" class="alert alert-info mt-3 d-none" role="status"></div>
             </form>
           </div>
@@ -61,9 +61,9 @@
       </div>
     </section>
   </main>
-  <?php include 'footer.php'; ?>
+  <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/contact.js"></script>
+  <script src="../../assets/js/tabs/contact.js"></script>
 </body>
 
 </html>

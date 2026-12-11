@@ -26,12 +26,12 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Book a Room</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/main.css" rel="stylesheet">
+  <?php include __DIR__ . '/../../includes/styles.php'; ?>
 </head>
 
 <body>
   <?php $currentPage = 'rooms';
-  include 'navbar.php'; ?>
+  include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width booking-page" id="booking" data-number="<?= $number ?>" data-type="<?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>" data-max="<?= $room[1] ?>" data-rate="<?= $room[2] ?>" data-long-rate="<?= $longRate ?>" data-promo-rate="<?= $promoRate ?>">
     <div class="booking-heading">
       <a class="booking-back-link" href="rooms.php">&#8592; Back to rooms</a>
@@ -43,7 +43,7 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
     <div class="row g-4 g-lg-5">
       <div class="col-lg-4">
         <aside class="booking-room-card" aria-label="Selected room details">
-          <img src="../assets/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>">
+          <img src="../../assets/img/rooms/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>">
           <div class="booking-room-copy">
             <p class="eyebrow">Your selected room</p>
             <h2><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></h2>
@@ -118,19 +118,19 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
               <div id="booking-summary" class="booking-summary"></div><label class="receipt-option"><input type="checkbox" id="physical-receipt"> Physical receipt <small>3.5% of discounted subtotal; digital receipt is free</small></label>
               <div id="booking-total" class="booking-total"></div>
               <p class="booking-help">Discounts are not configured in this preview. Cancellation and no-refund terms will be provided before real bookings open.</p>
-              <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../assets/imgIcon8.svg" alt=""></span></button>
+              <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button>
               <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Preview complete. No booking or payment was submitted.</div>
             </section>
             <div id="booking-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
-            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button">Continue <span><img src="../assets/imgIcon8.svg" alt=""></span></button></div>
+            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button">Continue <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button></div>
           </form>
         </div>
       </div>
     </div>
   </main>
-  <?php include 'footer.php'; ?>
+  <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/booking.js"></script>
+  <script src="../../assets/js/tabs/booking.js"></script>
 </body>
 
 </html>

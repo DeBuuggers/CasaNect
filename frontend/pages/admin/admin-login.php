@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Login</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/auth.css" rel="stylesheet">
-  <script src="../js/auth.js" defer></script>
+  <link href="../../assets/css/fonts.css" rel="stylesheet">
+  <link href="../../assets/css/auth.css" rel="stylesheet">
+  <script src="../../assets/js/auth.js" defer></script>
 </head>
 <body class="auth-body user-auth admin-auth">
   <header class="auth-header d-flex align-items-center justify-content-end gap-3">
@@ -15,7 +16,7 @@
   <main class="auth-main container-fluid">
     <div class="auth-shell admin-shell">
       <div class="auth-mobile-welcome d-lg-none">
-        <a href="../client/index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
+        <a href="../../../index.php" class="auth-brand-logo"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
         <p>Welcome to <em>Casa Eskenita.</em></p>
       </div>
       <div class="row g-0 align-items-stretch">
@@ -45,7 +46,7 @@
         </div>
         <div class="col-lg-6 d-none d-lg-flex admin-welcome">
           <div class="auth-welcome-content">
-            <a href="../client/index.php" class="auth-brand-logo"><img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
+            <a href="../../../index.php" class="auth-brand-logo"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita home"></a>
             <h2 class="auth-welcome-heading"><span>The heart</span><span>behind</span><em>every stay.</em></h2>
           </div>
         </div>

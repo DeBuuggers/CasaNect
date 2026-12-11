@@ -1,0 +1,24 @@
+.footer-logo {
+  display: block;
+  width: min(100%, 180px);
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.footer-logo {
+  transform: translateX(-16px);
+}
+
+.footer-brand {
+  transform: translateY(-34px);
+}
+
+.footer-links li {
+  transform-origin: left center;
+  transition: transform .25s ease;
+}
+
+.footer-links li:hover,
+.footer-links li:focus-within {
+  transform: scale(1.06);
+}

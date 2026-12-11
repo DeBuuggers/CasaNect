@@ -10,32 +10,32 @@
         <div class="col-lg-7">
           <div class="home-contact-details">
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../assets/imgIcon.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon.svg" alt=""></span>
               <div><span class="home-contact-label">Visit us</span><p>Brgy. San Rafael, Sto. Tomas City, Batangas</p></div>
             </div>
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../assets/imgIcon2.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon2.svg" alt=""></span>
               <div><span class="home-contact-label">Call us</span><a href="tel:+639951701271">+63 995 170 1271</a></div>
             </div>
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../assets/imgIcon3.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon3.svg" alt=""></span>
               <div><span class="home-contact-label">Email us</span><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
             </div>
           </div>
-          <a class="pill pill-green home-contact-link" href="contact.php">See More <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
+          <a class="pill pill-green home-contact-link" href="contact.php">See More <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
         </div>
       </div>
     </section>
         <div class="footer-links row g-4">
           <div class="col-md-4 footer-brand">
-            <a href="index.php" data-home-link aria-label="Casa Eskenita home"><img class="footer-logo" src="../assets/casaeskenita_icon.png" alt="Casa Eskenita"></a>
+            <a href="../../../index.php" data-home-link aria-label="Casa Eskenita home"><img class="footer-logo" src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"></a>
             <p class="footer-tagline">Your Right Choice.</p>
           </div>
           <div class="col-6 col-md">
             <h3>Explore</h3>
             <ul>
               <li>
-                <a href="index.php" data-home-link>Home</a>
+                <a href="../../../index.php" data-home-link>Home</a>
               </li>
               <li>
                 <a href="rooms.php">Rooms</a>

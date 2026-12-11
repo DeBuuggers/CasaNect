@@ -13,12 +13,12 @@ $roomTypes = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rooms</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/main.css" rel="stylesheet">
+  <?php include __DIR__ . '/../../includes/styles.php'; ?>
 </head>
 
 <body>
   <?php $currentPage = 'rooms';
-  include 'navbar.php'; ?>
+  include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width rooms-page">
     <section class="rooms-intro">
       <p class="eyebrow">Stay with us</p>
@@ -49,7 +49,7 @@ $roomTypes = [
             <div class="col-sm-6 col-lg-4 room-listing" data-room-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
               <article class="room listing-card">
                 <div class="room-image">
-                  <img src="../assets/<?= htmlspecialchars($details['image'], ENT_QUOTES, 'UTF-8') ?>" alt="Example of a <?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
+                  <img src="../../assets/img/rooms/<?= htmlspecialchars($details['image'], ENT_QUOTES, 'UTF-8') ?>" alt="Example of a <?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
                   <span>Room <?= $number ?></span>
                 </div>
                 <div class="room-body d-flex flex-column flex-grow-1">
@@ -63,7 +63,7 @@ $roomTypes = [
                   <div class="listing-bottom mt-auto">
                     <div class="room-price"><strong>₱<?= $details['rate'] ?></strong> / night </div>
                     <p class="rate-details">3+ nights: &#8369;<?= $details['long_rate'] ?> / night<br>10-hour promo: &#8369;<?= $details['promo_rate'] ?></p>
-                    <a class="pill pill-green booking-button mt-3" href="booking.php?room=<?= $number ?>">Book a Room <span><img src="../assets/imgIcon8.svg" alt=""></span></a>
+                    <a class="pill pill-green booking-button mt-3" href="booking.php?room=<?= $number ?>">Book a Room <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
                   </div>
                 </div>
               </article>
@@ -80,9 +80,9 @@ $roomTypes = [
       <div class="d-flex flex-wrap gap-2 mt-4"><span>Male comfort room</span><span>Female comfort room</span></div>
     </section>
   </main>
-  <?php include 'footer.php'; ?>
+  <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/rooms.js"></script>
+  <script src="../../assets/js/tabs/rooms.js"></script>
 </body>
 
 </html>

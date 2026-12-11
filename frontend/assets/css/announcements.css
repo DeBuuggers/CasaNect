@@ -1,0 +1,262 @@
+.announcement-card {
+  overflow: hidden;
+  border-radius: 28px;
+  background: #1f3b2c;
+  color: white;
+}
+
+.announcement-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  min-height: 380px;
+  padding: clamp(22px, 2vw, 28px);
+}
+
+.announcement-icon {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+}
+
+.announcement-label {
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, .6);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.announcement-copy h3 {
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  line-height: 1.15;
+}
+
+.announcement-copy p:not(.announcement-label) {
+  margin: 14px 0 20px;
+  color: rgba(255, 255, 255, .75);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.announcement-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  object-fit: cover;
+}
+
+
+.announcement-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.announcement-copy {
+  flex: 1;
+  min-height: 0;
+}
+
+.announcement-photo {
+  padding: 0 clamp(22px, 2vw, 28px) clamp(22px, 2vw, 28px);
+}
+
+.announcement-image {
+  height: clamp(140px, 18vw, 220px);
+  min-height: 0;
+  border-radius: 18px;
+}
+
+.announcements-carousel {
+  overflow: hidden;
+  border-radius: 28px;
+  background: #1f3b2c;
+  color: white;
+}
+
+.announcement-slide {
+  min-height: 350px;
+  padding: clamp(20px, 4vw, 40px) clamp(50px, 7vw, 80px) 56px;
+}
+
+.announcement-slide-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 clamp(0px, 3vw, 32px) 24px 0;
+}
+
+.announcement-slide-copy .announcement-label {
+  margin: 22px 0 12px;
+}
+
+.announcement-slide-copy h3 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.08;
+}
+
+.announcement-slide-copy > p:not(.announcement-label) {
+  max-width: 520px;
+  margin: 14px 0 22px;
+  color: rgba(255, 255, 255, .75);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.announcement-slide-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  max-height: 310px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.announcements-carousel .carousel-control-prev,
+.announcements-carousel .carousel-control-next {
+  width: clamp(38px, 6vw, 64px);
+}
+
+.announcements-carousel .carousel-control-prev-icon,
+.announcements-carousel .carousel-control-next-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.announcements-carousel .carousel-indicators {
+  margin-bottom: 18px;
+}
+
+.home-featured-rooms {
+  padding-bottom: clamp(72px, 10vw, 144px);
+}
+
+.announcements-carousel {
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: linear-gradient(rgba(25, 47, 33, .48), rgba(25, 47, 33, .48)), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  box-shadow: 0 16px 40px rgba(31, 59, 44, .15);
+}
+
+.announcements-carousel .carousel-inner {
+  background: rgba(22, 45, 30, .62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.announcements-carousel .carousel-indicators {
+  right: auto;
+  bottom: 16px;
+  left: 50%;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+}
+
+.announcements-carousel .carousel-indicators [data-bs-target] {
+  box-sizing: border-box;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, .7);
+  opacity: .6;
+  transition: opacity .3s ease, transform .3s ease, background-color .3s ease;
+}
+
+.announcements-carousel .carousel-indicators .active {
+  background-color: white;
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.announcements-carousel .carousel-control-prev-icon,
+.announcements-carousel .carousel-control-next-icon {
+  box-sizing: content-box;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, .14);
+  background-size: 50% 50%;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.announcements-carousel .carousel-inner {
+  background: #1f3b2c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.announcement-slide {
+  position: relative;
+  min-height: clamp(260px, 25vw, 340px);
+  padding: clamp(24px, 3vw, 40px) clamp(48px, 7vw, 80px) 52px;
+  isolation: isolate;
+}
+
+.announcement-slide-copy {
+  position: relative;
+  z-index: 1;
+  padding: 0 clamp(10px, 3vw, 32px) 0 0;
+}
+
+.announcement-slide-copy .announcement-label {
+  margin: 14px 0 8px;
+}
+
+.announcement-slide-copy h3 {
+  max-width: 540px;
+  font-size: clamp(1.85rem, 3.3vw, 3.2rem);
+}
+
+.announcement-slide-copy > p:not(.announcement-label) {
+  margin: 10px 0 16px;
+}
+
+.announcement-slide-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.announcement-slide-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(23, 48, 33, .97) 5%, rgba(23, 48, 33, .84) 46%, rgba(23, 48, 33, .25) 100%);
+}
+
+.announcement-slide-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.announcements-carousel .carousel-indicators {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+

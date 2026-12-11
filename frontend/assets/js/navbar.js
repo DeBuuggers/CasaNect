@@ -20,7 +20,7 @@ document.addEventListener('click', (event) => {
   const link = event.target.closest('[data-home-link]');
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const destination = new URL(link.href, window.location.href);
-  if (destination.pathname !== window.location.pathname && !(window.location.pathname.endsWith('/client/') && destination.pathname.endsWith('/client/index.php'))) return;
+  if (destination.pathname !== window.location.pathname && !(window.location.pathname.endsWith('/') && destination.pathname === `${window.location.pathname}index.php`)) return;
   event.preventDefault();
   const navigation = document.querySelector('#navigation');
   if (navigation.classList.contains('show') && window.bootstrap) bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false }).hide();

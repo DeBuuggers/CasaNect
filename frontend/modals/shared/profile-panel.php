@@ -1,71 +1,3 @@
-    <header class="site-header" id="site-header">
-      <div class="topbar">
-        <div class="container-fluid d-flex flex-wrap justify-content-between gap-2">
-          <span>
-            <img src="../assets/imgIcon.svg" alt=""> Brgy. San Rafael, Sto. Tomas City, Batangas</span>
-          <span>
-            <img src="../assets/imgIcon2.svg" alt=""> +63 995 170 1271 <span class="ms-3">
-              <img src="../assets/imgIcon3.svg" alt=""> eskenitacasa@gmail.com</span>
-          </span>
-        </div>
-      </div>
-      <nav class="navbar navbar-expand-lg site-navbar" aria-label="Main navigation">
-        <div class="container-fluid page-width">
-          <a class="navbar-brand" href="index.php" data-home-link>
-            <img src="../assets/casaeskenita_icon.png" alt="Casa Eskenita">
-          </a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="navigation">
-            <div class="navbar-nav mx-auto align-items-lg-center">
-              <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?> href="index.php" data-home-link>Home</a>
-              <a class="nav-link <?= $currentPage === 'rooms' ? 'active' : '' ?>" <?= $currentPage === 'rooms' ? 'aria-current="page"' : '' ?> href="rooms.php">Rooms</a>
-              <a class="nav-link <?= $currentPage === 'about' ? 'active' : '' ?>" <?= $currentPage === 'about' ? 'aria-current="page"' : '' ?> href="about.php">About Us</a>
-              <a class="nav-link <?= $currentPage === 'contact' ? 'active' : '' ?>" <?= $currentPage === 'contact' ? 'aria-current="page"' : '' ?> href="contact.php">Contact Us</a>
-            </div>
-            <div class="d-flex gap-2 py-2">
-              <button class="icon-button notification" id="notification-bell" type="button" aria-label="Notifications" data-bs-toggle="offcanvas" data-bs-target="#notification-panel" aria-controls="notification-panel">
-                <img src="../assets/imgIcon4.svg" alt="">
-              </button>
-              <div class="dropdown profile-dropdown">
-                <button class="icon-button" type="button" aria-label="Profile menu" data-bs-toggle="dropdown" aria-expanded="false">
-                  <img src="../assets/imgIcon5.svg" alt="">
-                </button>
-                <div class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
-                  <div class="profile-dropdown-heading"><strong>Welcome, guest</strong><span>Account preview</span></div>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="profile">My Profile</button>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="bookings">My Bookings</button>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="password">Change Password</button>
-                  <a class="dropdown-item" href="login.php">Login / Sign up</a>
-                  <div class="profile-dropdown-divider"></div>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="logout">Logout</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
-    </header>
-
-    <div class="offcanvas offcanvas-end notification-panel" tabindex="-1" id="notification-panel" aria-labelledby="notification-title">
-      <div class="notification-header">
-        <div class="d-flex justify-content-between align-items-start gap-3">
-          <div>
-            <p class="eyebrow">Stay in the loop</p>
-            <h2 id="notification-title">Notifications</h2>
-            <p class="notification-subtitle">Booking, inquiry, and property updates in one place.</p>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close notifications"></button>
-        </div>
-        <div class="notification-toolbar"><span id="notification-count" aria-live="polite"></span><button type="button" id="clear-notifications">Clear all</button></div>
-      </div>
-      <div class="notification-scroll" id="notification-list" aria-label="Notification list"></div>
-      <div class="notification-footer">Sample notifications for preview. Sign-in and live updates are not connected yet.</div>
-    </div>
-    <script src="../js/navbar.js" defer></script>
-    <script src="../js/notifications.js" defer></script>
-
     <div class="offcanvas offcanvas-end profile-panel" tabindex="-1" id="profile-panel" aria-labelledby="profile-panel-title">
       <div class="profile-header">
         <div>
@@ -114,8 +46,8 @@
         </section>
         <section data-profile-view="logout" hidden>
           <h3>Log out?</h3>
-          <p class="profile-copy">No account is signed in during this preview. Continue to return to the home page.</p><a href="index.php" class="pill pill-green">Return home</a><button type="button" class="btn btn-outline-secondary ms-2" data-bs-dismiss="offcanvas">Cancel</button>
+          <p class="profile-copy">No account is signed in during this preview. Continue to return to the home page.</p><a href="../../../index.php" class="pill pill-green">Return home</a><button type="button" class="btn btn-outline-secondary ms-2" data-bs-dismiss="offcanvas">Cancel</button>
         </section>
       </div>
     </div>
-    <script src="../js/profile.js" defer></script>
+    <script src="../../assets/js/profile.js" defer></script>
