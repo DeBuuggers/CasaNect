@@ -18,13 +18,13 @@
       <div class="hero-content">
         <div class="row align-items-center gy-4 flex-grow-1">
           <div class="col-lg-9">
-            <span class="rating"><img src="../../assets/img/icons/imgIcon6.svg" alt=""> The Budget Hotel</span>
+            <span class="rating"><img src="../../assets/img/icons/star.svg" alt=""> The Budget Hotel</span>
             <h1>Casa Eskenita</h1>
             <p class="hero-tagline">Your Right Choice.</p>
             <p class="hero-copy">A comfortable, home-like hotel with cozy rooms and warm hospitality to make you feel right at home.</p>
             <div class="d-flex flex-wrap gap-2">
               <a class="pill pill-light" href="rooms.php">Book a Room <span>
-                  <img src="../../assets/img/icons/imgIcon7.svg" alt="">
+                  <img src="../../assets/img/icons/arrow.svg" alt="">
                 </span>
               </a>
             </div>
@@ -40,7 +40,7 @@
                   <span>
                     <strong>₱1,850</strong> / night</span>
                   <span class="arrow">
-                    <img src="../../assets/img/icons/imgIcon7.svg" alt="">
+                    <img src="../../assets/img/icons/arrow.svg" alt="">
                   </span>
                 </div>
               </div>
@@ -57,11 +57,11 @@
           <div class="carousel-item active">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Promo</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Promo</span></div>
                 <p class="announcement-label">3 nights or more</p>
                 <h3>Stay longer with our 3-night rates</h3>
                 <p>Enjoy a lower nightly room rate when you stay for three nights or more.</p>
-                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
               </div>
               <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageFamilyRoom.png" alt="Example of a guest room"></div>
             </article>
@@ -69,11 +69,11 @@
           <div class="carousel-item">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Update</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Update</span></div>
                 <p class="announcement-label">Guest information</p>
                 <h3>Comforts for your stay</h3>
                 <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
-                <a class="pill pill-light" href="about.php">Learn More <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="about.php">Learn More <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
               </div>
               <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room"></div>
             </article>
@@ -81,11 +81,11 @@
           <div class="carousel-item">
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Notice</span></div>
+                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Notice</span></div>
                 <p class="announcement-label">Help Desk</p>
                 <h3>We're here to help</h3>
                 <p>Have questions or concerns about your stay? Get in touch with our team.</p>
-                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
+                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
               </div>
               <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>
             </article>
@@ -136,7 +136,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/imgIcon12.svg" alt=""></span>
+                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/wifi.svg" alt=""></span>
                 </div>
                 <h3>Free Wi-Fi</h3>
                 <p>Stay connected with complimentary Wi-Fi during your stay.</p>
@@ -145,7 +145,7 @@
             <div class="col-sm-6">
               <article class="highlight highlight-dark">
                 <div class="highlight-top">
-                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/imgIcon13.svg" alt=""></span>
+                  <span class="highlight-icon-circle"><img src="../../assets/img/icons/car.svg" alt=""></span>
                 </div>
                 <h3>Free Parking</h3>
                 <p>Enjoy complimentary parking during your stay, making it easier to come and go at your convenience.</p>
@@ -159,7 +159,7 @@
       <p class="eyebrow">Featured rooms</p>
       <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <h2>Choose your <em>room</em></h2>
-        <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
+        <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
       </div>
       <div class="featured-rooms-scroll" role="region" aria-label="Featured rooms, scroll horizontally" tabindex="0">
         <article class="room featured-room-card">

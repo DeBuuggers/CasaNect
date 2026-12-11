@@ -118,11 +118,11 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
               <div id="booking-summary" class="booking-summary"></div><label class="receipt-option"><input type="checkbox" id="physical-receipt"> Physical receipt <small>3.5% of discounted subtotal; digital receipt is free</small></label>
               <div id="booking-total" class="booking-total"></div>
               <p class="booking-help">Discounts are not configured in this preview. Cancellation and no-refund terms will be provided before real bookings open.</p>
-              <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button>
+              <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
               <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Preview complete. No booking or payment was submitted.</div>
             </section>
             <div id="booking-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
-            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button">Continue <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button></div>
+            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
           </form>
         </div>
       </div>

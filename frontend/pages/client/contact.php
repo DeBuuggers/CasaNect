@@ -53,7 +53,7 @@
                 </div>
               </div>
               <p class="inquiry-note">Your email app will open with your inquiry. Please send it there to reach us.</p>
-              <button class="pill pill-green booking-button mt-3" type="submit">Prepare inquiry <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></button>
+              <button class="pill pill-green booking-button mt-3" type="submit">Prepare inquiry <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
               <div id="inquiry-status" class="alert alert-info mt-3 d-none" role="status"></div>
             </form>
           </div>

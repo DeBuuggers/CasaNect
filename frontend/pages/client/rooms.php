@@ -63,7 +63,7 @@ $roomTypes = [
                   <div class="listing-bottom mt-auto">
                     <div class="room-price"><strong>₱<?= $details['rate'] ?></strong> / night </div>
                     <p class="rate-details">3+ nights: &#8369;<?= $details['long_rate'] ?> / night<br>10-hour promo: &#8369;<?= $details['promo_rate'] ?></p>
-                    <a class="pill pill-green booking-button mt-3" href="booking.php?room=<?= $number ?>">Book a Room <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
+                    <a class="pill pill-green booking-button mt-3" href="booking.php?room=<?= $number ?>">Book a Room <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
                   </div>
                 </div>
               </article>

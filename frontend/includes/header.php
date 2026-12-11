@@ -2,10 +2,10 @@
       <div class="topbar">
         <div class="container-fluid d-flex flex-wrap justify-content-between gap-2">
           <span>
-            <img src="../../assets/img/icons/imgIcon.svg" alt=""> Brgy. San Rafael, Sto. Tomas City, Batangas</span>
+            <img src="../../assets/img/icons/pin.svg" alt=""> Brgy. San Rafael, Sto. Tomas City, Batangas</span>
           <span>
-            <img src="../../assets/img/icons/imgIcon2.svg" alt=""> +63 995 170 1271 <span class="ms-3">
-              <img src="../../assets/img/icons/imgIcon3.svg" alt=""> eskenitacasa@gmail.com</span>
+            <img src="../../assets/img/icons/phone.svg" alt=""> +63 995 170 1271 <span class="ms-3">
+              <img src="../../assets/img/icons/email.svg" alt=""> eskenitacasa@gmail.com</span>
           </span>
         </div>
       </div>
@@ -27,13 +27,13 @@
             <div class="d-flex gap-2 py-2">
               <div class="dropdown notification-dropdown">
                 <button class="icon-button notification" id="notification-bell" type="button" aria-label="Notifications" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="notification-panel">
-                  <img src="../../assets/img/icons/imgIcon4.svg" alt="">
+                  <img src="../../assets/img/icons/bell.svg" alt="">
                 </button>
                 <?php include __DIR__ . '/../modals/shared/notification-panel.php'; ?>
               </div>
               <div class="dropdown profile-dropdown">
                 <button class="icon-button" type="button" aria-label="Profile menu" data-bs-toggle="dropdown" aria-expanded="false">
-                  <img src="../../assets/img/icons/imgIcon5.svg" alt="">
+                  <img src="../../assets/img/icons/profile.svg" alt="">
                 </button>
                 <div class="dropdown-menu dropdown-menu-lg-end profile-dropdown-menu">
                   <div class="profile-dropdown-heading"><span class="profile-dropdown-avatar" aria-hidden="true">G</span><strong>Welcome, Guest!</strong></div>

@@ -1,9 +1,18 @@
+const sampleNotifications = [
+  { id: 'confirmed', title: 'Booking Confirmed', detail: 'Your sample reservation has been confirmed.', time: 'Today', unread: true, icon: '\u2713' },
+  { id: 'reminder', title: 'Check-In Reminder', detail: 'Your sample check-in is coming up in 24 hours.', time: 'Today', unread: true, icon: '\u25f7' },
+  { id: 'promo', title: 'Promo Alert', detail: 'For night promo arrivals after 7 PM, checkout remains at 5 AM.', time: 'Yesterday', unread: true, icon: '\u263e' },
+  { id: 'receipt', title: 'Receipt Ready', detail: 'Your sample receipt is ready to view.', time: 'Yesterday', unread: false, icon: '\u25a4' },
+  { id: 'cancelled', title: 'Cancellation Confirmed', detail: 'Your sample cancellation has been confirmed.', time: 'Earlier', unread: false, icon: '\u00d7' },
+  { id: 'booking', title: 'Booking Status Update', detail: 'There is an update to your sample booking.', time: 'Earlier', unread: false, icon: '\u2197' },
+  { id: 'checkout', title: 'Checkout Status Update', detail: 'Your sample early checkout request has a status update.', time: 'Earlier', unread: false, icon: '\u2197' }
+];
 const notificationList = document.querySelector('#notification-list');
 const notificationCount = document.querySelector('#notification-count');
 const clearNotifications = document.querySelector('#clear-notifications');
 const bell = document.querySelector('#notification-bell');
-const storageKey = 'casa-notifications-v2';
-let notifications = [];
+const storageKey = 'casa-notification-samples-v1';
+let notifications = sampleNotifications.map((item) => ({ ...item }));
 
 try {
   const saved = sessionStorage.getItem(storageKey);
@@ -12,7 +21,7 @@ try {
     if (Array.isArray(stored)) notifications = stored;
   }
 } catch (error) {
-  notifications = [];
+  notifications = sampleNotifications.map((item) => ({ ...item }));
 }
 
 function saveNotifications() {
@@ -39,7 +48,13 @@ function renderNotifications() {
     const icon = document.createElement('span');
     icon.className = 'notification-item-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = item.icon;
+    if (item.id === 'promo') {
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a2 2 0 0 0 2 2h3l3 4h2l-2-4 8 3V5L8 8H5a2 2 0 0 0-2 2Z"></path><path d="M19 9a3 3 0 0 1 0 6"></path></svg>';
+    } else if (item.id === 'booking' || item.id === 'checkout') {
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"></path></svg>';
+    } else {
+      icon.textContent = item.icon;
+    }
     const content = document.createElement('div');
     content.className = 'notification-item-content';
     const heading = document.createElement('div');
@@ -54,8 +69,6 @@ function renderNotifications() {
     detail.textContent = item.detail;
     const bottom = document.createElement('div');
     bottom.className = 'notification-item-bottom';
-    const time = document.createElement('span');
-    time.textContent = item.time;
     const actions = document.createElement('div');
     actions.className = 'notification-item-actions';
     const toggle = document.createElement('button');
@@ -69,7 +82,7 @@ function renderNotifications() {
     link.setAttribute('aria-label', `${link.textContent}: ${item.title}`);
     link.addEventListener('click', () => { item.unread = false; saveNotifications(); });
     actions.append(toggle, link);
-    bottom.append(time, actions);
+    bottom.append(actions);
     content.append(heading, detail, bottom);
     article.append(icon, content);
     notificationList.append(article);

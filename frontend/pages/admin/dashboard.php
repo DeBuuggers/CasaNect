@@ -111,7 +111,7 @@ $formatPeso = static fn (int $amount): string => '₱' . number_format($amount);
         </div>
         <div class="admin-topbar-actions">
           <div class="bento-header-actions"><a class="admin-shortcut" href="dashboard.php?tab=cash-audit#cash-drawer">Cash Drawer</a><a class="admin-shortcut admin-shortcut-primary" href="dashboard.php?tab=cash-audit#expense-submission">Expense Submission</a></div>
-          <button class="admin-notification-button" type="button" aria-label="Notifications"><img src="../../assets/img/icons/imgIcon4.svg" alt=""></button>
+          <button class="admin-notification-button" type="button" aria-label="Notifications"><img src="../../assets/img/icons/bell.svg" alt=""></button>
           <div class="admin-topbar-divider d-none d-sm-block"></div>
           <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong>Administrator</strong></span></div>
         </div>

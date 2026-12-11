@@ -10,19 +10,19 @@
         <div class="col-lg-7">
           <div class="home-contact-details">
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/pin.svg" alt=""></span>
               <div><span class="home-contact-label">Visit us</span><p>Brgy. San Rafael, Sto. Tomas City, Batangas</p></div>
             </div>
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon2.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/phone.svg" alt=""></span>
               <div><span class="home-contact-label">Call us</span><a href="tel:+639951701271">+63 995 170 1271</a></div>
             </div>
             <div class="home-contact-item">
-              <span class="home-contact-icon"><img src="../../assets/img/icons/imgIcon3.svg" alt=""></span>
+              <span class="home-contact-icon"><img src="../../assets/img/icons/email.svg" alt=""></span>
               <div><span class="home-contact-label">Email us</span><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
             </div>
           </div>
-          <a class="pill pill-green home-contact-link" href="contact.php">See More <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
+          <a class="pill pill-green home-contact-link" href="contact.php">See More <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
         </div>
       </div>
     </section>

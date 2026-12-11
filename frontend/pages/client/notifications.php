@@ -36,7 +36,7 @@ $notice = $notices[$id];
       <h1><?= htmlspecialchars($notice[0], ENT_QUOTES, 'UTF-8') ?></h1>
       <p><?= htmlspecialchars($notice[1], ENT_QUOTES, 'UTF-8') ?></p>
       <div class="notification-detail-note"><strong>Preview only</strong><br>This is an example notification. Booking details and receipts will appear here when accounts and reservations are connected.</div>
-      <a class="pill pill-green" href="rooms.php">Explore rooms <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
+      <a class="pill pill-green" href="rooms.php">Explore rooms <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
     </div>
   </main>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>

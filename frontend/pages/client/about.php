@@ -32,7 +32,7 @@
           <h2>A warm welcome, <em>every stay</em></h2>
           <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, Batangas, welcoming guests looking for a comfortable place to stay.</p>
           <p class="section-copy">Whether you are visiting family, travelling for work, or exploring the city, our cozy rooms offer a comfortable place to settle in. We believe a good stay starts with simple comforts and the feeling of being treated like family.</p>
-          <a class="pill pill-green mt-4" href="rooms.php">Explore our rooms <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
+          <a class="pill pill-green mt-4" href="rooms.php">Explore our rooms <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
         </div>
       </div>
     </section>
@@ -43,28 +43,28 @@
       <div class="row g-3 mt-3">
         <div class="col-sm-6 col-lg-3">
           <article class="highlight highlight-dark">
-            <div class="highlight-top"><img src="../../assets/img/icons/imgIcon10.svg" alt=""><span>01</span></div>
+            <div class="highlight-top"><img src="../../assets/img/icons/leaf.svg" alt=""><span>01</span></div>
             <h3>A comfortable place to stay</h3>
             <p>Settle into a cozy, home-like space.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
           <article class="highlight">
-            <div class="highlight-top"><img src="../../assets/img/icons/imgIcon18.svg" alt=""><span>02</span></div>
+            <div class="highlight-top"><img src="../../assets/img/icons/cup.svg" alt=""><span>02</span></div>
             <h3>Free amenities</h3>
             <p>Complimentary shampoo, body wash, and towels are available, subject to stock.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
           <article class="highlight">
-            <div class="highlight-top"><img src="../../assets/img/icons/imgIcon12.svg" alt=""><span>03</span></div>
+            <div class="highlight-top"><img src="../../assets/img/icons/wifi.svg" alt=""><span>03</span></div>
             <h3>Free Wi-Fi</h3>
             <p>Stay connected in your room and in common areas.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
           <article class="highlight">
-            <div class="highlight-top"><img src="../../assets/img/icons/imgIcon13.svg" alt=""><span>04</span></div>
+            <div class="highlight-top"><img src="../../assets/img/icons/car.svg" alt=""><span>04</span></div>
             <h3>Free parking</h3>
             <p>Free parking is available for guests.</p>
           </article>
@@ -125,7 +125,7 @@
             <div><span>Check-in / Check-out</span><strong>2:00 PM / 12:00 NN</strong></div>
           </div>
           <p class="map-note">The map shows the San Rafael area. Contact us for the exact location and directions.</p>
-          <a class="pill pill-green mt-4" href="mailto:eskenitacasa@gmail.com">Get directions <span><img src="../../assets/img/icons/imgIcon8.svg" alt=""></span></a>
+          <a class="pill pill-green mt-4" href="mailto:eskenitacasa@gmail.com">Get directions <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
         </div>
         <div class="col-lg-7">
           <iframe class="visit-map" title="Map showing San Rafael, Santo Tomas City, Batangas area" src="https://maps.google.com/maps?q=San%20Rafael%2C%20Santo%20Tomas%20City%2C%20Batangas%2C%20Philippines&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
