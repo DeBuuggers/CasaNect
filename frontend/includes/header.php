@@ -1,3 +1,8 @@
+<?php
+if ($adminPage ?? false) {
+  return require __DIR__ . '/admin-header.php';
+}
+?>
     <header class="site-header" id="site-header">
       <div class="topbar">
         <div class="container-fluid d-flex flex-wrap justify-content-between gap-2">

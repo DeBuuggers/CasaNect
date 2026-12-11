@@ -1,3 +1,12 @@
+<?php if ($adminPage ?? false): ?>
+        <footer class="admin-content-footer"><span>Casa Eskenita | Admin portal</span><span><?= ($activeTab ?? 'dashboard') === 'reservations' ? 'Reservations preview | Data resets on reload' : 'Sample dashboard data' ?></span></footer>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+<?php else: ?>
     <footer id="contact" class="page-width">
       <div class="footer">
     <section class="home-contact footer-contact" aria-labelledby="home-contact-heading">
@@ -68,3 +77,4 @@
         </div>
       </div>
     </footer>
+<?php endif; ?>

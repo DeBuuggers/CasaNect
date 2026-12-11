@@ -1,5 +1,8 @@
   <link href="../../assets/css/fonts.css" rel="stylesheet">
   <link href="../../assets/css/global.css" rel="stylesheet">
+<?php if ($adminPage ?? false): ?>
+  <link href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>" rel="stylesheet">
+<?php return; endif; ?>
   <link href="../../assets/css/layout.css" rel="stylesheet">
   <link href="../../assets/css/home.css" rel="stylesheet">
   <link href="../../assets/css/tabs.css" rel="stylesheet">

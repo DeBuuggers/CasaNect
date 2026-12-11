@@ -1,0 +1,59 @@
+<?php
+$adminPage = true;
+$activeTab = 'reservations';
+require __DIR__ . '/../../includes/header.php';
+?>
+<div id="reservations-app" data-reservations-app>
+  <section class="admin-page-heading rb-heading">
+    <div><p class="admin-eyebrow">FRONT DESK &mdash; TAB 02</p><h1>Reservations &amp; <em>Billing</em></h1><p class="admin-page-intro">Thoughtful stays. Every detail, accounted for.</p></div>
+    <div class="rb-actions"><button type="button" class="rb-button secondary" data-action="expire">Expire Booking Holds</button><button type="button" class="rb-button" data-action="walkin">+ Walk-In Booking</button></div>
+  </section>
+  <p class="rb-demo">Interactive preview — mock reservations, payments and inventory reset on reload.</p>
+  <div id="rb-notice" role="status" aria-live="polite"></div>
+  <section class="rb-card rb-spotlight" id="rb-spotlight" aria-label="Selected guest and booking"></section>
+  <section class="rb-card rb-queue" aria-labelledby="queue-title">
+    <div class="rb-section-heading"><div><p class="admin-card-kicker">THE RESERVATIONS BOOK</p><h2 id="queue-title">Reservations queue</h2></div><span id="rb-count" class="rb-muted"></span></div>
+    <form id="rb-filters" class="rb-filters" data-function="fn_get_reservations">
+      <label class="rb-search">Search<input name="search" type="search" placeholder="Guest, booking or room"></label>
+      <label>Status<select name="status"><option value="">All statuses</option><?php foreach (['Pending', 'Confirmed', 'Checked-In', 'To Be Reviewed', 'Completed', 'Cancelled'] as $status): ?><option><?= $status ?></option><?php endforeach; ?></select></label>
+      <label>From<input name="date_from" type="date"></label><label>To<input name="date_to" type="date"></label>
+      <label>Room type<select name="room_type" id="rb-room-types"><option value="">All room types</option></select></label>
+      <label>Payment<select name="payment_status"><option value="">All payments</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option><option value="paid">Paid</option></select></label>
+      <button type="reset" class="rb-link">Reset</button>
+    </form>
+    <div class="rb-table-scroll"><table class="rb-table"><caption class="visually-hidden">Select a booking to view its guest, folio and available actions.</caption><thead><tr><th>Room</th><th>Booking &mdash; Guest</th><th>Stay dates</th><th>Total &mdash; Remaining</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="rb-rows"></tbody></table></div>
+    <div class="rb-pagination"><label>Rows per page <select name="page_size" id="rb-page-size"><option>10</option><option>15</option></select></label><div><button type="button" class="rb-button secondary" data-action="previous">Previous</button><span id="rb-page-label" aria-live="polite"></span><button type="button" class="rb-button secondary" data-action="next">Next</button></div></div>
+  </section>
+  <template id="rb-addon-card-template">
+    <article class="rb-addon-card">
+      <div class="rb-addon-info"><strong data-item-name></strong><div class="rb-addon-meta"><span data-item-price></span><span class="rb-stock-pill" data-stock-label></span></div></div>
+      <div class="rb-quantity-stepper" role="group"><button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button><output aria-live="polite">0</output><button type="button" data-step="1" aria-label="Increase quantity">+</button><input type="hidden" data-add-on></div>
+    </article>
+  </template>
+  <template id="rb-walkin-guest-template">
+    <section class="rb-walkin-guest" aria-label="Guest profile">
+      <p class="admin-card-kicker">GUEST PROFILE</p>
+      <div class="rb-guest-mode" role="group" aria-label="Guest profile mode">
+        <label><input type="radio" name="guest_mode" value="existing"><span>Search Registered Account</span></label>
+        <label><input type="radio" name="guest_mode" value="new" checked><span>Assist Sign-Up</span></label>
+      </div>
+      <fieldset id="rb-existing-guest" class="rb-form-grid" hidden disabled>
+        <legend class="visually-hidden">Returning guest</legend>
+        <label class="wide">Find a guest<input type="search" name="guest_search" placeholder="Search name, guest ID, phone or email" autocomplete="off"></label>
+        <label class="wide">Guest<select name="guest_id" required><option value="">Select a returning guest</option></select></label>
+        <p class="rb-form-help wide" id="rb-guest-search-status" role="status"></p>
+      </fieldset>
+      <fieldset id="rb-new-guest" class="rb-form-grid">
+        <legend class="visually-hidden">New guest details</legend>
+        <label>First name<input name="first_name" required maxlength="100" autocomplete="given-name"></label>
+        <label>Last name<input name="last_name" required maxlength="100" autocomplete="family-name"></label>
+        <label>Contact number<input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+        <label>Email (optional)<input name="email" type="email" maxlength="150" autocomplete="email"></label>
+      </fieldset>
+      <p class="rb-form-help">Government identification is collected during check-in.</p>
+    </section>
+  </template>
+  <dialog id="rb-dialog" aria-labelledby="rb-dialog-title"><form id="rb-workflow"><header class="rb-dialog-header"><div><p class="admin-card-kicker">CASA ESKENITA &mdash; FRONT DESK</p><h2 id="rb-dialog-title"></h2></div><button type="button" class="rb-close" data-action="close" aria-label="Close dialog">&times;</button></header><div id="rb-dialog-body"></div><p id="rb-form-error" role="alert"></p><footer class="rb-dialog-footer"><button type="button" class="rb-button secondary" data-action="close">Close</button><button type="submit" class="rb-button" id="rb-submit">Save</button></footer></form></dialog>
+</div>
+
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
