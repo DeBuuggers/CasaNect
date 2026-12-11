@@ -1,8 +1,8 @@
 <?php
 $roomTypes = [
-  'Standard Room' => ['numbers' => [102, 104, 201, 202, 203], 'max' => 3, 'rate' => '1,450', 'long_rate' => '1,250', 'promo_rate' => '899', 'image' => 'imgImageStandardQueen.png', 'amenities' => ['Air conditioning', 'Wi-Fi', 'Shared comfort room']],
-  'Standard Deluxe' => ['numbers' => [101, 103], 'max' => 5, 'rate' => '1,850', 'long_rate' => '1,650', 'promo_rate' => '999', 'image' => 'imgImageDeluxeTwin.png', 'amenities' => ['Air conditioning', 'Wi-Fi', 'Shared comfort room']],
-  'Garden Suite' => ['numbers' => [108], 'max' => 3, 'rate' => '1,950', 'long_rate' => '1,750', 'promo_rate' => '1,200', 'image' => 'imgImageEskenitaSuite.png', 'amenities' => ['Air conditioning', 'Wi-Fi', 'Shared comfort room']],
+  'Standard Room' => ['numbers' => [102, 104, 201, 202, 203], 'max' => 3, 'rate' => '1,450', 'long_rate' => '1,250', 'promo_rate' => '899', 'image' => 'imgImageStandardQueen.png', 'comfort_room' => 'Shared Comfort Room'],
+  'Standard Deluxe' => ['numbers' => [101, 103], 'max' => 5, 'rate' => '1,850', 'long_rate' => '1,650', 'promo_rate' => '999', 'image' => 'imgImageDeluxeTwin.png', 'comfort_room' => 'Shared Comfort Room'],
+  'Garden Suite' => ['numbers' => [108], 'max' => 3, 'rate' => '1,950', 'long_rate' => '1,750', 'promo_rate' => '1,200', 'image' => 'imgImageEskenitaSuite.png', 'comfort_room' => 'Private Comfort Room'],
 ];
 ?>
 <!doctype html>
@@ -24,46 +24,51 @@ $roomTypes = [
       <p class="eyebrow">Stay with us</p>
       <h1>Find your <em>room</em></h1>
       <p class="section-copy">Explore our rooms and find a comfortable place to stay at Casa Eskenita.</p>
+      <a class="pill pill-light rooms-intro-button" href="#available-rooms">See Available Rooms <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
     </section>
 
-    <section class="rooms-list" aria-labelledby="rooms-heading">
+    <section class="rooms-list" id="available-rooms" aria-labelledby="rooms-heading">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
           <p class="eyebrow">Our rooms</p>
           <h2 id="rooms-heading">Available <em>rooms</em></h2>
+          <p class="rooms-note mb-0">Delve into our rooms and find your perfect place to stay with us.</p>
         </div>
         <div class="room-filter">
-          <label for="room-type" class="form-label">Filter by room type</label>
-          <select class="form-select" id="room-type">
-            <option value="all">All room types</option>
-            <?php foreach ($roomTypes as $type => $details): ?>
-              <option value="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?></option>
-            <?php endforeach; ?>
-          </select>
+          <span class="room-filter-label" id="room-filter-label">Filter by room type</span>
+          <div class="dropdown">
+            <button class="room-filter-toggle" id="room-type" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="room-filter-label room-filter-value">
+              <span id="room-filter-value">All Rooms</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <div class="dropdown-menu room-filter-menu" aria-labelledby="room-type">
+              <button class="dropdown-item active" type="button" data-room-filter="all" aria-pressed="true">All Rooms</button>
+              <?php foreach ($roomTypes as $type => $details): ?>
+                <button class="dropdown-item" type="button" data-room-filter="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>" aria-pressed="false"><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?></button>
+              <?php endforeach; ?>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="rooms-note mb-4">Availability, amenities, and photos are for illustration. Rates shown are for 1–2 overnight stays.</p>
       <div class="row g-3" id="room-list">
         <?php foreach ($roomTypes as $type => $details): ?>
           <?php foreach ($details['numbers'] as $number): ?>
             <div class="col-sm-6 col-lg-4 room-listing" data-room-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
-              <article class="room listing-card">
+              <article class="room listing-card featured-room-card">
                 <div class="room-image">
                   <img src="../../assets/img/rooms/<?= htmlspecialchars($details['image'], ENT_QUOTES, 'UTF-8') ?>" alt="Example of a <?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
-                  <span>Room <?= $number ?></span>
+                  <span><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
                 <div class="room-body d-flex flex-column flex-grow-1">
-                  <h3><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?></h3>
-                  <p>Base occupancy: 2 guests · Maximum: <?= $details['max'] ?> guests</p>
+                  <h3>Room <?= $number ?></h3>
                   <div class="tags">
-                    <?php foreach ($details['amenities'] as $amenity): ?>
-                      <span><?= htmlspecialchars($amenity, ENT_QUOTES, 'UTF-8') ?></span>
-                    <?php endforeach; ?>
+                    <span>Up to <?= $details['max'] ?> guests</span>
+                    <span>Free Amenities</span>
+                    <span><?= htmlspecialchars($details['comfort_room'], ENT_QUOTES, 'UTF-8') ?></span>
                   </div>
                   <div class="listing-bottom mt-auto">
-                    <div class="room-price"><strong>₱<?= $details['rate'] ?></strong> / night </div>
-                    <p class="rate-details">3+ nights: &#8369;<?= $details['long_rate'] ?> / night<br>10-hour promo: &#8369;<?= $details['promo_rate'] ?></p>
-                    <a class="pill pill-green booking-button mt-3" href="booking.php?room=<?= $number ?>">Book a Room <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
+                    <div class="room-price"><strong>&#8369;<?= $details['rate'] ?></strong> / night <a href="booking.php?room=<?= $number ?>" aria-label="Book room <?= $number ?>">Book</a></div>
+                    <div class="rate-details listing-rates"><span><strong>3+ nights:</strong> &#8369;<?= $details['long_rate'] ?> / night</span><span><strong>10-hour promo:</strong> &#8369;<?= $details['promo_rate'] ?></span></div>
                   </div>
                 </div>
               </article>
@@ -74,10 +79,12 @@ $roomTypes = [
     </section>
 
     <section class="comfort-info">
-      <p class="eyebrow">Guest facilities</p>
-      <h2>Shared comfort <em>rooms</em></h2>
-      <p class="section-copy">Separate shared comfort rooms are available for male and female guests. Please contact the front desk for details about their location and facilities.</p>
-      <div class="d-flex flex-wrap gap-2 mt-4"><span>Male comfort room</span><span>Female comfort room</span></div>
+      <div class="comfort-info-content">
+        <p class="eyebrow">Guest facilities</p>
+        <h2>Shared comfort <em>rooms</em></h2>
+        <p class="section-copy">Standard Room and Standard Deluxe guests have access to separate shared comfort rooms for male and female guests. Meanwhile, the Garden Suite has its own private comfort room. Our shared comfort rooms are also LGBTQ+ friendly, so LGBTQ+ guests may use which ever comfort room they feel most comfortable with.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"></path><path d="m21 3-6.75 6.75"></path><circle cx="10" cy="14" r="6"></circle></svg>Male Comfort Room</span><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v7"></path><path d="M9 19h6"></path><circle cx="12" cy="9" r="6"></circle></svg>Female Comfort Room</span></div>
+      </div>
     </section>
   </main>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
