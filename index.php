@@ -52,7 +52,7 @@
     <section class="section-space announcements" aria-labelledby="announcements-heading">
       <p class="eyebrow">Announcements</p>
       <h2 id="announcements-heading" class="mb-4">News from <em>the house</em></h2>
-      <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-ride="carousel" data-bs-interval="6000" aria-label="Casa Eskenita announcements">
+      <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-interval="false" data-bs-wrap="true" aria-label="Casa Eskenita announcements">
         <div class="carousel-inner">
           <div class="carousel-item active">
             <article class="announcement-slide row g-0 align-items-stretch">
@@ -82,9 +82,9 @@
             <article class="announcement-slide row g-0 align-items-stretch">
               <div class="col-md-7 announcement-slide-copy">
                 <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/imgIcon17.svg" alt=""><span class="promo-label">Notice</span></div>
-                <p class="announcement-label">Ongoing</p>
-                <h3>Early check-in on request</h3>
-                <p>Arriving early? Message us ahead of time and we'll do our best to have your room ready.</p>
+                <p class="announcement-label">Help Desk</p>
+                <h3>We're here to help</h3>
+                <p>Have questions or concerns about your stay? Get in touch with our team.</p>
                 <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../../assets/img/icons/imgIcon7.svg" alt=""></span></a>
               </div>
               <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>

@@ -260,3 +260,36 @@
   backdrop-filter: none;
 }
 
+.announcements-carousel .carousel-inner {
+  display: grid;
+  z-index: 0;
+}
+
+.announcements-carousel .carousel-item {
+  position: relative;
+  display: block;
+  grid-area: 1 / 1;
+  float: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #1f3b2c;
+  visibility: hidden;
+  transition: transform .45s cubic-bezier(.4, 0, .2, 1);
+}
+
+.announcements-carousel .carousel-item.active {
+  z-index: 1;
+  visibility: visible;
+}
+
+.announcements-carousel .carousel-item-next,
+.announcements-carousel .carousel-item-prev {
+  z-index: 2;
+  visibility: visible;
+}
+
+.announcements-carousel .announcement-slide {
+  height: 100%;
+}
+

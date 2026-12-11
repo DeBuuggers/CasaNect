@@ -1,7 +1,5 @@
 const siteHeader = document.querySelector('#site-header');
 const topbar = siteHeader.querySelector('.topbar');
-const bellButton = document.querySelector('#notification-bell');
-const notificationPanel = document.querySelector('#notification-panel');
 
 function updateNavigation() {
   siteHeader.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`);
@@ -11,8 +9,6 @@ function updateNavigation() {
 window.addEventListener('scroll', updateNavigation, { passive: true });
 window.addEventListener('resize', updateNavigation);
 if ('ResizeObserver' in window) new ResizeObserver(updateNavigation).observe(topbar);
-notificationPanel.addEventListener('show.bs.offcanvas', () => bellButton.classList.add('is-open'));
-notificationPanel.addEventListener('hidden.bs.offcanvas', () => bellButton.classList.remove('is-open'));
 updateNavigation();
 
 

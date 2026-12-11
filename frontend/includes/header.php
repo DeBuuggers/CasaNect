@@ -25,21 +25,23 @@
               <a class="nav-link <?= $currentPage === 'contact' ? 'active' : '' ?>" <?= $currentPage === 'contact' ? 'aria-current="page"' : '' ?> href="contact.php">Contact Us</a>
             </div>
             <div class="d-flex gap-2 py-2">
-              <button class="icon-button notification" id="notification-bell" type="button" aria-label="Notifications" data-bs-toggle="offcanvas" data-bs-target="#notification-panel" aria-controls="notification-panel">
-                <img src="../../assets/img/icons/imgIcon4.svg" alt="">
-              </button>
+              <div class="dropdown notification-dropdown">
+                <button class="icon-button notification" id="notification-bell" type="button" aria-label="Notifications" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="notification-panel">
+                  <img src="../../assets/img/icons/imgIcon4.svg" alt="">
+                </button>
+                <?php include __DIR__ . '/../modals/shared/notification-panel.php'; ?>
+              </div>
               <div class="dropdown profile-dropdown">
                 <button class="icon-button" type="button" aria-label="Profile menu" data-bs-toggle="dropdown" aria-expanded="false">
                   <img src="../../assets/img/icons/imgIcon5.svg" alt="">
                 </button>
-                <div class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
-                  <div class="profile-dropdown-heading"><strong>Welcome, guest</strong><span>Account preview</span></div>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="profile">My Profile</button>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="bookings">My Bookings</button>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="password">Change Password</button>
-                  <a class="dropdown-item" href="login.php">Login / Sign up</a>
+                <div class="dropdown-menu dropdown-menu-lg-end profile-dropdown-menu">
+                  <div class="profile-dropdown-heading"><span class="profile-dropdown-avatar" aria-hidden="true">G</span><strong>Welcome, Guest!</strong></div>
+                  <button class="dropdown-item" type="button" data-profile-dropdown="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg><span>My Profile</span></button>
+                  <button class="dropdown-item" type="button" data-profile-dropdown="bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 10h18M8 15h3"></path></svg><span>My Bookings</span></button>
+                  <button class="dropdown-item" type="button" data-profile-dropdown="password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg><span>Change Password</span></button>
                   <div class="profile-dropdown-divider"></div>
-                  <button class="dropdown-item" type="button" data-profile-dropdown="logout">Logout</button>
+                  <button class="dropdown-item" type="button" data-profile-dropdown="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17v3H5V4h5v3M14 8l4 4-4 4M8 12h10"></path></svg><span>Logout</span></button>
                 </div>
               </div>
             </div>
@@ -48,5 +50,4 @@
       </nav>
     </header>
 
-    <?php include __DIR__ . '/../modals/shared/notification-panel.php'; ?>
     <?php include __DIR__ . '/../modals/shared/profile-panel.php'; ?>
