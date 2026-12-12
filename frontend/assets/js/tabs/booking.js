@@ -200,6 +200,7 @@ function updateCharge() {
 
 function showStep() {
   document.querySelectorAll('.booking-step').forEach((item) => { item.hidden = Number(item.dataset.step) !== step; });
+  document.querySelector('#booking-amenities').hidden = step !== 1;
   document.querySelectorAll('[data-progress]').forEach((item) => {
     const number = Number(item.dataset.progress);
     item.classList.toggle('active', number === step);

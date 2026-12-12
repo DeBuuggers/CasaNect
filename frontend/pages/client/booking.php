@@ -135,6 +135,17 @@ $roomDescriptions = [
             <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
           </form>
         </div>
+        <section class="booking-amenities" id="booking-amenities" aria-labelledby="booking-amenities-title">
+          <h3 id="booking-amenities-title">Free Room Amenities</h3>
+          <p class="booking-amenities-description">Enjoy these complimentary amenities for a more comfortable stay!</p>
+          <ul>
+            <li><span class="amenity-icon"><img src="../../assets/img/icons/wifi.svg" alt=""></span><span>Free Wi-Fi</span></li>
+            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="2"></rect><path d="M7 18c1-1 1-2 0-3m5 5c1-1 1-2 0-3m5 1c1-1 1-2 0-3M7 11h10"></path></svg></span><span>Air-conditioned Rooms</span></li>
+            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-3v3"></path></svg></span><span>LED TV with Cable Channels</span></li>
+            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Zm2 7h4m-2-2v4"></path></svg></span><span>Toiletries <small>Shower Gel, Shampoo with Conditioner, Liquid Soap, Tissue, Bath Towels</small></span></li>
+            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="10" cy="12" r="3"></circle><path d="M10 9v6m-3-3h6m4-4h.01M17 11h.01M17 14h.01M7 20v1m10-1v1"></path></svg></span><span>Digital Safety Box</span></li>
+          </ul>
+        </section>
       </div>
     </div>
   </main>
