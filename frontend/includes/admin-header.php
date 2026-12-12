@@ -44,10 +44,11 @@ $iconPaths = [
   foreach (['reservations-billing', 'rooms', 'guests', 'inventory', 'staff-access', 'cash-audit'] as $module): ?>
   <script src="../../assets/js/<?= $module ?>.js?v=<?= filemtime(__DIR__ . '/../assets/js/' . $module . '.js') ?>" defer></script>
   <?php endforeach; ?>
+  <script src="../../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/js/notifications.js') ?>" defer></script>
 </head>
 <body class="admin-portal">
-  <div class="admin-app row g-0" data-admin-app>
-    <aside class="admin-sidebar d-none d-lg-flex" aria-label="Admin navigation">
+  <div class="admin-app" data-admin-app>
+    <aside class="admin-sidebar" aria-label="Admin navigation">
       <nav class="admin-nav" aria-label="Admin sections">
         <?php foreach ($adminTabs as $key => $label): ?>
           <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>">
@@ -55,37 +56,28 @@ $iconPaths = [
           </a>
         <?php endforeach; ?>
       </nav>
-      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span class="visually-hidden">Sign out</span></a></div>
+      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span class="visually-hidden">Logout</span></a></div>
     </aside>
 
-    <aside class="admin-mobile-sidebar offcanvas offcanvas-start d-lg-none" id="admin-sidebar" tabindex="-1" aria-labelledby="admin-sidebar-title">
-      <div class="offcanvas-header">
-        <h2 class="offcanvas-title" id="admin-sidebar-title">Casa Eskenita</h2>
-        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close navigation"></button>
-      </div>
-      <nav class="admin-nav" aria-label="Admin sections">
-        <?php foreach ($adminTabs as $key => $label): ?>
-          <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $iconPaths[$key] ?></svg><span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
-          </a>
-        <?php endforeach; ?>
-      </nav>
-      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></a></div>
-    </aside>
-
-    <div class="admin-main-column col-12 col-lg-11 offset-lg-1">
+    <div class="admin-main-column">
       <header class="admin-topbar">
         <div class="admin-topbar-start">
-          <button class="admin-menu-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-label="Open navigation"><span></span><span></span><span></span></button>
           <a class="admin-topbar-brand" href="dashboard.php" aria-label="Casa Eskenita Admin dashboard"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"></a>
         </div>
         <div class="admin-topbar-actions">
-          <a class="admin-notification-button" href="dashboard.php#alerts-panel" aria-label="View operational notifications"><img src="../../assets/img/icons/bell.svg" alt=""></a>
+          <button type="button" class="admin-notification-button" id="admin-notification-bell" aria-controls="admin-notifications" aria-expanded="false" aria-haspopup="dialog" aria-label="Notifications"><img src="../../assets/img/icons/bell.svg" alt=""><span id="admin-notification-badge" hidden></span></button>
           <div class="admin-topbar-divider d-none d-sm-block"></div>
           <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= ($adminRole ?? 'admin') === 'staff' ? 'Front Desk Staff' : 'Administrator' ?></strong></span></div>
         </div>
       </header>
 
+      <dialog class="admin-notifications" id="admin-notifications" aria-labelledby="admin-notifications-title">
+        <div class="notification-drawer-heading"><div><p class="notification-eyebrow">PROPERTY UPDATES</p><h2 id="admin-notifications-title">Notifications</h2><p id="admin-notification-summary" role="status"></p></div><button type="button" data-notification-close aria-label="Close notifications">&times;</button></div>
+        <div class="notification-drawer-toolbar"><div class="notification-segments" role="group" aria-label="Notification status"><button type="button" data-notification-view="unread" aria-pressed="true">Unread</button><button type="button" data-notification-view="all" aria-pressed="false">All</button></div><button type="button" data-notification-read-all>Mark All Read</button></div>
+        <div class="notification-categories" id="admin-notification-categories" role="group" aria-label="Notification categories"></div>
+        <p id="admin-notification-error" role="alert" hidden></p>
+        <div class="notification-drawer-list" id="admin-notification-list" aria-label="Operational notifications"></div>
+      </dialog>
       <main class="admin-content" id="main-content">
 <?php
 return ['activeTab' => $activeTab, 'pageTitle' => $pageTitle, 'iconPaths' => $iconPaths];
