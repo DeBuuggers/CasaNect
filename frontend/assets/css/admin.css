@@ -841,3 +841,26 @@ dialog.admin-notifications[open] { display:flex; flex-direction:column; animatio
 .admin-portal .modal{z-index:1055}
 .admin-portal .offcanvas-backdrop{z-index:1050}
 .admin-portal .offcanvas{z-index:1055}
+/* Account disclosure stays within the viewport below the fixed header. */
+.admin-account{position:relative;min-width:0}
+button.admin-profile{border:0;background:transparent;color:#1B3B2B;cursor:pointer;border-radius:12px;padding:6px 10px;text-align:left}
+button.admin-profile:hover,button.admin-profile[aria-expanded="true"]{background:#E8EFEA;color:#1B3B2B}
+.admin-account-chevron{width:16px;height:16px;flex:none;transition:transform .18s ease}
+.admin-profile[aria-expanded="true"] .admin-account-chevron{transform:rotate(180deg)}
+.admin-account-menu{position:absolute;top:calc(100% + 12px);right:0;z-index:1045;width:min(90vw,290px);max-height:calc(100dvh - 84px);overflow-y:auto;box-sizing:border-box;background:#fff;border:1px solid rgba(27,59,43,.1);border-radius:14px;box-shadow:0 12px 32px rgba(27,59,43,.12);padding:8px;color:#1B3B2B}
+.admin-account-menu[hidden]{display:none}
+.admin-account-summary{padding:12px;overflow-wrap:anywhere}.admin-account-summary>strong,.admin-account-summary>small{display:block}.admin-account-summary>small{font-size:11px;color:#5C836B;margin-top:4px}
+.admin-account-pill{font-size:10px;background:#DCE8DF;color:#1B3B2B;border-radius:6px;padding:4px 6px}
+.admin-account-label{font-size:9px;letter-spacing:.1em;color:#5C836B;padding:8px 12px 0;margin:0 0 5px;font-weight:600}
+.admin-account-menu :is(button,a){display:block;width:100%;border:0;border-radius:8px;background:transparent;color:#1B3B2B;text-align:left;padding:9px 12px;cursor:pointer;font:500 12px/1.5 Switzer,Arial,sans-serif;overflow-wrap:anywhere}
+.admin-account-menu :is(button,a):hover,.admin-account-menu button[aria-pressed="true"]{background:#E8EFEA;color:#1B3B2B}
+.admin-account-menu button small{display:block;color:#5C836B;font-size:10px}.admin-account-menu button:disabled{opacity:.5;cursor:default}
+.admin-account-links,.admin-account-footer{border-top:1px solid rgba(27,59,43,.1);margin-top:8px;padding-top:8px}
+.admin-account-footer button{color:#991B1B}.admin-account-footer button:hover{background:#FBEDEA;color:#991B1B}
+.admin-account :is(button,a):focus-visible{outline:2px solid #5C836B;outline-offset:2px}
+#admin-account-error{font-size:11px;color:#991B1B;padding:8px 12px;margin:0}
+#admin-logout-dialog{width:min(92vw,460px);padding:26px;border:1px solid #DCE8DF;border-radius:16px;color:#1B3B2B;background:#fff;box-shadow:0 12px 32px #1b3b2b1f}
+#admin-logout-dialog::backdrop{background:#1b3b2b59}#admin-logout-dialog h2{font:600 22px/1.3 Switzer,Arial,sans-serif}#admin-logout-dialog p{color:#52635A;font-size:13px;line-height:1.6}
+#admin-logout-dialog :is(button,a){border:1px solid #DCE8DF;border-radius:8px;background:#F7F8F5;color:#1B3B2B;padding:10px 12px;font-size:12px;cursor:pointer}
+#admin-logout-dialog :is(button,a):hover{background:#E8EFEA;color:#1B3B2B}
+#admin-logout-dialog .admin-account-primary{background:#1B3B2B;border-color:#1B3B2B;color:#fff}#admin-logout-dialog .admin-account-primary:hover{background:#2E5C41;color:#fff}

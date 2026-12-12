@@ -44,6 +44,7 @@ $iconPaths = [
   foreach (['reservations-billing', 'rooms', 'guests', 'inventory', 'staff-access', 'cash-audit'] as $module): ?>
   <script src="../../assets/js/<?= $module ?>.js?v=<?= filemtime(__DIR__ . '/../assets/js/' . $module . '.js') ?>" defer></script>
   <?php endforeach; ?>
+  <script src="../../assets/js/admin-account.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-account.js') ?>" defer></script>
   <script src="../../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/js/notifications.js') ?>" defer></script>
 </head>
 <body class="admin-portal">
@@ -57,7 +58,7 @@ $iconPaths = [
           </a>
         <?php endforeach; ?>
       </nav>
-      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Logout</span></a></div>
+      <div class="admin-sidebar-bottom"><a class="admin-signout" data-admin-logout href="admin-login.php" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Logout</span></a></div>
     </aside>
 
     <div class="admin-main-column">
@@ -69,10 +70,21 @@ $iconPaths = [
           <form class="admin-global-search d-none d-lg-flex" action="reservations-billing.php" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input type="search" name="search" aria-label="Search room, guest or booking" placeholder="Search room, guest, booking..."></form>
           <button type="button" class="admin-notification-button" id="admin-notification-bell" aria-controls="admin-notifications" aria-expanded="false" aria-haspopup="dialog" aria-label="Notifications"><img src="../../assets/img/icons/bell.svg" alt=""><span id="admin-notification-badge" hidden></span></button>
           <div class="admin-topbar-divider d-none d-sm-block"></div>
-          <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= ($adminRole ?? 'admin') === 'staff' ? 'Front Desk Staff' : 'Administrator' ?></strong><small data-admin-profile-role>Active staff</small></span></div>
+          <div class="admin-account">
+            <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account and staff handover"><span class="admin-avatar">MS</span><span class="admin-profile-copy d-none d-sm-inline"><strong>Maria Santos</strong><small data-admin-profile-role>Front Desk Staff</small></span><svg class="admin-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="admin-account-menu" id="admin-account-menu" aria-label="Account and staff handover" hidden>
+              <div class="admin-account-summary"><strong id="admin-account-name"></strong><small id="admin-account-email"></small><div class="d-flex flex-wrap gap-2 mt-2"><span class="admin-account-pill" id="admin-account-role"></span><span class="admin-account-pill" id="admin-account-shift"></span></div></div>
+              <p class="admin-account-label" id="admin-account-switch-label">SWITCH ACTIVE STAFF</p>
+              <div id="admin-account-staff" role="group" aria-labelledby="admin-account-switch-label"></div>
+              <div class="admin-account-links"><a href="staff-access.php?account=profile">My Profile &amp; Contact</a><a href="staff-access.php?account=password">Change Password</a><a href="cash-audit.php#cash-drawer">Cash Drawer Handover</a></div>
+              <div class="admin-account-footer"><button type="button" data-admin-logout>Log Out</button></div>
+              <p id="admin-account-error" role="alert" hidden></p>
+            </div>
+          </div>
         </div>
       </header>
 
+      <dialog id="admin-logout-dialog" aria-labelledby="admin-logout-title"><h2 id="admin-logout-title">Your cash drawer is still open</h2><p>Review and close your cash shift before handing over to the next staff member.</p><div class="d-flex flex-wrap gap-2"><a class="admin-account-primary" href="cash-audit.php#cash-drawer">Go to Cash Drawer</a><button type="button" id="admin-logout-anyway">Log Out Anyway</button><button type="button" id="admin-logout-cancel">Cancel</button></div></dialog>
       <dialog class="admin-notifications" id="admin-notifications" aria-labelledby="admin-notifications-title">
         <div class="notification-drawer-heading"><div><p class="notification-eyebrow">PROPERTY UPDATES</p><h2 id="admin-notifications-title">Notifications</h2><p id="admin-notification-summary" role="status"></p></div><button type="button" data-notification-close aria-label="Close notifications">&times;</button></div>
         <div class="notification-drawer-toolbar"><div class="notification-segments" role="group" aria-label="Notification status"><button type="button" data-notification-view="unread" aria-pressed="true">Unread</button><button type="button" data-notification-view="all" aria-pressed="false">All</button></div><button type="button" data-notification-read-all>Mark All Read</button></div>
