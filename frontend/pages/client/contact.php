@@ -14,48 +14,28 @@
   include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width contact-page">
     <section class="contact-banner">
-      <p class="eyebrow">We're here to help</p>
-      <h1>Let's <em>talk</em></h1>
-      <p>Questions about your stay? We'd love to hear from you.</p>
+      <p class="eyebrow">Get in touch</p>
+      <h1>We'd love to <br><em>hear from you</em></h1></br></h1>
+      <p>Whether you have a question or need assistance, our team is ready to help make your stay more comfortable.</p>
+      <a class="pill pill-light contact-banner-button" href="#contact-details">See Contact Details <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
     </section>
-    <section class="contact-content">
-      <div class="row g-4 g-lg-5">
-        <div class="col-lg-5">
-          <p class="eyebrow">Get in touch</p>
-          <h2>We're just a <em>message away</em></h2>
-          <p class="section-copy">Reach out with questions about our rooms, facilities, or your upcoming visit.</p>
-          <div class="contact-details">
-            <div><span>Visit us</span>
-              <p>Brgy. San Rafael, Sto. Tomas City, Batangas</p>
-            </div>
-            <div><span>Call us</span><a href="tel:+639951701271">+63 995 170 1271</a></div>
-            <div><span>Email us</span><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
-            <div><span>Front desk</span>
-              <p>Open 24 hours, daily</p>
-            </div>
-            <div><span>Social media</span>
-              <p>Social media links will be available soon.</p>
-            </div>
+    <section class="contact-content" id="contact-details" aria-labelledby="contact-heading">
+      <iframe class="contact-map" title="Map search for Casa Eskenita in Santo Tomas, Batangas" src="https://maps.google.com/maps?q=Casa%20Eskenita%2C%20San%20Rafael%2C%20Santo%20Tomas%2C%20Batangas&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="contact-info">
+        <div class="row g-4 g-lg-5">
+          <div class="col-lg-5">
+            <p class="eyebrow">Get in touch</p>
+            <h2 id="contact-heading">We're here to <em>help</em></h2>
+            <p class="section-copy">Get in touch by phone, email, or Facebook for help with your questions and concerns about Casa Eskenita.</p>
+            <p class="contact-hours"><span>Front Desk</span><strong>Open 24 hours daily</strong></p>
           </div>
-        </div>
-        <div class="col-lg-7">
-          <div class="inquiry-card">
-            <p class="eyebrow">Send an inquiry</p>
-            <h2>How can we <em>help?</em></h2>
-            <p class="inquiry-intro">Fill in your details and message. Provide an email address or contact number so we can reach you.</p>
-            <form id="inquiry-form" novalidate>
-              <div class="row g-3">
-                <div class="col-12"><label class="form-label" for="full-name">Full name <span aria-hidden="true">*</span></label><input class="form-control" id="full-name" name="name" autocomplete="name" required></div>
-                <div class="col-md-6"><label class="form-label" for="email">Email address</label><input class="form-control" id="email" name="email" type="email" autocomplete="email"></div>
-                <div class="col-md-6"><label class="form-label" for="phone">Contact number</label><input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel"></div>
-                <div class="col-12"><label class="form-label" for="message">Message <span aria-hidden="true">*</span></label><textarea class="form-control" id="message" name="message" rows="6" required aria-describedby="word-count"></textarea>
-                  <div id="word-count" class="form-text" aria-live="polite">0 / 500 words</div>
-                </div>
-              </div>
-              <p class="inquiry-note">Your email app will open with your inquiry. Please send it there to reach us.</p>
-              <button class="pill pill-green booking-button mt-3" type="submit">Prepare inquiry <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
-              <div id="inquiry-status" class="alert alert-info mt-3 d-none" role="status"></div>
-            </form>
+          <div class="col-lg-7">
+            <ul class="contact-list">
+              <li><span class="contact-icon"><img src="../../assets/img/icons/pin.svg" alt=""></span><div><h3>Visit Us</h3><p>Brgy. San Rafael, Sto. Tomas City, Batangas</p><a href="https://maps.app.goo.gl/8y8UYTMW964XuV4o7" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></li>
+              <li><span class="contact-icon"><img src="../../assets/img/icons/phone.svg" alt=""></span><div><h3>Call Us</h3><a href="tel:+639951701271">+63 995 170 1271</a></div></li>
+              <li><span class="contact-icon"><img src="../../assets/img/icons/email.svg" alt=""></span><div><h3>Email Us</h3><a href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div></li>
+              <li><span class="contact-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H17V3.9a20 20 0 0 0-2.4-.1c-2.4 0-4.1 1.5-4.1 4.2v2H7.8v3h2.7v8h3Z"></path></svg></span><div><h3>Follow Us</h3><a href="https://www.facebook.com/p/Casa-Eskenita-100094109153362/" target="_blank" rel="noopener noreferrer">Casa Eskenita on Facebook</a></div></li>
+            </ul>
           </div>
         </div>
       </div>
@@ -63,7 +43,6 @@
   </main>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/tabs/contact.js"></script>
 </body>
 
 </html>

@@ -9,6 +9,7 @@
 <?php else: ?>
     <footer id="contact" class="page-width">
       <div class="footer">
+    <?php if (($currentPage ?? '') !== 'contact'): ?>
     <section class="home-contact footer-contact" aria-labelledby="home-contact-heading">
       <div class="row g-4 align-items-center">
         <div class="col-lg-5">
@@ -35,10 +36,12 @@
         </div>
       </div>
     </section>
+    <?php endif; ?>
         <div class="footer-links row g-4">
           <div class="col-md-4 footer-brand">
             <a href="../../../index.php" data-home-link aria-label="Casa Eskenita home"><img class="footer-logo" src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"></a>
             <p class="footer-tagline">Your Right Choice.</p>
+            <div class="footer-social"><span>Follow Us:</span><a href="https://www.facebook.com/p/Casa-Eskenita-100094109153362/" target="_blank" rel="noopener noreferrer" aria-label="Casa Eskenita on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H17V3.9a20 20 0 0 0-2.4-.1c-2.4 0-4.1 1.5-4.1 4.2v2H7.8v3h2.7v8h3Z"></path></svg></a></div>
           </div>
           <div class="col-6 col-md">
             <h3>Explore</h3>

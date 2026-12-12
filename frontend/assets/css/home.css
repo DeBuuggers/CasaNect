@@ -261,6 +261,8 @@
   line-height: 1.6;
   opacity: .65;
   margin-top: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .room {
@@ -569,7 +571,7 @@ footer {
 .footer-links .footer-tagline {
   font: italic 20px Gambetta, serif;
   color: #eef4ec;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .footer-links h3 {

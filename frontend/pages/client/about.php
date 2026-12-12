@@ -52,8 +52,8 @@
         <div class="col-sm-6 col-lg-3">
           <article class="highlight highlight-dark">
             <div class="highlight-top"><svg class="highlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3ZM10 13h4m-2-2v4"></path></svg></div>
-            <h3>Free Amenities</h3>
-            <p>Complimentary shampoo, body wash, and towels are available, subject to stock.</p>
+            <h3>Room Amenities</h3>
+            <p>Enjoy a cool, air-conditioned room with free toiletries and a digital safety box for your belongings.</p>
           </article>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -124,8 +124,6 @@
           <div class="visit-details">
             <div class="visit-location"><span>Location</span><p>Brgy. San Rafael, Sto. Tomas City, Batangas</p></div>
             <div class="visit-hours"><span>Front Desk</span><strong>Open 24 hours daily</strong></div>
-            <div class="visit-contact"><span>Follow Us on:</span><a class="visit-social" href="https://www.facebook.com/p/Casa-Eskenita-100094109153362/" target="_blank" rel="noopener noreferrer" aria-label="Casa Eskenita on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H17V3.9a20 20 0 0 0-2.4-.1c-2.4 0-4.1 1.5-4.1 4.2v2H7.8v3h2.7v8h3Z"></path></svg></a></div>
-            <div class="visit-contact"><span>Email Us:</span><a class="visit-email" href="mailto:eskenitacasa@gmail.com">eskenitacasa@gmail.com</a></div>
           </div>
           <a class="pill pill-green mt-4 about-action" href="contact.php">Contact Us <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
         </div>

@@ -129,8 +129,8 @@
                 <div class="highlight-top">
                   <svg class="highlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Z"></path><path d="M10 13h4m-2-2v4"></path></svg>
                 </div>
-                <h3>Free Amenities</h3>
-                <p>Enjoy complimentary shampoo, body wash, and towels, subject to availability.</p>
+                <h3>Room Amenities</h3>
+                <p>Enjoy a cool, air-conditioned room with free toiletries and a digital safety box for your belongings.</p>
               </article>
             </div>
             <div class="col-sm-6">

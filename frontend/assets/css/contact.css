@@ -19,7 +19,8 @@
 }
 
 .contact-banner h1 {
-  font-size: clamp(3rem, 7vw, 5.5rem);
+  max-width: 780px;
+  font-size: clamp(2.3rem, 7vw, 5.5rem);
   font-weight: 300;
   line-height: 1;
 }
@@ -28,72 +29,147 @@
   color: #dcebd8;
 }
 
-.contact-banner>p:last-child {
-  margin-top: 24px;
+.contact-banner > p:not(.eyebrow) {
+  max-width: 500px;
+  margin-top: 8px;
   color: rgba(255, 255, 255, .85);
-}
-
-.contact-content {
-  padding-top: clamp(64px, 8vw, 112px);
-}
-
-.contact-details {
-  margin-top: 32px;
-  border-top: 1px solid rgba(31, 59, 44, .15);
-}
-
-.contact-details>div {
-  padding: 18px 0;
-  border-bottom: 1px solid rgba(31, 59, 44, .15);
-}
-
-.contact-details span {
-  display: block;
-  margin-bottom: 6px;
-  color: #2c5240;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-.contact-details p,
-.contact-details a {
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-
-.inquiry-card {
-  padding: clamp(24px, 4vw, 48px);
-  border-radius: 28px;
-  background: #eef4ec;
-}
-
-.inquiry-intro,
-.inquiry-note {
-  margin: 20px 0 24px;
-  color: rgba(17, 19, 17, .65);
-  font-size: 14px;
   line-height: 1.6;
 }
 
-.inquiry-note {
-  margin: 20px 0 0;
+.contact-banner-button {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 24px;
+  white-space: normal;
+  transition: transform .2s ease, background-color .2s ease;
 }
 
-.inquiry-card .form-label {
+.contact-banner-button span {
+  flex: 0 0 32px;
+}
+
+.contact-banner-button:hover,
+.contact-banner-button:focus-visible {
+  background: #eaf2e8;
+  color: #1f3b2c;
+  transform: scale(1.04);
+}
+
+.contact-content {
+  padding-top: clamp(32px, 5vw, 64px);
+  scroll-margin-top: 110px;
+}
+
+.contact-map {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 40vw, 480px);
+  border: 2px solid #668971;
+  border-radius: 28px;
+}
+
+.contact-info {
+  margin-top: clamp(48px, 7vw, 96px);
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(224, 239, 224, .72), rgba(248, 251, 247, .56), rgba(216, 233, 218, .72));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.contact-hours {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  align-items: center;
+  padding: 5px 15px 5px 5px;
+  border: 1px solid rgba(31, 59, 44, .12);
+  border-radius: 24px;
+  background: white;
+  color: #52685a;
+  font-size: 13px;
+  max-width: 100%;
+}
+
+.contact-hours span {
+  padding: 7px 12px;
+  border-radius: 30px;
+  background: #1f3b2c;
+  color: white;
+}
+
+.contact-hours strong {
+  color: #1f3b2c;
+}
+
+.contact-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(31, 59, 44, .1);
+  border-radius: 18px;
+  background: white;
+}
+
+.contact-icon {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  height: 44px;
+  border-radius: 50%;
+  background: #1f3b2c;
+  color: white;
+  transition: transform .2s ease;
+}
+
+.contact-list li:hover .contact-icon,
+.contact-list li:focus-within .contact-icon {
+  transform: scale(1.08);
+}
+
+.contact-icon img,
+.contact-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.contact-list li > div {
+  min-width: 0;
+}
+
+.contact-list h3 {
+  margin-bottom: 5px;
+  font-size: 21px;
+}
+
+.contact-list p,
+.contact-list a {
+  color: #52685a;
   font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.contact-list a {
+  display: inline-block;
+  color: #2c5240;
   font-weight: 500;
+  transition: color .2s ease, transform .2s ease;
 }
 
-.inquiry-card .form-control {
-  padding: 12px 14px;
-  border: 1px solid rgba(31, 59, 44, .18);
-  border-radius: 12px;
+.contact-list a:hover,
+.contact-list a:focus-visible {
+  color: #1f3b2c;
+  transform: translateX(3px);
 }
-
-.inquiry-card .form-control:focus {
-  border-color: #2c5240;
-  box-shadow: 0 0 0 .2rem rgba(44, 82, 64, .15);
-}
-

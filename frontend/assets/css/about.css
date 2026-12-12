@@ -20,7 +20,7 @@
 
 .about-banner h1 {
   max-width: 720px;
-  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-size: clamp(2.3rem, 7vw, 5.5rem);
   font-weight: 300;
   line-height: 1;
 }
@@ -69,6 +69,8 @@
 .about-story-card .section-copy {
   max-width: none;
   text-align: justify;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .about-action {
@@ -147,6 +149,8 @@
 
 .about-gallery-item figcaption {
   z-index: 1;
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere;
   transition: background-color .25s ease, color .25s ease;
 }
 
@@ -178,13 +182,17 @@
 }
 
 .visit-details .visit-location,
-.visit-details .visit-hours,
-.visit-details .visit-contact {
+.visit-details .visit-hours {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 14px;
+}
+
+.visit-location p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .visit-details span {
@@ -206,50 +214,8 @@
   transition: transform .2s ease;
 }
 
-.visit-contact > span {
-  padding: 8px 13px;
-  border-radius: 30px;
-  background: #1f3b2c;
-  color: white;
-  font-weight: 500;
-}
-
-.visit-hours span:hover,
-.visit-social:hover,
-.visit-social:focus-visible,
-.visit-email:hover,
-.visit-email:focus-visible {
+.visit-hours span:hover {
   transform: scale(1.05);
-}
-
-.visit-social {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(31, 59, 44, .2);
-  border-radius: 50%;
-  background: white;
-  color: #1f3b2c;
-  transition: transform .2s ease, color .2s ease;
-}
-
-.visit-social:hover,
-.visit-social:focus-visible {
-  color: #315e43;
-}
-
-.visit-social svg {
-  width: 23px;
-  height: 23px;
-}
-
-.visit-email {
-  display: inline-block;
-  color: #1f3b2c;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-  transition: transform .2s ease;
 }
 
 .visit-map {
