@@ -138,8 +138,8 @@
                 <div class="highlight-top">
                   <span class="highlight-icon-circle"><img src="../../assets/img/icons/wifi.svg" alt=""></span>
                 </div>
-                <h3>Free Wi-Fi</h3>
-                <p>Stay connected with complimentary Wi-Fi during your stay.</p>
+                <h3>Free Wi-Fi &amp; Cable TV</h3>
+                <p>Stay connected and enjoy cable TV during your stay.</p>
               </article>
             </div>
             <div class="col-sm-6">
