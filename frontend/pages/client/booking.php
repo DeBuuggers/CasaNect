@@ -84,23 +84,23 @@ $roomDescriptions = [
             <section class="booking-step" data-step="2" hidden>
               <p class="eyebrow">Step 2 of 5</p>
               <h2>Select your <em>date</em></h2>
-              <p class="booking-help"><span id="calendar-instruction">Select your check-in date on the calendar.</span></p>
+              <p class="booking-help calendar-instruction"><span id="calendar-instruction">Choose your check-in date on the calendar to start planning your stay.</span></p>
               <div class="availability-calendar" aria-label="Sample room availability calendar">
                 <div class="calendar-header">
-                  <div><span class="calendar-caption">Room <?= $number ?> availability</span>
-                    <h3 id="calendar-month" aria-live="polite"></h3>
-                  </div>
-                  <div class="calendar-navigation"><button type="button" id="previous-month" aria-label="Previous month">&#8592;</button><button type="button" id="next-month" aria-label="Next month">&#8594;</button></div>
+                  <span class="calendar-caption">Room <?= $number ?> availability</span>
+                  <div class="calendar-navigation"><button type="button" id="previous-month" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><h3 id="calendar-month" aria-live="polite"></h3><button type="button" id="next-month" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
                 </div>
                 <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
                 <div class="calendar-grid" id="calendar-grid"></div>
                 <div class="calendar-legend"><span><i class="legend-available"></i>Available</span><span><i class="legend-booked"></i>Booked</span><span><i class="legend-selected"></i>Selected</span></div>
               </div>
-              <label class="form-label mt-4" for="stay-date">Selected arrival date</label><input class="form-control" type="date" id="stay-date" required>
-              <div id="overnight-dates" class="mt-4"><label class="form-label" for="checkout-date">Overnight checkout date</label><input class="form-control" type="date" id="checkout-date">
-                <p class="booking-help" id="night-count">Choose a checkout date after your arrival.</p>
+              <div id="calendar-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
+              <div class="booking-date-fields">
+                <div class="booking-date-field"><label class="form-label" for="stay-date">Selected Arrival Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="stay-date" required><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose arrival date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div></div>
+                <div class="booking-date-field" id="overnight-dates"><label class="form-label" for="checkout-date">Check-Out Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="checkout-date"><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose check-out date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div>
+                  <p class="booking-help" id="night-count">Choose a checkout date after your arrival.</p>
+                </div>
               </div>
-              <p class="booking-help" id="availability-note"></p><a class="booking-change" href="rooms.php">Choose a different room</a>
             </section>
             <section class="booking-step" data-step="3" hidden>
               <p class="eyebrow">Step 3 of 5</p>
@@ -131,7 +131,7 @@ $roomDescriptions = [
               <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
               <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Preview complete. No booking or payment was submitted.</div>
             </section>
-            <div id="booking-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
+            <div id="booking-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
             <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
           </form>
         </div>
@@ -151,7 +151,7 @@ $roomDescriptions = [
   </main>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/tabs/booking.js"></script>
+  <script src="../../assets/js/tabs/booking.js?v=<?= filemtime(__DIR__ . '/../../assets/js/tabs/booking.js') ?>"></script>
 </body>
 
 </html>
