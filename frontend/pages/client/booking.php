@@ -17,6 +17,11 @@ if (!$number || !isset($rooms[$number])) {
 $room = $rooms[$number];
 $longRate = $room[0] === 'Standard Room' ? 1250 : ($room[0] === 'Standard Deluxe' ? 1650 : 1750);
 $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe' ? 999 : 1200);
+$roomDescriptions = [
+  'Standard Room' => 'A cozy room with one queen-size bed for a comfortable stay.',
+  'Standard Deluxe' => 'A comfortable room with two queen-size beds, ideal for staying together.',
+  'Garden Suite' => 'A suite with one queen-size bed and separate living, dining, and kitchen areas.',
+];
 ?>
 <!doctype html>
 <html lang="en">
@@ -34,23 +39,25 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
   include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width booking-page" id="booking" data-number="<?= $number ?>" data-type="<?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>" data-max="<?= $room[1] ?>" data-rate="<?= $room[2] ?>" data-long-rate="<?= $longRate ?>" data-promo-rate="<?= $promoRate ?>">
     <div class="booking-heading">
-      <a class="booking-back-link" href="rooms.php">&#8592; Back to rooms</a>
+      <a class="booking-back-link" href="rooms.php">Back to Rooms</a>
       <p class="eyebrow">Your stay at Casa Eskenita</p>
-      <h1>Make yourself <em>at home</em></h1>
-      <p>Get to know your room, then plan your stay in a few simple steps.</p>
+      <h1>Make yourself <br><em>at home</em></h1>
+      <p>Explore your selected room and plan a comfortable stay in a few simple steps.</p>
     </div>
-    <div class="alert alert-light booking-notice" role="note">Preview only: availability and photos are illustrative. Payments and reservations are not yet available.</div>
     <div class="row g-4 g-lg-5">
       <div class="col-lg-4">
         <aside class="booking-room-card" aria-label="Selected room details">
-          <img src="../../assets/img/rooms/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>">
+          <div class="booking-room-image"><img src="../../assets/img/rooms/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>"></div>
           <div class="booking-room-copy">
             <p class="eyebrow">Your selected room</p>
-            <h2><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></h2>
-            <p>Room <?= $number ?> · Up to <?= $room[1] ?> guests</p>
-            <p>A comfortable space with air conditioning, Wi-Fi, and access to shared male and female comfort rooms.</p>
-            <div class="tags"><span>2 guests included</span><span>Wi-Fi</span><span>Air conditioning</span></div><strong>₱<?= number_format($room[2]) ?> <small>/ night for 1–2 nights</small></strong>
-            <p>3+ nights: &#8369;<?= number_format($longRate) ?> / night<br>10-hour promo: &#8369;<?= number_format($promoRate) ?></p><a class="booking-change" href="rooms.php">Choose another room →</a>
+            <div class="booking-room-heading"><h2>Room <?= $number ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>
+            <p><?= htmlspecialchars($roomDescriptions[$room[0]], ENT_QUOTES, 'UTF-8') ?></p>
+            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><span><?= $number === 108 ? 'Private Comfort Room' : 'Shared Comfort Room' ?></span></div><strong>&#8369;<?= number_format($room[2]) ?> <small>/ night</small></strong>
+            <div class="booking-room-promos">
+              <h3>Promo Rates</h3>
+              <div><span>3 or more nights:</span><b>&#8369;<?= number_format($longRate) ?> / night</b></div>
+              <div><span>10-hour promo:</span><b>&#8369;<?= number_format($promoRate) ?></b></div>
+            </div>
           </div>
         </aside>
       </div>
@@ -67,9 +74,12 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
             <section class="booking-step" data-step="1">
               <p class="eyebrow">Step 1 of 5</p>
               <h2>Choose your <em>stay</em></h2>
-              <p class="booking-help">Checkout stays fixed even if you arrive late, unless an authorized extension is granted.</p>
-              <div class="package-options"><label><input type="radio" name="package" value="overnight" checked><span><strong>Overnight</strong><small>2:00 PM check-in · 12:00 NN checkout</small></span></label><label><input type="radio" name="package" value="day"><span><strong>10-Hour Day Promo</strong><small>7:00 AM – 5:00 PM · 10 hours</small></span></label><label><input type="radio" name="package" value="night"><span><strong>10-Hour Night Promo</strong><small>7:00 PM – 5:00 AM next day · 10 hours</small></span></label></div>
-              <p class="booking-help">For the night promo, checkout remains at 5:00 AM even if you arrive after 7:00 PM.</p>
+              <p class="booking-help booking-schedule-note">Checkout follows the fixed time of your selected package. If you arrive late, your checkout time stays the same.</p>
+              <div class="package-options">
+                <label><input type="radio" name="package" value="overnight" aria-describedby="package-overnight"><span><strong>Overnight</strong><small class="package-description" id="package-overnight" hidden>Check in from 2:00 PM and check out at 12:00 NN on your selected checkout date. Checkout remains at 12:00 NN even if you arrive late. Stays of three nights or more receive a lower nightly rate.</small></span></label>
+                <label><input type="radio" name="package" value="day" aria-describedby="package-day"><span><strong>10-Hour Day Promo</strong><small class="package-description" id="package-day" hidden>Enjoy a daytime stay from 7:00 AM until 5:00 PM on the same day. Checkout remains at 5:00 PM even if you arrive late.</small></span></label>
+                <label><input type="radio" name="package" value="night" aria-describedby="package-night"><span><strong>10-Hour Night Promo</strong><small class="package-description" id="package-night" hidden>Stay from 7:00 PM until 5:00 AM the next day. Checkout remains at 5:00 AM even if you arrive late.</small></span></label>
+              </div>
             </section>
             <section class="booking-step" data-step="2" hidden>
               <p class="eyebrow">Step 2 of 5</p>
@@ -122,7 +132,7 @@ $promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe
               <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Preview complete. No booking or payment was submitted.</div>
             </section>
             <div id="booking-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
-            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
+            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
           </form>
         </div>
       </div>

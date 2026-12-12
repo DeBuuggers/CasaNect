@@ -57,7 +57,7 @@ function renderCalendar() {
     button.type = 'button';
     button.className = 'calendar-day';
     button.textContent = day;
-    const choosingCheckout = document.querySelector('input[name="package"]:checked').value === 'overnight' && dateField.value && !checkoutField.value;
+    const choosingCheckout = document.querySelector('input[name="package"]:checked')?.value === 'overnight' && dateField.value && !checkoutField.value;
     button.disabled = past || (booked && !(choosingCheckout && key > dateField.value));
     button.classList.toggle('is-booked', booked && !past);
     button.classList.toggle('is-selected', key === dateField.value || key === checkoutField.value);
@@ -125,7 +125,7 @@ function updateNightCount() {
 }
 
 function updateCalendarInstruction() {
-  const overnight = document.querySelector('input[name="package"]:checked').value === 'overnight';
+  const overnight = document.querySelector('input[name="package"]:checked')?.value === 'overnight';
   document.querySelector('#calendar-instruction').textContent = !dateField.value
     ? 'Select your check-in date on the calendar.'
     : overnight && !checkoutField.value
@@ -134,7 +134,14 @@ function updateCalendarInstruction() {
 }
 
 function updatePackage() {
-  const overnight = document.querySelector('input[name="package"]:checked').value === 'overnight';
+  const selected = document.querySelector('input[name="package"]:checked');
+  nextButton.setAttribute('aria-disabled', String(!selected && step === 1));
+  document.querySelectorAll('input[name="package"]').forEach((input) => {
+    document.getElementById(input.getAttribute('aria-describedby')).hidden = !input.checked;
+  });
+  if (!selected) return;
+  error.classList.add('d-none');
+  const overnight = selected.value === 'overnight';
   document.querySelector('#overnight-dates').hidden = !overnight;
   checkoutField.required = overnight;
   checkoutField.setCustomValidity('');
@@ -202,11 +209,17 @@ function showStep() {
   });
   backButton.hidden = step === 1;
   nextButton.hidden = step === 5;
+  nextButton.setAttribute('aria-disabled', String(step === 1 && !document.querySelector('input[name="package"]:checked')));
   error.classList.add('d-none');
   if (step === 5) updateSummary();
 }
 
 function validateStep() {
+  if (step === 1 && !document.querySelector('input[name="package"]:checked')) {
+    error.textContent = 'Please select a stay package first.';
+    error.classList.remove('d-none');
+    return false;
+  }
   if (step === 2) {
     validateDate();
     if (!dateField.reportValidity()) return false;
