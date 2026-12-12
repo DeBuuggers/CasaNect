@@ -74,45 +74,8 @@
 .admin-sidebar :is(.admin-nav-link, .admin-signout):focus-visible { outline: 2px solid #84A98C; outline-offset: 3px; }
 
 .admin-main-column { min-height: 100vh; margin-left: 72px; width: calc(100% - 72px); max-width: 100%; padding: 0; overflow-x: hidden; }
-.admin-topbar {
-  position: fixed;
-  z-index: 40;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  left: 72px;
-  right: 0;
-  width: calc(100% - 72px);
-  max-width: 100%;
-  height: 64px;
-  min-height: 64px;
-  margin: 0;
-  padding: 10px clamp(22px, 4vw, 76px);
-  border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 0;
-  background: linear-gradient(135deg, rgba(46, 92, 65, .55), rgba(29, 62, 43, .45));
-  box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  transition: all .3s cubic-bezier(.4, 0, .2, 1);
-}
-.admin-topbar.scrolled {
-  top: 16px;
-  left: 96px;
-  right: 24px;
-  width: calc(100% - 120px);
-  max-width: 1280px;
-  margin: 0 auto;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  height: 60px;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(46, 92, 65, .55), rgba(29, 62, 43, .45));
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .14);
-}
+
+
 .admin-topbar-start,
 .admin-topbar-actions { display: flex; align-items: center; gap: 12px; }
 .admin-topbar-brand { display: block; width: 190px; height: 48px; }
@@ -689,7 +652,7 @@
 .admin-portal :is(.rb-button,.room-button,.guest-button,.inv-button,.ca-button,.sa-button,.dash-button).secondary:hover{color:#1B3B2B!important;background:#E8EFEA!important}
 .admin-portal :is(.rb-button,.room-button,.guest-button,.inv-button,.ca-button,.sa-button,.dash-button):not(.secondary):hover{color:#fff;background:#132B1F}
 .admin-portal :is(.rb-button,.room-button,.guest-button,.inv-button,.ca-button,.sa-button,.dash-button):focus-visible{outline:2px solid #84A98C;outline-offset:3px}
-.admin-topbar{flex-wrap:nowrap}.admin-topbar-actions{flex-wrap:nowrap}
+.admin-topbar-actions{flex-wrap:nowrap}
 
 /* Consistent hover contrast for operational controls and selected filters. */
 .admin-content button:hover:not(:disabled){color:#1B3B2B!important;background-color:#E8EFEA!important}
@@ -704,8 +667,8 @@
 .admin-content{padding:clamp(88px,9vw,104px) clamp(16px,2vw,24px) 30px;min-width:0}
 .admin-main-column,.admin-app,.dashboard-bento,.rooms-operations,.guests-operations,.inventory-app,.cash-app,.staff-app{min-width:0}
 .admin-sidebar{overflow:hidden}
-.admin-topbar{height:auto;min-height:64px;flex-wrap:wrap;gap:8px;padding:8px clamp(12px,3vw,48px)}
-.admin-topbar.scrolled{top:clamp(8px,1vw,16px);left:calc(72px + clamp(10px,1.5vw,24px));right:clamp(10px,1.5vw,24px);width:calc(100% - 72px - clamp(20px,3vw,48px));height:auto;min-height:60px;padding:8px clamp(12px,2vw,28px);border-radius:9999px}
+
+
 .admin-topbar-start,.admin-topbar-actions{min-width:0;gap:clamp(6px,1vw,12px)}
 .admin-topbar-brand{width:clamp(104px,13vw,190px);height:clamp(38px,4vw,48px);flex-shrink:1}
 .admin-notification-button{width:clamp(36px,4vw,42px);height:clamp(36px,4vw,42px)}
@@ -809,3 +772,72 @@ dialog.admin-notifications[open] { display:flex; flex-direction:column; animatio
 .notification-drawer-empty h3 { font-size:18px; color:#1B3B2B; }
 .notification-drawer-empty p { font-size:13px; }
 #admin-notification-error { margin:8px 20px; color:#85492C; font-size:13px; }
+/* Shared boutique hotel navigation and dashboard. Intrinsic sizing complements Bootstrap grids. */
+.admin-sidebar{width:236px;background:#fff;border-right:1px solid rgba(27,59,43,.08);padding:20px 14px;color:#1B3B2B}
+.admin-sidebar-brand{display:flex;align-items:center;justify-content:flex-start;padding:5px 9px 28px}
+.admin-sidebar-brand img{display:block;height:34px;width:auto;max-width:100%;object-fit:contain;object-position:left center;flex:none}
+.admin-nav{gap:7px;padding:8px 0}
+.admin-nav-link,.admin-signout{justify-content:flex-start;width:100%;height:46px;margin:0;padding:0 14px;gap:12px;border-radius:10px;color:#52635A}
+.admin-nav-link:hover,.admin-signout:hover,.admin-nav-link:focus-visible,.admin-signout:focus-visible{background:#F1F5F2;color:#1B3B2B;border-color:transparent}
+.admin-nav-link.is-active,.admin-nav-link.is-active:hover{background:#DCE8DF;color:#1B3B2B;font-weight:600}
+.admin-sidebar-bottom{padding:12px 0 0}
+.admin-main-column{margin-left:236px;width:calc(100% - 236px);max-width:calc(100vw - 236px);box-sizing:border-box;min-width:0}
+
+.admin-topbar-title{font:700 clamp(16px,1.5vw,24px)/1.2 Switzer,Arial,sans-serif;margin:0}
+.admin-topbar-start{min-width:0}.admin-topbar-actions{gap:16px;flex-shrink:0}
+.admin-global-search{align-items:center;gap:9px;background:#F7F8F5;border-radius:10px;padding:10px 12px;width:clamp(170px,22vw,330px)}
+.admin-global-search svg{width:18px;height:18px;color:#5C836B;flex:none}.admin-global-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:12px;color:#1B3B2B}.admin-global-search:focus-within{outline:2px solid #84A98C}
+.admin-profile-copy strong{color:#1B3B2B;text-shadow:none}.admin-profile-copy small{display:block;color:#52635A;font-size:11px}.admin-avatar{background:#DCE8DF;font-family:inherit;font-size:16px}.admin-topbar-divider{background:#DCE8DF}
+.admin-content{width:100%;max-width:none;margin:0;padding:24px 28px;min-height:calc(100vh - 68px);background:#F7F8F5}
+.dashboard-bento{display:block;max-width:1800px;margin:auto}.dash-welcome h2{font-size:22px;font-weight:600;margin:0}.dash-welcome .admin-card-kicker{margin-bottom:6px}
+.dashboard-bento .bento-card{background:#fff;border:1px solid rgba(27,59,43,.04);border-radius:16px;padding:20px;box-shadow:none;min-width:0}
+.dashboard-bento .bento-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}.dashboard-bento .bento-heading h2{font:600 16px/1.4 Switzer,Arial,sans-serif;margin:0;letter-spacing:-.3px}
+#dash-kpis{display:flex}.dash-kpi{transition:transform .18s ease}.dash-kpi:hover{transform:translateY(-3px)}#dash-kpis>div:first-child .dash-kpi{background:#DCE8DF}.dash-kpi h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.4 Switzer,Arial,sans-serif;color:#52635A}.dash-kpi-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#E8EFEA;color:#2E5C41;font-size:20px}.dash-kpi strong{font:650 clamp(22px,2.2vw,32px)/1.3 Switzer,Arial,sans-serif;letter-spacing:-1px}.dash-kpi strong.dash-kpi-type{font-size:22px}.dash-kpi p{color:#52635A;font-size:11px;margin:14px 0 0}
+.dash-availability-bar{display:flex;gap:4px;height:66px;border-radius:10px;overflow:hidden;margin:26px 0}.dash-availability-bar span{min-width:0}.dash-availability-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.dash-availability-metrics>div{border-left:5px solid;padding-left:12px}.dash-availability-metrics span{display:block;font-size:11px;color:#52635A}.dash-availability-metrics strong{font-size:27px;font-weight:600}
+.dash-room-row{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #E8EFEA}.dash-room-row:last-child{border:0}.dash-room-number{font-weight:650;font-size:14px;background:#F1F5F2;border-radius:9px;padding:10px}.dash-room-copy{flex:1;min-width:0}.dash-room-copy strong{display:block;font-size:12px;font-weight:600}.dash-room-copy small{display:block;color:#52635A;font-size:10px;margin-top:4px}.dash-room-row .dash-status{font-size:9px;padding:4px 7px;white-space:nowrap}
+#dash-shortcuts{display:grid;gap:12px}#dash-shortcuts .dash-shortcut{display:block;background:#E8EFEA;border:0;padding:16px}#dash-shortcuts .dash-shortcut:nth-child(2){background:#F4EBDD}#dash-shortcuts .dash-shortcut:nth-child(3){background:#DCE8DF}.dash-shortcut strong{display:flex;justify-content:space-between;font-size:14px}.dash-shortcut small{display:block;margin-top:8px;font-size:11px;color:#52635A}.dash-shortcut .admin-card-kicker{font-size:8px}
+.dash-donut{width:min(100%,190px);aspect-ratio:1;margin:22px auto 28px;border-radius:50%;display:grid;place-items:center}.dash-donut>div{width:72%;aspect-ratio:1;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.dash-donut small{font-size:10px;color:#52635A}.dash-donut strong{font-size:20px}.dash-revenue-row{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;padding:12px 0;border-bottom:1px solid #E8EFEA}.dash-revenue-row span{flex:1}.dash-revenue-row small{color:#52635A}
+.dashboard-bento .dash-chart{min-height:220px;position:relative}.dash-chart svg{width:100%;height:auto;display:block}.dash-chart-tooltip{pointer-events:none;background:#DCE8DF;color:#1B3B2B;top:10px;padding:10px;border-radius:8px;box-shadow:0 6px 20px #1b3b2b14}.dash-chart-tooltip span{display:block;font-size:11px}
+.dashboard-bento .analytics-periods{gap:2px;padding:3px;border-radius:8px;background:#F1F5F2}.dashboard-bento .analytics-periods button{padding:6px 8px;font-size:10px}.dashboard-bento .analytics-periods button.is-active,.dashboard-bento .analytics-periods button.is-active:hover{background:#DCE8DF;color:#1B3B2B}
+.dashboard-bento .dash-calendar-toolbar{flex-wrap:wrap;gap:10px}.dashboard-bento .dash-calendar-toolbar button{font-size:10px;padding:6px}.dashboard-bento .dash-calendar-toolbar h3{font-size:13px}.dashboard-bento .dash-calendar{grid-template-columns:repeat(7,minmax(0,1fr));width:100%;min-width:0}.dashboard-bento .dash-calendar-day{min-width:0;min-height:133px;padding:8px 6px}.dashboard-bento .dash-calendar-pill{font-size:11px;line-height:1.5;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}.dashboard-bento .dash-calendar-legend{gap:5px;flex-wrap:wrap}.dashboard-bento .dash-calendar-legend span{font-size:9px}.dashboard-bento .dash-day-details{margin-top:15px}.dashboard-bento .dash-detail-row{flex-wrap:wrap}.dashboard-bento .dash-detail-actions{flex-wrap:wrap}
+.admin-portal :is(.dash-button,.rb-button,.admin-primary-button):hover{background:#2E5C41;color:#fff}.admin-portal :is(.dash-button.secondary,.rb-button.secondary):hover{background:#DCE8DF;color:#1B3B2B}
+.dash-kpi>div{width:100%}.dash-kpi h2 span.dash-kpi-icon{font-size:20px;color:#2E5C41}.dash-comparison{display:block;margin-top:7px;font-size:10px;color:#2E5C41}.admin-nav-link.is-active:focus-visible{color:#1B3B2B;background:#DCE8DF}
+
+/* Left-column property diary and balanced upper dashboard cards. */
+.dashboard-bento :is(.row>*,.bento-heading>*,.dash-room-row>*,.dash-shortcut>*,.dash-day-events,.dash-calendar>*){min-width:0;box-sizing:border-box}
+.dashboard-bento :is(.bento-heading,.dash-room-row,.dash-shortcut strong){flex-wrap:wrap}
+.dashboard-bento :is(.bento-heading h2,.dash-room-copy,.dash-shortcut strong,.dash-shortcut small){overflow-wrap:anywhere}
+.dashboard-bento .dash-breakdown-card #dash-breakdown{display:flex;align-items:center;flex-wrap:wrap;gap:16px 24px}
+.dash-breakdown-card #dash-breakdown .dash-donut{flex:0 0 160px;width:160px;margin:0}
+.dash-breakdown-card #dash-breakdown .dash-revenue-row{flex:1 1 130px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 0;border:0}
+.dash-breakdown-card .dash-revenue-row strong{font-size:22px;color:#1B3B2B}
+.dashboard-bento .dash-calendar-card .bento-heading{gap:16px}
+.dashboard-bento .dash-calendar-card .dash-weekday{min-width:0;padding:12px 2px;font-size:12px;color:#52635A}
+.dashboard-bento .dash-calendar-card .dash-day-events{gap:6px}
+.dashboard-bento .dash-calendar-card .dash-fully-booked{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.dashboard-bento .dash-calendar.is-weekly .dash-calendar-day{min-height:240px}
+.dashboard-bento .dash-calendar-pill:hover{filter:brightness(.95)}
+.dashboard-bento .dash-day-number:hover{background:#DCE8DF;color:#1B3B2B}
+.dashboard-bento .dash-calendar-day.is-today .dash-day-number:hover{background:#2E5C41;color:#fff}
+
+/* Keep Bootstrap gutters within the available workspace, including the right rail. */
+.dashboard-bento{width:100%;min-width:0;box-sizing:border-box}
+.dashboard-bento>.row{margin-left:0;margin-right:0}
+.dashboard-bento>.row>[class*="col-"]:first-child{padding-left:0}
+.dashboard-bento>.row>[class*="col-"]:last-child{padding-right:0}
+.dashboard-bento aside :is(.bento-card,#dash-rooms,#dash-shortcuts,.dash-shortcut){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.dashboard-bento .dash-calendar-scroll{width:100%;min-width:0;max-width:100%}
+.dashboard-bento .dash-calendar{display:grid}
+.dashboard-bento .dash-detail-row>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dashboard-bento .dash-detail-actions .dash-button{white-space:normal;max-width:100%}
+
+/* Pinned shared admin header. Scrolling changes elevation only. */
+.admin-topbar{position:fixed;top:0;left:236px;right:0;width:calc(100% - 236px);max-width:calc(100vw - 236px);height:68px;min-height:68px;z-index:1030;margin:0;padding:0 28px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;border-bottom:1px solid rgba(27,59,43,.08);border-radius:0;box-shadow:none;transition:box-shadow .18s ease}
+.admin-topbar.is-scrolled{box-shadow:0 4px 18px rgba(27,59,43,.06)}
+.admin-content{padding:92px 28px 28px;min-height:100vh;scroll-margin-top:92px}
+.admin-portal dialog{z-index:1055}
+.admin-portal dialog.admin-notifications{z-index:1060}
+.admin-portal .modal-backdrop{z-index:1050}
+.admin-portal .modal{z-index:1055}
+.admin-portal .offcanvas-backdrop{z-index:1050}
+.admin-portal .offcanvas{z-index:1055}

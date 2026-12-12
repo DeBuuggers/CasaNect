@@ -516,7 +516,8 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}});
   dialog.addEventListener('cancel',()=>{paymentReturn=null;setTimeout(()=>opener?.focus(),0);});
   $('#rb-room-types').insertAdjacentHTML('beforeend',options([...new Set(S.rooms.map(r=>r.type))].map(t=>[t,t])));
-  const route=new URLSearchParams(window.location.search),routeId=route.get('reservation_id'),routeRoom=route.get('room_number');
+  const route=new URLSearchParams(window.location.search),routeId=route.get('reservation_id'),routeRoom=route.get('room_number'),routeSearch=route.get('search');
+  if(routeSearch)$('#rb-filters [name=search]').value=routeSearch;
   if(routeId||routeRoom){
     const records=S.getReservations(),match=records.find(r=>r.reservation_id===routeId);
     if(match){selected=match.reservation_id;page=Math.floor(records.indexOf(match)/pageSize)+1;}

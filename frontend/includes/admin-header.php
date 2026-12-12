@@ -3,9 +3,9 @@ $adminTabs = [
   'dashboard' => 'Dashboard',
   'reservations' => 'Reservations & Billing',
   'rooms' => 'Rooms',
+  'guests' => 'Guests',
   'inventory' => 'Inventory',
   'cash-audit' => 'Cash & Audit Trails',
-  'guests' => 'Guests',
   'staff' => 'Staff & Access Control',
 ];
 if (($adminRole ?? 'admin') === 'staff') {
@@ -49,25 +49,27 @@ $iconPaths = [
 <body class="admin-portal">
   <div class="admin-app" data-admin-app>
     <aside class="admin-sidebar" aria-label="Admin navigation">
+      <a class="admin-sidebar-brand" href="dashboard.php" aria-label="CasaEskenita dashboard"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="CasaEskenita" height="34"></a>
       <nav class="admin-nav" aria-label="Admin sections">
         <?php foreach ($adminTabs as $key => $label): ?>
           <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $iconPaths[$key] ?></svg><span class="visually-hidden"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $iconPaths[$key] ?></svg><span><?= htmlspecialchars(['reservations'=>'Reservations', 'cash-audit'=>'Cash & Audit', 'staff'=>'Staff & Access'][$key] ?? $label, ENT_QUOTES, 'UTF-8') ?></span>
           </a>
         <?php endforeach; ?>
       </nav>
-      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span class="visually-hidden">Logout</span></a></div>
+      <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Logout</span></a></div>
     </aside>
 
     <div class="admin-main-column">
       <header class="admin-topbar">
         <div class="admin-topbar-start">
-          <a class="admin-topbar-brand" href="dashboard.php" aria-label="Casa Eskenita Admin dashboard"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"></a>
+          <h1 class="admin-topbar-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
         </div>
         <div class="admin-topbar-actions">
+          <form class="admin-global-search d-none d-lg-flex" action="reservations-billing.php" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input type="search" name="search" aria-label="Search room, guest or booking" placeholder="Search room, guest, booking..."></form>
           <button type="button" class="admin-notification-button" id="admin-notification-bell" aria-controls="admin-notifications" aria-expanded="false" aria-haspopup="dialog" aria-label="Notifications"><img src="../../assets/img/icons/bell.svg" alt=""><span id="admin-notification-badge" hidden></span></button>
           <div class="admin-topbar-divider d-none d-sm-block"></div>
-          <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= ($adminRole ?? 'admin') === 'staff' ? 'Front Desk Staff' : 'Administrator' ?></strong></span></div>
+          <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= ($adminRole ?? 'admin') === 'staff' ? 'Front Desk Staff' : 'Administrator' ?></strong><small data-admin-profile-role>Active staff</small></span></div>
         </div>
       </header>
 
