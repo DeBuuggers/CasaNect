@@ -84,7 +84,15 @@
       const at=new Date().toISOString();g.is_archived=true;g.archive_metadata={archived_at:at,archived_by:currentStaff.staff_name,last_checkout_at:check.last_checkout_at,reason:'Manual archive after two full post-checkout days and no active or upcoming stays.'};
       audit.push({audit_id:`AUD-${++serial}`,guest_id:id,kind:'archive',action:'Guest manually archived',reason:g.archive_metadata.reason,staff_name:currentStaff.staff_name,at});return decorate(g);
     }
-  };window.GuestsService=service;
+  };
+  if(window.AdminData){const data=window.AdminData;data.bind('guests',{guests,bookings,audit});
+    const canonical=data.modules.reservations;
+    for(const g of guests)if(!canonical.guests.some(r=>r.guest_id===g.guest_id))canonical.guests.push({...clone(g),full_name:g.first_name+' '+g.last_name});
+    // Retain completed guest history in the canonical reservation and folio ledger.
+    for(const b of bookings.filter(b=>b.status==='Completed'))if(!canonical.reservations.some(r=>r.reservation_id===b.reservation_id))canonical.reservations.push({reservation_id:b.reservation_id,guest_id:b.guest_id,room_number:b.room_number,status:'Completed',start:b.start,end:b.end,actual_checkout_at:b.actual_checkout_at,adults:2,reservation_children:[],source:b.source==='Walk-In'?'walk_in':'online',package_id:'nightly',discount_id:b.folio.discount?'LOYALTY':'',applied_discount:{rate:b.folio.subtotal?b.folio.discount/b.folio.subtotal:0},receipt_option:b.folio.receipt_fee?'physical':'digital',folio_items:clone(b.folio.folio_items),payments:b.folio.total_paid?[{payment_id:'PAY-'+b.reservation_id,method:'Card',amount:b.folio.total_paid,verified:true,created_at:b.end,verified_at:b.end}]:[],inspection:b.inspection,receipt_number:b.folio.receipt_number,receipt_issued_at:b.folio.receipt_issued_at});
+    data.reconcile();
+    data.wrap(service,['updateUserProfile','setGuestFlag','archiveGuest'],(method,args)=>{if(method==='updateUserProfile'){const g=get(args[0]),r=data.modules.reservations.guests.find(x=>x.guest_id===g.guest_id);if(r)Object.assign(r,{...g,full_name:g.first_name+' '+g.last_name});}});
+  }window.GuestsService=service;
 })();
 
 /* Directory UI; shared admin chrome remains in admin.js. */
@@ -149,5 +157,5 @@
     for(const d of [drawer,workflow]){d.addEventListener('cancel',()=>setTimeout(()=>{if(d===drawer){profileDraft=null;drawerOpener?.focus();}else workflowOpener?.focus();},0));d.addEventListener('click',e=>{if(e.target!==d)return;const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){if(d===drawer)closeDrawer();else closeWorkflow();}});}
     render();const initial=new URLSearchParams(location.search).get('guest_id');if(initial){try{openDrawer(initial);}catch(error){notice(error.message);}}
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
+  if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
 })();

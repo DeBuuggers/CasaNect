@@ -4,11 +4,11 @@ $activeTab = 'reservations';
 require __DIR__ . '/../../includes/header.php';
 ?>
 <div id="reservations-app" data-reservations-app>
-  <section class="admin-page-heading rb-heading">
+  <section class="admin-page-heading rb-heading d-flex flex-wrap gap-3">
     <div><p class="admin-eyebrow">FRONT DESK &mdash; TAB 02</p><h1>Reservations &amp; <em>Billing</em></h1><p class="admin-page-intro">Thoughtful stays. Every detail, accounted for.</p></div>
     <div class="rb-actions"><button type="button" class="rb-button secondary" data-action="expire">Expire Booking Holds</button><button type="button" class="rb-button" data-action="walkin">+ Walk-In Booking</button></div>
   </section>
-  <p class="rb-demo">Interactive preview — mock reservations, payments and inventory reset on reload.</p>
+  <p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p>
   <div id="rb-notice" role="status" aria-live="polite"></div>
   <section class="rb-card rb-spotlight" id="rb-spotlight" aria-label="Selected guest and booking"></section>
   <section class="rb-card rb-queue" aria-labelledby="queue-title">
@@ -21,8 +21,8 @@ require __DIR__ . '/../../includes/header.php';
       <label>Payment<select name="payment_status"><option value="">All payments</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option><option value="paid">Paid</option></select></label>
       <button type="reset" class="rb-link">Reset</button>
     </form>
-    <div class="rb-table-scroll"><table class="rb-table"><caption class="visually-hidden">Select a booking to view its guest, folio and available actions.</caption><thead><tr><th>Room</th><th>Booking &mdash; Guest</th><th>Stay dates</th><th>Total &mdash; Remaining</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="rb-rows"></tbody></table></div>
-    <div class="rb-pagination"><label>Rows per page <select name="page_size" id="rb-page-size"><option>10</option><option>15</option></select></label><div><button type="button" class="rb-button secondary" data-action="previous">Previous</button><span id="rb-page-label" aria-live="polite"></span><button type="button" class="rb-button secondary" data-action="next">Next</button></div></div>
+    <div class="rb-table-scroll table-responsive"><table class="rb-table"><caption class="visually-hidden">Select a booking to view its guest, folio and available actions.</caption><thead><tr><th>Room</th><th>Booking &mdash; Guest</th><th>Stay dates</th><th>Total &mdash; Remaining</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="rb-rows"></tbody></table></div>
+    <div class="rb-pagination d-flex flex-wrap gap-3"><label>Rows per page <select name="page_size" id="rb-page-size"><option>10</option><option>15</option></select></label><div><button type="button" class="rb-button secondary" data-action="previous">Previous</button><span id="rb-page-label" aria-live="polite"></span><button type="button" class="rb-button secondary" data-action="next">Next</button></div></div>
   </section>
   <template id="rb-addon-card-template">
     <article class="rb-addon-card">

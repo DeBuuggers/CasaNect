@@ -10,14 +10,13 @@ $adminTabs = [
 ];
 if (($adminRole ?? 'admin') === 'staff') {
   $adminTabs['cash-audit'] = 'Cash & Expenses';
-  unset($adminTabs['staff']);
 }
 $activeTab = $activeTab ?? 'dashboard';
 if (!is_string($activeTab) || !isset($adminTabs[$activeTab])) {
   $activeTab = 'dashboard';
 }
 $pageTitle = $adminTabs[$activeTab];
-$adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-billing.php', 'rooms' => 'rooms.php', 'guests' => 'guests.php'];
+$adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-billing.php', 'rooms' => 'rooms.php', 'guests' => 'guests.php', 'inventory' => 'inventory.php', 'cash-audit' => 'cash-audit.php', 'staff' => 'staff-access.php'];
 $iconPaths = [
   'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="4" rx="1.2"/><rect x="14" y="10" width="7" height="11" rx="1.4"/><rect x="3" y="13" width="7" height="8" rx="1.4"/>',
   'reservations' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h4M7 17h7"/>',
@@ -40,14 +39,11 @@ $iconPaths = [
   <script src="../../assets/js/admin.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin.js') ?>" defer></script>
   <?php if ($activeTab === 'reservations'): ?>
   <link href="../../assets/css/reservations-billing.css?v=<?= filemtime(__DIR__ . '/../assets/css/reservations-billing.css') ?>" rel="stylesheet">
-  <script src="../../assets/js/reservations-billing.js?v=<?= filemtime(__DIR__ . '/../assets/js/reservations-billing.js') ?>" defer></script>
   <?php endif; ?>
-  <?php if ($activeTab === 'rooms'): ?>
-  <script src="../../assets/js/rooms.js?v=<?= filemtime(__DIR__ . '/../assets/js/rooms.js') ?>" defer></script>
-  <?php endif; ?>
-  <?php if ($activeTab === 'guests'): ?>
-  <script src="../../assets/js/guests.js?v=<?= filemtime(__DIR__ . '/../assets/js/guests.js') ?>" defer></script>
-  <?php endif; ?>
+  <?php // Load service adapters in dependency order. Each controller guards its own page root.
+  foreach (['reservations-billing', 'rooms', 'guests', 'inventory', 'staff-access', 'cash-audit'] as $module): ?>
+  <script src="../../assets/js/<?= $module ?>.js?v=<?= filemtime(__DIR__ . '/../assets/js/' . $module . '.js') ?>" defer></script>
+  <?php endforeach; ?>
 </head>
 <body class="admin-portal">
   <div class="admin-app row g-0" data-admin-app>
@@ -77,15 +73,14 @@ $iconPaths = [
       <div class="admin-sidebar-bottom"><a class="admin-signout" href="admin-login.php"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></a></div>
     </aside>
 
-    <div class="admin-main-column col-12">
+    <div class="admin-main-column col-12 col-lg-11 offset-lg-1">
       <header class="admin-topbar">
         <div class="admin-topbar-start">
           <button class="admin-menu-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-label="Open navigation"><span></span><span></span><span></span></button>
           <a class="admin-topbar-brand" href="dashboard.php" aria-label="Casa Eskenita Admin dashboard"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"></a>
         </div>
         <div class="admin-topbar-actions">
-          <div class="bento-header-actions"><a class="admin-shortcut" href="dashboard.php?tab=cash-audit#cash-drawer">Cash Drawer &amp; Balance</a><a class="admin-shortcut admin-shortcut-primary" href="dashboard.php?tab=cash-audit#expense-submission">Expense Records</a><a class="admin-shortcut" href="dashboard.php?tab=inventory#stock-records">Inventory Records</a></div>
-          <button class="admin-notification-button" type="button" aria-label="Notifications"><img src="../../assets/img/icons/bell.svg" alt=""></button>
+          <a class="admin-notification-button" href="dashboard.php#alerts-panel" aria-label="View operational notifications"><img src="../../assets/img/icons/bell.svg" alt=""></a>
           <div class="admin-topbar-divider d-none d-sm-block"></div>
           <div class="admin-profile"><span class="admin-avatar">A</span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= ($adminRole ?? 'admin') === 'staff' ? 'Front Desk Staff' : 'Administrator' ?></strong></span></div>
         </div>

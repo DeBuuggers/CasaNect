@@ -5,8 +5,8 @@ $activeTab = 'rooms';
 require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="rooms-operations" data-rooms-app>
-  <section class="admin-page-heading room-page-heading"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; PROPERTY OPERATIONS</p><h1>Rooms &amp; <em>Housekeeping</em></h1><p class="admin-page-intro">Eight rooms. Considered care, down to the last detail.</p></div><div class="room-summary" id="room-summary" aria-label="Room readiness summary"></div></section>
-  <p class="room-preview-note">Interactive preview. Room, photo and housekeeping updates reset on reload.</p>
+  <section class="admin-page-heading room-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; PROPERTY OPERATIONS</p><h1>Rooms &amp; <em>Housekeeping</em></h1><p class="admin-page-intro">Eight rooms. Considered care, down to the last detail.</p></div><div class="room-summary" id="room-summary" aria-label="Room readiness summary"></div></section>
+  <p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p>
   <div id="rooms-notice" class="rooms-notice" role="status" aria-live="polite"></div>
   <section class="room-filter-card" aria-label="Find rooms"><div id="room-status-filters" class="room-filter-pills" role="group" aria-label="Filter by physical status"></div><form id="room-filters" class="room-filter-fields"><label>Search rooms<input name="search" type="search" placeholder="Room number, type or active guest" autocomplete="off"></label><label>Room type<select name="room_type"><option value="">All room types</option></select></label><label class="room-switch"><input name="featured_only" type="checkbox"><span>Featured Only</span></label><button type="reset" class="room-text-button">Reset filters</button></form></section>
   <section class="room-legend" aria-label="Physical status meanings" id="room-status-legend"></section>

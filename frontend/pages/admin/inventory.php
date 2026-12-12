@@ -1,0 +1,21 @@
+<?php
+$adminPage = true;
+$adminRole = 'staff';
+$activeTab = 'inventory';
+require __DIR__ . '/../../includes/header.php';
+?>
+
+<div class="inventory-app" data-inventory-app>
+<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; STOCK &amp; SUPPLIES</p><h1>Inventory &amp; <em>Stock Ledger</em></h1><p class="admin-page-intro">Monitor housekeeping supplies, process restocks and manual issues, and audit stock movements.</p></div><button class="inv-button" data-action="create">+ Add Inventory Item</button></section>
+<p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p><p id="inv-notice" role="status" aria-live="polite"></p>
+<section id="inv-kpis" class="inv-kpis" aria-label="Inventory summary"></section>
+<section class="inv-card" id="stock-records"><div class="inv-heading"><div><p class="admin-card-kicker">HOUSEKEEPING ESSENTIALS</p><h2>Stock level monitor</h2></div><span id="inv-count"></span></div><div id="inv-priority" class="inv-priority"></div>
+<form id="inv-filters" class="inv-toolbar"><div id="inv-categories" class="inv-segments d-flex flex-wrap" role="group" aria-label="Category"></div><label>Stock status<select name="stock"><option value="all">All Stock</option><option value="low">Low Stock Only</option><option value="healthy">Healthy Stock</option></select></label><label>Search catalog<input type="search" name="search" placeholder="Item name or unit"></label></form>
+<div class="inv-scroll table-responsive"><table><caption class="visually-hidden">Inventory catalog</caption><thead><tr><th>Item name</th><th>Category</th><th>Current stock</th><th>Reorder level</th><th>Status &amp; shortage</th><th>Actions</th></tr></thead><tbody id="inv-catalog"></tbody></table></div></section>
+<section class="inv-card"><div class="inv-heading"><div><p class="admin-card-kicker">EVERY MOVEMENT, ACCOUNTED FOR</p><h2>Stock movement ledger</h2></div><span id="inv-ledger-count"></span></div>
+<form id="inv-ledger-filters" class="inv-toolbar"><label>Item<select name="item_id" id="inv-item-filter"></select></label><label>Movement type<select name="movement_type"><option value="">All movements</option><option value="restock">Restock</option><option value="manual_issue">Manual Issue</option><option value="check_in_issue">Check-In Issue</option><option value="add_on_deduction">Add-On Deduction</option></select></label><label>From<input type="date" name="date_from"></label><label>To<input type="date" name="date_to"></label><label>Search ledger<input type="search" name="search" placeholder="Supplier, key, notes or staff"></label><button type="reset" class="inv-button secondary">Reset</button></form><p id="inv-date-error" class="inv-error" role="alert"></p>
+<div class="inv-scroll table-responsive"><table><caption class="visually-hidden">Newest first stock movement audit</caption><thead><tr><th>Timestamp</th><th>Item &amp; category</th><th>Movement type</th><th>Quantity change</th><th>Resulting stock</th><th>Supplier &amp; reference</th><th>Operation key</th><th>Staff</th></tr></thead><tbody id="inv-ledger"></tbody></table></div><div class="inv-pagination d-flex flex-wrap gap-3"><label>Rows per page<select id="inv-page-size"><option>10</option><option>15</option></select></label><div><button class="inv-button secondary" data-action="previous">Previous</button><span id="inv-page-info" aria-live="polite"></span><button class="inv-button secondary" data-action="next">Next</button></div></div></section>
+<noscript>Enable JavaScript to manage inventory.</noscript>
+<dialog id="inv-dialog" aria-labelledby="inv-dialog-title"><form id="inv-form"><div class="inv-heading"><div><p class="admin-card-kicker">CASA ESKENITA &mdash; INVENTORY</p><h2 id="inv-dialog-title"></h2></div><button type="button" class="inv-button secondary" data-action="close" aria-label="Close dialog">&times;</button></div><div id="inv-form-body"></div><p id="inv-form-error" class="inv-error" role="alert"></p><div class="inv-dialog-footer"><button type="button" class="inv-button secondary" data-action="close">Cancel</button><button type="submit" class="inv-button" id="inv-submit">Save</button></div></form></dialog>
+</div>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>

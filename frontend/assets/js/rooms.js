@@ -1,7 +1,7 @@
-/* RoomsService: frontend-only structured adapter. Replace these mock bodies with
+/* RoomsService: frontend-only structured adapter. Replace these operational bodies with
  * authenticated PHP requests. Routine names are integration targets; PostgreSQL
  * signatures, permissions and transaction boundaries must be verified server-side.
- * No API, database, notification or payment provider is contacted by this preview.
+ * No API, database, notification or payment provider is contacted by this session.
  */
 (() => {
   'use strict';
@@ -62,6 +62,7 @@
       if(status===room.status)fail('Choose a different status.');
       if(typeof reason!=='string'||reason.trim().length>1000)fail('Reason must be text of up to 1,000 characters.');
       if(status==='Out of Service'&&!reason.trim())fail('A non-empty reason is required when setting Out of Service.');
+      const booking=window.AdminData?.modules.reservations.reservations.find(r=>r.room_number===room.room_number&&['Checked-In','To Be Reviewed'].includes(r.status));if(booking)fail('Complete checkout or transfer the active guest before changing physical status.');if(status==='Occupied')fail('Use the reservation check-in workflow to occupy a room.');if(room.status==='For Cleaning'&&status==='Available')fail('Complete the turnover checklist before making this room available.');
       const previous=room.status;room.status=status;room.maintenance_reason=status==='Out of Service'?reason.trim():'';
       appendStatus(room,previous,{reason:reason.trim(),action:'Manual status override'});return copy(room);
     },
@@ -74,6 +75,11 @@
       room.status='Available';room.maintenance_reason='';appendStatus(room,'For Cleaning',{reason:notes.trim(),checklist:checked,action:'Housekeeping turnover completed'});return copy(room);
     }
   };
+
+  if(window.AdminData){const data=window.AdminData;data.bind('rooms',{rooms,history});data.reconcile();
+    for(const r of rooms.filter(r=>r.status==='For Cleaning'))if(!history.some(h=>h.room_number===r.room_number&&h.new_status==='For Cleaning'))history.push({history_id:'TURN-'+r.room_number,room_number:r.room_number,kind:'status',old_status:'Occupied',new_status:'For Cleaning',reason:'Checkout completed; turnover checklist awaiting completion.',at:`${today}T12:00:00+08:00`,staff_name:'Front Desk Staff'});
+    data.wrap(service,['updateRoomDetails','updateRoomStatus','completeCleaning'],(method,args)=>{if(method!=='updateRoomDetails'){const source=data.modules.reservations.rooms.find(r=>r.number===String(args[0]));source.state=requireRoom(args[0]).status;}});
+  }
   window.RoomsService=service;
 })();
 
@@ -155,5 +161,5 @@
     $('#room-status-legend').innerHTML=Object.entries(S.statuses).map(([status,meaning])=>`<div>${badge(status)}<span>${meaning}</span></div>`).join('');render();
     const initial=new URLSearchParams(location.search).get('room_number');if(initial&&S.getRooms().some(r=>r.room_number===initial))openInspector(initial);
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
+  if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
 })();
