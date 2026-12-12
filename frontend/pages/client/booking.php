@@ -104,32 +104,53 @@ $roomDescriptions = [
             </section>
             <section class="booking-step" data-step="3" hidden>
               <p class="eyebrow">Step 3 of 5</p>
-              <h2>Guests &amp; <em>extras</em></h2>
-              <p class="booking-help">The base rate covers two guests of any age. Every guest counts toward the <?= $room[1] ?>-person room limit; extra beds do not increase capacity.</p>
-              <div class="row g-3">
-                <div class="col-sm-6"><label class="form-label" for="adults">Adults</label><input class="form-control" type="number" id="adults" min="1" max="<?= $room[1] ?>" value="2" required></div>
-                <div class="col-sm-6"><label class="form-label" for="children">Children</label><input class="form-control" type="number" id="children" min="0" max="<?= $room[1] ?>" value="0" required></div>
+              <h2>Guests &amp; <em>Extras</em></h2>
+              <p class="booking-help guest-intro">The base rate covers two guests of any age. Every guest counts toward the <?= $room[1] ?>-person room limit; extra beds do not increase capacity.</p>
+              <div class="row g-3 guest-counts">
+                <div class="col-sm-6"><div class="guest-field guest-count-field"><label class="form-label" for="adults">Adults</label><div class="guest-counter"><button type="button" data-counter="adults" data-change="-1" aria-label="Remove one adult">−</button><input class="form-control" type="number" id="adults" min="1" max="<?= $room[1] ?>" step="1" value="2" required><button type="button" data-counter="adults" data-change="1" aria-label="Add one adult">+</button></div></div></div>
+                <div class="col-sm-6"><div class="guest-field guest-count-field"><label class="form-label" for="children">Children</label><div class="guest-counter"><button type="button" data-counter="children" data-change="-1" aria-label="Remove one child">−</button><input class="form-control" type="number" id="children" min="0" max="<?= $room[1] ?>" step="1" value="0" required><button type="button" data-counter="children" data-change="1" aria-label="Add one child">+</button></div></div></div>
               </div>
-              <div id="child-ages" class="row g-3 mt-1"></div>
-              <p class="booking-help">One additional child aged 5 or below stays free. Other additional guests cost ₱350 each.</p>
-              <div class="booking-extras"><label><input type="checkbox" id="extra-bed"> Extra bed · ₱350 <small>Foldable bed with blanket or comforter</small></label><label><input type="checkbox" id="toiletries"> Toothbrush and toothpaste · ₱20</label><label><input type="checkbox" id="slippers"> Slippers · ₱20</label></div>
-              <p class="booking-help">Towels are free subject to stock. Shampoo and body wash are included.</p>
-              <p id="guest-charge" class="booking-charge"></p>
+              <div class="child-ages-panel" id="child-ages-panel" hidden><h3>Children’s ages</h3><p>Select each child’s age to calculate accommodation charges.</p><div id="child-ages" class="child-ages-grid"></div></div>
+              <p class="booking-help guest-policy">One additional child aged 5 or below stays free. Other additional guests cost ₱350 each.</p>
+              <h3 class="guest-extras-title">Optional <em>add-ons</em></h3>
+              <div class="booking-extras">
+                <div class="booking-extra"><label><input type="checkbox" id="extra-bed"><span><strong>Extra Bed <b>₱350</b></strong><small><em>Foldable bed with blanket or comforter</em></small></span></label></div>
+                <div class="booking-extra"><label><input type="checkbox" id="toiletries"><span><strong>Toothbrush and Toothpaste <b>₱20 each</b></strong></span></label><div class="extra-quantity"><label for="toiletries-quantity">Quantity</label><input class="form-control" type="number" id="toiletries-quantity" min="1" step="1" value="1" required disabled></div></div>
+                <div class="booking-extra"><label><input type="checkbox" id="slippers"><span><strong>Slippers <b>₱20 each</b></strong></span></label><div class="extra-quantity"><label for="slippers-quantity">Quantity</label><input class="form-control" type="number" id="slippers-quantity" min="1" step="1" value="1" required disabled></div></div>
+              </div>
+              <section class="discount-card" aria-labelledby="discount-card-title">
+                <div class="discount-heading"><div><span class="discount-kicker">Optional</span><h3 id="discount-card-title">PWD or Senior Citizen <em>Discount</em></h3></div></div>
+                <p>Present only one PWD or Senior Citizen card at check-in for staff verification. The amount shown remains at the regular rate until the discount is confirmed.</p>
+                <p class="discount-note">If approved at check-in, any eligible difference already paid will be returned.</p>
+              </section>
+              <div class="booking-charge" aria-live="polite"><span class="guest-charge-title">Additional Guest Charge</span><div id="guest-charge"></div></div>
             </section>
             <section class="booking-step" data-step="4" hidden>
               <p class="eyebrow">Step 4 of 5</p>
               <h2>Payment <em>method</em></h2>
-              <div class="package-options"><label><input type="radio" name="payment" value="Cash" checked><span><strong>Cash</strong><small>Pay on check-in; staff verifies payment.</small></span></label><label><input type="radio" name="payment" value="QRPh"><span><strong>QRPh</strong><small>Payment proof will be required for staff verification when booking is available.</small></span></label><label><input type="radio" name="payment" value="Card"><span><strong>Debit or credit card</strong><small>A secure payment gateway will be used when available.</small></span></label></div>
-              <p class="booking-help">This preview does not collect payment details or proof.</p>
+              <p class="booking-help booking-schedule-note">Choose how you would like to settle your stay. Select a payment method to see its details.</p>
+              <div class="package-options payment-options">
+                <label><input type="radio" name="payment" value="Cash" aria-describedby="payment-cash" checked><span><strong>Cash</strong><small class="package-description" id="payment-cash">Pay in cash at check-in. Our staff will assist you with your payment when you arrive.</small></span></label>
+                <label><input type="radio" name="payment" value="QRPh" aria-describedby="payment-qr"><span><strong>QRPh</strong><small class="package-description" id="payment-qr" hidden>Pay using QRPh, then provide the payment reference and a screenshot for staff verification. The 15-minute payment window starts when you select QRPh.</small></span></label>
+                <label><input type="radio" name="payment" value="Card" aria-describedby="payment-card"><span><strong>Debit or Credit Card</strong><small class="package-description" id="payment-card" hidden>Pay by debit or credit card at check-in. Please arrive 45 minutes before your scheduled check-in time so our staff can help settle your card payment.</small></span></label>
+              </div>
+              <p class="qr-reminder" id="payment-expired" role="status" hidden>The payment window has ended. Please choose a payment method again.</p>
+              <section class="qr-payment" id="qr-payment" aria-labelledby="qr-payment-title" hidden>
+                <div class="qr-payment-heading"><div><h3 id="qr-payment-title">QRPh <em>Payment</em></h3></div><span class="qr-timer" id="qr-timer">15:00</span></div>
+                <p class="qr-copy">Complete your payment within 15 minutes, then provide the reference number and a screenshot for staff verification.</p>
+                <div class="qr-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v3m-6 3h3m3-1v2"></path></svg><span>QRPh payment is not yet available. Please do not send payment.</span></div>
+                <p class="qr-reminder" id="qr-reminder" role="status" hidden></p>
+                <div id="qr-details" class="qr-details"><label class="form-label" for="qr-reference">Reference Number</label><input class="form-control" id="qr-reference" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter reference number"><label class="form-label" for="qr-proof">Payment Screenshot</label><input class="form-control" id="qr-proof" type="file" accept="image/*"></div>
+              </section>
             </section>
             <section class="booking-step" data-step="5" hidden>
               <p class="eyebrow">Step 5 of 5</p>
               <h2>Review your <em>stay</em></h2>
               <div id="booking-summary" class="booking-summary"></div><label class="receipt-option"><input type="checkbox" id="physical-receipt"> Physical receipt <small>3.5% of discounted subtotal; digital receipt is free</small></label>
               <div id="booking-total" class="booking-total"></div>
-              <p class="booking-help">Discounts are not configured in this preview. Cancellation and no-refund terms will be provided before real bookings open.</p>
-              <div class="alert alert-light booking-notice">This is a preview. No reservation, payment, hold, receipt, or notification will be created.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm preview <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
-              <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Preview complete. No booking or payment was submitted.</div>
+              <p class="booking-help">PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown. Cancellation and no-refund terms will be provided before bookings open.</p>
+              <div class="alert alert-light booking-notice">Booking and payment submission are not yet available.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm Booking <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
+              <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Booking submission is not yet available. No booking or payment was submitted.</div>
             </section>
             <div id="booking-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
             <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
