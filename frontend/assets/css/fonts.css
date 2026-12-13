@@ -1,24 +1,35 @@
 @font-face {
-  font-family: Switzer;
-  src: url('../fonts/Switzer-Regular.otf');
+  font-family: 'Switzer';
+  src: url('../fonts/Switzer-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: Switzer;
-  src: url('../fonts/Switzer-Medium.otf');
+  font-family: 'Switzer';
+  src: url('../fonts/Switzer-Medium.otf') format('opentype');
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: Gambetta;
-  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-Variable.woff2');
+  font-family: 'Gambetta';
+  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-Variable.woff2') format('woff2');
   font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: Gambetta;
-  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-VariableItalic.woff2');
+  font-family: 'Gambetta';
+  src: url('../fonts/Gambetta_Complete/Fonts/WEB/fonts/Gambetta-VariableItalic.woff2') format('woff2');
   font-weight: 300 700;
   font-style: italic;
+  font-display: swap;
 }
 
+html, body {
+  font-synthesis: none;
+}

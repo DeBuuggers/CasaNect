@@ -5,8 +5,8 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div id="reservations-app" data-reservations-app>
   <section class="admin-page-heading rb-heading d-flex flex-wrap gap-3">
-    <div><p class="admin-eyebrow">FRONT DESK OPERATIONS</p><h1>Reservations &amp; <em>Billing</em></h1><p class="admin-page-intro">Manage arrivals, in-house stays, payment verification, and guest folios.</p></div>
-    <div class="rb-actions"><button type="button" class="rb-button secondary" data-action="expire">Expire Booking Holds</button><button type="button" class="rb-button" data-action="walkin">+ New Reservation</button></div>
+    <div><p class="admin-eyebrow">FRONT DESK OPERATIONS</p><h1>Reservations &amp; <em>Billing</em></h1><p class="admin-page-intro">Manage arrivals, in-house stays, payment verification, and guest bills.</p></div>
+    <div class="rb-actions"><button type="button" class="rb-button secondary" data-action="expire">Clear Expired Holds</button><button type="button" class="rb-button" data-action="walkin">+ New Reservation</button></div>
   </section>
   <div id="rb-notice" role="status" aria-live="polite"></div>
   <section class="row g-3 mb-4" id="rb-kpis" aria-label="Front desk summary" aria-live="polite"></section>
@@ -22,10 +22,10 @@ require __DIR__ . '/../../includes/header.php';
         <button type="reset" class="rb-button secondary">Reset Filters</button>
       </div>
     </form>
-    <div class="rb-table-scroll table-responsive"><table class="rb-table"><caption class="visually-hidden">Select a booking to view its guest, folio and available actions.</caption><thead><tr><th>Room</th><th>Booking &mdash; Guest</th><th>Stay dates</th><th>Total &mdash; Remaining</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="rb-rows"></tbody></table></div>
+    <div class="rb-table-scroll table-responsive"><table class="rb-table"><caption class="visually-hidden">Select a booking to view its guest, guest bill and available actions.</caption><thead><tr><th>Room</th><th>Booking &mdash; Guest</th><th>Stay dates</th><th>Total &mdash; Remaining</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="rb-rows"></tbody></table></div>
     <div class="rb-pagination"><span id="rb-showing" class="rb-muted" aria-live="polite"></span><div class="rb-pagination-controls"><label>Rows per page <select name="page_size" id="rb-page-size"><option>10</option><option>15</option><option>25</option></select></label><button type="button" class="rb-button secondary" data-action="previous">Previous</button><span id="rb-page-label" aria-live="polite"></span><button type="button" class="rb-button secondary" data-action="next">Next</button></div></div>
   </section>
-  <dialog id="rb-folio-dialog" aria-labelledby="rb-folio-title"><header class="rb-folio-modal-heading"><div><p class="admin-card-kicker">GUEST &amp; STAY DETAILS</p><h2 id="rb-folio-title">Manage Folio</h2><div id="rb-folio-meta" class="rb-folio-meta"></div></div><button type="button" class="rb-close" data-folio-close aria-label="Close folio">&times;</button></header><section class="rb-card rb-spotlight" id="rb-spotlight" aria-label="Selected guest and booking"></section><footer id="rb-folio-footer" class="rb-folio-modal-footer"></footer></dialog>
+  <dialog id="rb-folio-dialog" aria-labelledby="rb-folio-title"><header class="rb-folio-modal-heading"><div><p class="admin-card-kicker">GUEST &amp; STAY DETAILS</p><h2 id="rb-folio-title">Guest Bill &amp; Stay</h2><div id="rb-folio-meta" class="rb-folio-meta"></div></div><button type="button" class="rb-close" data-folio-close aria-label="Close guest bill">&times;</button></header><section class="rb-card rb-spotlight" id="rb-spotlight" aria-label="Selected guest and booking"></section><footer id="rb-folio-footer" class="rb-folio-modal-footer"></footer></dialog>
   <template id="rb-addon-card-template">
     <article class="rb-addon-card">
       <div class="rb-addon-info"><strong data-item-name></strong><div class="rb-addon-meta"><span data-item-price></span><span class="rb-stock-pill" data-stock-label></span></div></div>

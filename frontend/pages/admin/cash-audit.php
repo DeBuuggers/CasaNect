@@ -5,7 +5,7 @@ $activeTab = 'cash-audit';
 require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="cash-app" data-cash-audit>
-<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; FINANCE &amp; OVERSIGHT</p><h1>Cash &amp; <em>Audit Trails</em></h1><p class="admin-page-intro">Balance each shift, review expenses, and keep every operational decision accounted for.</p></div><label class="ca-role">Session Role<select id="ca-role"><option value="staff">Front Desk Staff</option><option value="manager">Manager</option><option value="owner">Owner</option><option value="super_admin">Super Admin</option></select></label></section>
+<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; FINANCE &amp; OVERSIGHT</p><h1>Cash Drawer &amp; <em>Activity Log</em></h1><p class="admin-page-intro">Balance each shift, review expenses, and keep every operational decision accounted for.</p></div><label class="ca-role">Your Role<select id="ca-role"><option value="staff">Front Desk Staff</option><option value="manager">Manager</option><option value="owner">Owner</option><option value="super_admin">Super Admin</option></select></label></section>
 <p id="ca-notice" class="ca-banner" role="status" aria-live="polite"></p>
 <nav id="ca-tabs" class="ca-tabs d-flex flex-wrap" role="tablist" aria-label="Cash and oversight sections"></nav>
 <section id="ca-content" role="tabpanel" tabindex="0"></section>

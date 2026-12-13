@@ -27,26 +27,48 @@ $adminPage = true;
 // Staff session; replace with the authenticated session role when connecting PHP.
 $adminRole = 'staff';
 $activeTab = $_GET['tab'] ?? 'dashboard';
-/** @var array{activeTab: string, pageTitle: string, iconPaths: array<string, string>} $adminContext */
+/** @var array{activeTab: string, pageTitle: string} $adminContext */
 $adminContext = require __DIR__ . '/../../includes/header.php';
 $activeTab = $adminContext['activeTab'];
 $pageTitle = $adminContext['pageTitle'];
 ?>
-<div class="dashboard-bento" data-dashboard>
-  <div class="dash-welcome d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h2>A fresh view of the day.</h2></div><time class="admin-date-chip" id="dash-date"></time></div>
+<div class="dashboard-bento dashboard-workspace" data-dashboard>
+  <header class="dash-welcome">
+    <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back.</h1></div>
+    <div class="dash-heading-tools"><time id="dash-date" class="dash-heading-date"></time><a class="dash-button primary" href="reservations-billing.php?action=walkin"><span aria-hidden="true">+</span> New Reservation</a></div>
+  </header>
   <div id="dash-notice" role="status" aria-live="polite"></div>
-  <section class="row g-3 mb-4 dash-kpis" aria-label="Property summary" id="dash-kpis" aria-live="polite"></section>
-  <div class="row g-4 mb-4">
-    <div class="col-12 col-xl-8"><div class="row g-3 mb-3">
-      <div class="col-12 col-md-5"><section class="bento-card h-100"><div class="bento-heading"><h2>Room Availability</h2><a href="rooms.php" class="admin-text-link" aria-label="View rooms">&rarr;</a></div><div id="dash-availability"></div></section></div>
-      <div class="col-12 col-md-7"><section class="bento-card h-100"><div class="bento-heading flex-wrap gap-2"><h2>Revenue</h2><div class="analytics-periods" role="group" aria-label="Revenue timeframe"><?php foreach (['daily','weekly','monthly'] as $period): ?><button type="button" data-dash-period="<?= $period ?>" aria-pressed="<?= $period === 'daily' ? 'true' : 'false' ?>" class="<?= $period === 'daily' ? 'is-active' : '' ?>"><?= ucfirst($period) ?></button><?php endforeach; ?></div></div><div id="dash-chart" class="dash-chart" aria-label="Revenue trend"></div></section></div>
+  <div class="dash-board-grid">
+    <div class="dash-primary-column">
+      <section class="dash-overview-strip" aria-label="Daily overview">
+        <div class="dash-quick-actions">
+          <a class="dash-task-tile dash-task-checkin" href="reservations-billing.php?view=arrivals"><span class="admin-icon icon-checkin" aria-hidden="true"></span><strong>Check in</strong><small id="dash-arrival-count">Arrivals today</small></a>
+          <a class="dash-task-tile dash-task-checkout" href="reservations-billing.php?view=inhouse"><span class="admin-icon icon-checkout" aria-hidden="true"></span><strong>Check out</strong><small id="dash-departure-count">Departures today</small></a>
+        </div>
+        <div class="dash-summary-strip" id="dash-kpis" aria-label="Property summary" aria-live="polite"></div>
+      </section>
+      <section class="dash-panel dash-bookings-panel" aria-labelledby="dash-bookings-title">
+        <header class="dash-panel-header"><div><h2 id="dash-bookings-title">Bookings</h2><p class="dash-section-note">Upcoming and in-house stays</p></div><label class="dash-booking-filter"><span class="visually-hidden">Booking view</span><select id="dash-booking-view"><option value="active">Active</option><option value="today">Arrivals today</option><option value="all">All bookings</option></select></label></header>
+        <div class="dash-booking-scroll"><table class="dash-booking-table"><caption class="visually-hidden">Guest reservations. Open a booking to manage the guest bill and stay.</caption><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check in</th><th>Check out</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="dash-booking-rows"></tbody></table></div>
+        <footer class="dash-bookings-footer"><span id="dash-booking-count"></span><a class="dash-quiet-link" href="reservations-billing.php">View all bookings <span class="admin-icon icon-diagonal" aria-hidden="true"></span></a></footer>
+      </section>
+      <details class="dash-panel dash-agenda-disclosure"><summary>Daily agenda <span>Stays and room tasks</span></summary><div id="dash-calendar-details" class="dash-day-details" tabindex="-1"></div></details>
+      <details class="dash-panel dash-calendar-card dash-calendar-disclosure">
+        <summary>Booking calendar <span>Plan upcoming stays</span></summary>
+        <div class="dash-calendar-content"><div class="dash-panel-header"><h2 id="calendar-title">Calendar</h2><div class="analytics-periods" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="monthly" class="is-active" aria-pressed="true">Month</button><button type="button" data-calendar-view="weekly" aria-pressed="false">Week</button></div></div><div class="dash-calendar-toolbar"><div><button type="button" data-calendar-nav="previous" class="dash-button secondary" aria-label="Previous calendar period">Previous</button><button type="button" data-calendar-nav="today" class="dash-button secondary">Today</button><button type="button" data-calendar-nav="next" class="dash-button secondary" aria-label="Next calendar period">Next</button></div><h3 id="dash-calendar-range" aria-live="polite"></h3></div><div class="dash-calendar-scroll"><div class="dash-calendar" id="dash-calendar" aria-label="Bookings calendar"></div></div></div>
+      </details>
     </div>
-      <section class="bento-card dash-breakdown-card mb-3"><div class="bento-heading"><h2>Revenue Breakdown</h2></div><div id="dash-breakdown"></div></section>
-      <section class="bento-card dash-calendar-card" aria-labelledby="calendar-title"><div class="bento-heading"><div><p class="admin-card-kicker">THE PROPERTY DIARY</p><h2 id="calendar-title">Reservations &amp; Property Calendar</h2><p>Reservations, arrivals and room turnover in one place.</p></div><div class="analytics-periods" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="monthly" class="is-active" aria-pressed="true">Monthly View</button><button type="button" data-calendar-view="weekly" aria-pressed="false">Weekly View</button></div></div><div class="dash-calendar-toolbar"><div><button type="button" data-calendar-nav="previous" class="dash-button secondary" aria-label="Previous calendar period">&larr; Previous</button><button type="button" data-calendar-nav="today" class="dash-button secondary">Today</button><button type="button" data-calendar-nav="next" class="dash-button secondary" aria-label="Next calendar period">Next &rarr;</button></div><h3 id="dash-calendar-range" aria-live="polite"></h3></div><div class="dash-calendar-legend" aria-label="Calendar status legend"><span class="dash-status confirmed">Confirmed</span><span class="dash-status pending">Pending</span><span class="dash-status occupied">Occupied</span><span class="dash-status for-cleaning">For Cleaning</span><span class="dash-fully-booked">Fully Booked</span></div><div class="dash-calendar-scroll table-responsive"><div class="dash-calendar" id="dash-calendar" aria-label="Reservations calendar"></div></div></section>
-    </div>
-    <aside class="col-12 col-xl-4"><section class="bento-card mb-3"><div class="bento-heading"><div><p class="admin-card-kicker">LIVE ROOM STATUS</p><h2 id="dash-readiness">Property readiness</h2></div><a href="rooms.php" class="admin-text-link">View rooms &rarr;</a></div><div id="dash-rooms"></div></section><section class="bento-card mb-3"><div class="bento-heading"><h2>Operational Shortcuts</h2></div><nav aria-label="Staff operational shortcuts" id="dash-shortcuts"></nav></section><section id="dash-calendar-details" class="bento-card dash-day-details" aria-labelledby="dash-day-title" tabindex="-1"></section></aside>
+    <aside class="dash-insights-column" aria-label="Property insights">
+      <section class="dash-panel dash-revenue-panel" aria-labelledby="dash-revenue-title">
+        <header class="dash-panel-header"><div><h2 id="dash-revenue-title">Revenue</h2><p class="dash-section-note">Earned guest stays</p></div><div class="analytics-periods" role="group" aria-label="Revenue timeframe"><?php foreach (['daily'=>'Day','weekly'=>'Week','monthly'=>'Month'] as $period => $label): ?><button type="button" data-dash-period="<?= $period ?>" aria-pressed="<?= $period === 'daily' ? 'true' : 'false' ?>" class="<?= $period === 'daily' ? 'is-active' : '' ?>"><?= $label ?></button><?php endforeach; ?></div></header>
+        <div id="dash-chart" class="dash-chart" aria-label="Revenue trend"></div>
+        <details class="dash-disclosure dash-breakdown-card"><summary>Revenue breakdown</summary><div id="dash-breakdown"></div></details>
+      </section>
+      <section class="dash-panel dash-category-panel" aria-labelledby="dash-category-title"><header class="dash-panel-header"><div><h2 id="dash-category-title">Top room types</h2><p class="dash-section-note" id="dash-category-period">Bookings this day</p></div></header><div id="dash-categories" class="dash-category-figure" aria-live="polite"></div></section>
+      <details class="dash-panel dash-room-panel"><summary>Room status <span id="dash-readiness"></span></summary><div id="dash-availability"></div><div id="dash-rooms"></div></details>
+    </aside>
   </div>
-
+  <nav id="dash-shortcuts" class="dash-utility-links" aria-label="Quick access"></nav>
 </div>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>
