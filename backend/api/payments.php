@@ -30,7 +30,7 @@ function payment_amount($value, string $label): string
 
 function staff_payments(PDO $db, int $actor, ?int $reservation): array
 {
-    $stmt = $db->prepare('SELECT p.*, r.reviewed_at AS late_reviewed_at, r.reviewer_name AS late_reviewer_name, r.review_note AS late_review_note FROM casanect.fn_get_payments(CAST(? AS bigint), NULL::text, CAST(? AS bigint), 200) p LEFT JOIN casanect.fn_get_late_qrph_reviews(CAST(? AS bigint), CAST(? AS bigint)) r ON r.payment_id=p.payment_id');
+    $stmt = $db->prepare('SELECT p.*, r.reviewed_at AS late_reviewed_at, r.reviewer_name AS late_reviewer_name, r.review_note AS late_review_note FROM casanect.fn_get_payments(CAST(? AS bigint), NULL::text, CAST(? AS bigint), 200) p LEFT JOIN casanect.fn_get_late_qrph_reviews(CAST(? AS bigint), CAST(? AS bigint)) r ON r.payment_id=p.payment_id ORDER BY p.recorded_at DESC,p.payment_id DESC');
     $stmt->execute([$actor, $reservation, $actor, $reservation]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

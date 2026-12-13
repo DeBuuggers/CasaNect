@@ -55,7 +55,16 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
     <div class="row g-4 g-lg-5">
       <div class="col-lg-4">
         <aside class="booking-room-card" aria-label="Selected room details">
-          <div class="booking-room-image"><img src="<?= public_room_escape(public_room_photo($selectedRoom)) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($selectedRoom)) ?>" alt="<?= public_room_escape($room[0] . ' in Room ' . $number) ?>"></div>
+          <div data-room-gallery>
+            <div class="booking-room-image"><img data-room-cover src="<?= public_room_escape(public_room_photo($selectedRoom)) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($selectedRoom)) ?>" alt="<?= public_room_escape($room[0] . ' in Room ' . $number) ?>"></div>
+            <?php if (count($selectedRoom['photos']) > 1): ?>
+              <div class="booking-room-thumbnails" role="group" aria-label="Room photos">
+                <?php foreach ($selectedRoom['photos'] as $index => $photo): ?>
+                  <button type="button" data-room-photo="<?= public_room_escape($photo) ?>" data-photo-alt="<?= public_room_escape('Room ' . $number . ' photo ' . ($index + 1)) ?>" aria-label="View room photo <?= $index + 1 ?>" aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>"><img src="<?= public_room_escape($photo) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($selectedRoom)) ?>" alt=""></button>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
           <div class="booking-room-copy">
             <p class="eyebrow">Your selected room</p>
             <div class="booking-room-heading"><h2>Room <?= $numberHtml ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>

@@ -3,6 +3,8 @@ BEGIN;
 ALTER TABLE casanect.payments ADD COLUMN IF NOT EXISTS late_qrph_reviewed_by bigint REFERENCES casanect.users(user_id);
 ALTER TABLE casanect.payments ADD COLUMN IF NOT EXISTS late_qrph_reviewed_at timestamptz;
 ALTER TABLE casanect.payments ADD COLUMN IF NOT EXISTS late_qrph_review_note text;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payments_qrph_confirmed_ref ON casanect.payments (lower(reference_number))
+WHERE method='qrph' AND (status IN ('pending','verified') OR late_qrph_reviewed_at IS NOT NULL);
 
 DO $$
 BEGIN
@@ -63,6 +65,39 @@ DROP TRIGGER IF EXISTS trg_payments_late_qrph_review_guard ON casanect.payments;
 CREATE TRIGGER trg_payments_late_qrph_review_guard BEFORE UPDATE ON casanect.payments
 FOR EACH ROW EXECUTE FUNCTION casanect.int_trg_late_qrph_review_guard();
 
+CREATE OR REPLACE FUNCTION casanect.int_trg_day_lock()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = casanect, pg_temp AS $$
+DECLARE
+    v_date date;
+    v_financial_entry boolean;
+BEGIN
+    IF TG_TABLE_NAME='payments' THEN
+        IF NEW.method='cash' THEN
+            v_financial_entry := NEW.status NOT IN ('cancelled','rejected');
+        ELSIF TG_OP='INSERT' THEN
+            v_financial_entry := NEW.status IN ('verified','refunded');
+        ELSE
+            v_financial_entry := (NEW.status IN ('verified','refunded') AND NEW.status IS DISTINCT FROM OLD.status)
+                OR (OLD.late_qrph_reviewed_at IS NULL AND NEW.late_qrph_reviewed_at IS NOT NULL);
+        END IF;
+        IF NOT v_financial_entry THEN RETURN NEW; END IF;
+        v_date := fn_business_date();
+    ELSIF TG_TABLE_NAME='cash_movements' THEN
+        IF NEW.movement_type IN ('day_lock','lock_override') THEN RETURN NEW; END IF;
+        v_date := NEW.business_date;
+    ELSE
+        IF TG_OP='UPDATE' AND NEW.status='reviewed' AND OLD.status='closed' THEN RETURN NEW; END IF;
+        v_date := NEW.business_date;
+    END IF;
+    PERFORM pg_advisory_xact_lock(hashtext('casanect.day_lock'), (v_date-DATE '2000-01-01')::integer);
+    IF int_is_day_locked(v_date) THEN
+        RAISE EXCEPTION 'Records for % are locked. A super admin override is required.', v_date USING ERRCODE='23514';
+    END IF;
+    RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS trg_payments_noncash_day_lock ON casanect.payments;
+
 CREATE OR REPLACE FUNCTION casanect.fn_get_late_qrph_reviews(p_actor_id bigint, p_reservation_id bigint DEFAULT NULL)
 RETURNS TABLE(payment_id bigint, reviewed_at timestamptz, reviewer_name text, review_note text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = casanect, pg_temp AS $$
@@ -107,9 +142,12 @@ END $$;
 
 ALTER FUNCTION casanect.int_trg_late_qrph_review_guard() OWNER TO casanect_dba;
 ALTER FUNCTION casanect.int_trg_payment_guard() OWNER TO casanect_dba;
+ALTER FUNCTION casanect.int_trg_day_lock() OWNER TO casanect_dba;
 ALTER FUNCTION casanect.fn_get_late_qrph_reviews(bigint,bigint) OWNER TO casanect_dba;
 ALTER PROCEDURE casanect.sp_review_expired_qrph_payment(bigint,bigint,text) OWNER TO casanect_dba;
+REVOKE ALL ON FUNCTION casanect.int_trg_payment_guard() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casanect.int_trg_late_qrph_review_guard() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casanect.int_trg_day_lock() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casanect.fn_get_late_qrph_reviews(bigint,bigint) FROM PUBLIC;
 REVOKE ALL ON PROCEDURE casanect.sp_review_expired_qrph_payment(bigint,bigint,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION casanect.fn_get_late_qrph_reviews(bigint,bigint) TO casanect_staff,casanect_manager,casanect_owner,casanect_super_admin;

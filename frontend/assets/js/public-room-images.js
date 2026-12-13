@@ -11,4 +11,15 @@
   document.querySelectorAll('img[data-room-fallback]').forEach(image => {
     if (image.complete && image.naturalWidth === 0) fallback(image);
   });
+  document.querySelectorAll('[data-room-gallery]').forEach(gallery => {
+    const cover = gallery.querySelector('[data-room-cover]');
+    gallery.querySelectorAll('[data-room-photo]').forEach(button => {
+      button.addEventListener('click', () => {
+        delete cover.dataset.roomFallbackUsed;
+        cover.alt = button.dataset.photoAlt;
+        cover.src = button.dataset.roomPhoto;
+        gallery.querySelectorAll('[data-room-photo]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      });
+    });
+  });
 })();
