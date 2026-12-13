@@ -1,0 +1,124 @@
+CASA ESKENITA - GUEST RECEIPT PLACEHOLDER REFERENCE
+Para sa frontend developers
+
+Gumawa ng receipt view para sa completed booking sa My Bookings. Ang sample
+sa ibaba ay para sa layout lamang; gawa-gawa ang pangalan, reference, petsa,
+presyo at payment details. Palitan ang mga ito ng data mula sa backend.
+
+
+HALIMBAWANG RECEIPT LAYOUT
+============================================================
+                       CASA ESKENITA
+          Brgy. San Rafael, Sto. Tomas City, Batangas
+           +63 995 170 1271 | eskenitacasa@gmail.com
+
+                       GUEST RECEIPT
+Receipt No.:       OR-20261214-000123
+Date issued:       Dec 14, 2026, 12:00 PM
+Booking reference: CE-DEMO-003
+
+Guest:             Maria Santos
+Contact number:    09171234567
+Room:              108 - Deluxe Room
+Package:           Overnight
+Scheduled check-in:  Dec 13, 2026, 2:00 PM
+Scheduled check-out: Dec 14, 2026, 12:00 PM
+Guests:            2 adults, 0 children
+
+DESCRIPTION                   QTY       UNIT PRICE     AMOUNT
+Room accommodation              1        PHP 2,500   PHP 2,500
+Extra bed                       1          PHP 500     PHP 500
+------------------------------------------------------------
+Subtotal:                                             PHP 3,000
+Discount:                                               PHP 200
+Receipt fee:                                              PHP 0
+FINAL TOTAL:                                          PHP 2,800
+
+PAYMENT DETAILS
+Method:            Cash
+Amount:            PHP 2,800
+Status:            Verified
+Reference number:  Not provided
+Recorded at:       Dec 14, 2026, 11:45 AM
+Change:            PHP 0
+
+Total paid:                                           PHP 2,800
+Balance:                                                  PHP 0
+
+             Thank you for staying with us!
+============================================================
+                    [Print receipt] [Close]
+
+
+BACKEND FIELD MAPPING
+
+The endpoint already exists:
+GET backend/api/bookings.php?action=receipt&reservation_id={reservation_id}
+
+It returns a JSON object with the receipt under `receipt`. The signed-in user
+and reservation determine access. Receipt data is available after the stay is
+marked Completed. The current View receipt action is in My Bookings.
+
+Replace each sample value with these response fields:
+
+Receipt details
+- Receipt No.             receipt.receipt_number
+- Date issued             receipt.receipt_issued_at
+- Booking reference       receipt.booking_reference
+- Guest name              receipt.guest_name
+- Contact number          receipt.guest_phone
+- Room number             receipt.room_number
+- Room type               receipt.room_type
+- Package                 receipt.package_name
+- Scheduled check-in      receipt.scheduled_start
+- Scheduled check-out     receipt.scheduled_end
+- Adults                  receipt.adults
+- Children                receipt.children
+
+Charges: repeat a row for each item in receipt.items
+- Description             item.description
+- Quantity                item.quantity
+- Unit price              item.unit_price
+- Line amount             item.line_total
+- Type                    item.type (for grouping if needed)
+
+Totals
+- Subtotal                receipt.bill.subtotal
+- Discount                receipt.bill.discount
+- Receipt fee             receipt.bill.receipt_fee
+- Final total             receipt.final_total
+- Total paid              receipt.paid
+- Balance                 receipt.balance
+
+Payments: repeat a block or row for each entry in receipt.payments
+- Method                  payment.method
+- Amount                  payment.amount
+- Status                  payment.status
+- Reference number        payment.reference_number
+- Recorded at             payment.recorded_at
+- Change given            payment.change_given
+
+
+FRONTEND NOTES
+
+- Format amounts as Philippine pesos and dates/times in Asia/Manila.
+- Check-in and check-out fields above are scheduled times, not actual arrival
+  and departure times.
+- Show multiple charge and payment rows when present; do not assume there is
+  only one. Show a readable empty state when an array is empty.
+- Payment status comes from the backend. Do not display pending, rejected,
+  cancelled, or refunded payments as verified or count them as verified paid.
+  Use the returned paid and balance values instead of calculating them in UI.
+- An optional or unavailable value, such as a payment reference, can show
+  "Not provided" or be hidden. Do not invent a receipt number or date.
+- Use the backend final_total, discount and receipt_fee values; do not hardcode
+  fees, discounts, taxes or a paid status from the sample. The response does not
+  currently provide a separate tax breakdown.
+- Design for phone and desktop. Include loading, unavailable/error and close
+  states, and a print-friendly layout. A Print button can use browser printing;
+  a dedicated PDF download endpoint is not currently specified.
+- Hotel contact details above come from the current Contact Us page; confirm
+  them with the project owner before treating them as permanent receipt text.
+
+Existing frontend: frontend/assets/js/profile.js
+Receipt endpoint:  backend/api/bookings.php
