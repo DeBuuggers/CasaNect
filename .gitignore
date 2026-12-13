@@ -3,16 +3,6 @@ config/.env
 vendor/
 backend/config/
 backend/database/*
-!backend/database/1.*_*.sql
-!backend/database/2.*_*.sql
-!backend/database/child_guest_pricing.sql
-!backend/database/folio_checked_operations.sql
-!backend/database/folio_options.sql
-!backend/database/desk_payment_guard.sql
-!backend/database/checkout_review.sql
-!backend/database/cash_shift_guards.sql
-!backend/database/cash_read_helpers.sql
-!backend/database/hourly_stay_extensions.sql
 backend/uploads/*
 !backend/uploads/expenses/
 backend/uploads/expenses/*
@@ -24,3 +14,5 @@ docs/
 [Rr][Ee][Aa][Dd][Mm][Ee]*
 backend/uploads/qrph-proofs/*
 backend/uploads/expense-receipts/*
+*.[sS][qQ][lL]
+*.[mM][dD]
