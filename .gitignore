@@ -4,6 +4,7 @@ vendor/
 backend/config/
 backend/database/
 backend/uploads/
+docs/
 [Rr][Ee][Aa][Dd][Mm][Ee]*
 backend/uploads/qrph-proofs/*
 backend/uploads/expense-receipts/*
