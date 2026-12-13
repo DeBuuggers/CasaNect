@@ -41,10 +41,20 @@ if ($action === 'register') {
     if (isset($_SESSION['user'])) respond(409, ['message' => 'Please log out before creating an account.']);
     try {
         $details = account_details($_POST);
+        $municipality = $_POST['municipality'] ?? null;
+        $barangay = $_POST['barangay'] ?? '';
+        if (!is_string($municipality) || trim($municipality) === '' || mb_strlen(trim($municipality)) > 100) {
+            throw new InvalidArgumentException('Enter a city or municipality (up to 100 characters).');
+        }
+        if (!is_string($barangay) || mb_strlen(trim($barangay)) > 100) {
+            throw new InvalidArgumentException('Enter a barangay of up to 100 characters.');
+        }
+        $municipality = trim($municipality);
+        $barangay = trim($barangay) === '' ? null : trim($barangay);
         validate_new_password($_POST['password'] ?? null, $_POST['confirm_password'] ?? null);
-        with_database_role('guest', function (PDO $db) use ($details): void {
-            $stmt = $db->prepare('CALL casanect.sp_register_guest(?, ?, ?, ?, ?, NULL, NULL)');
-            $stmt->execute([$details['first_name'], $details['last_name'], $details['email'], $details['phone'], $_POST['password']]);
+        with_database_role('guest', function (PDO $db) use ($details, $municipality, $barangay): void {
+            $stmt = $db->prepare('CALL casanect.sp_register_guest_with_address(?, ?, ?, ?, ?, ?, ?, NULL, NULL)');
+            $stmt->execute([$details['first_name'], $details['last_name'], $details['email'], $details['phone'], $_POST['password'], $municipality, $barangay]);
         });
         respond(201, ['message' => 'Account created. You can now log in.']);
     } catch (InvalidArgumentException $e) {

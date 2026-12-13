@@ -103,7 +103,7 @@ document.querySelectorAll('.auth-form').forEach((form) => {
       const body = await response.json();
       if (!response.ok) throw new Error(body.message || 'Sign-in failed.');
       if (registering) {
-        const identifier = form.elements.email.value.trim();
+        const identifier = form.elements.phone.value.trim();
         form.reset();
         updatePasswordFeedback();
         switchView('login', true);

@@ -23,7 +23,7 @@
       [['Total personnel', result.staff.length], ['Active', result.staff.filter(user => user.is_active).length], ['Inactive', result.staff.filter(user => !user.is_active).length], ['Managers', result.staff.filter(user => user.role_name === 'manager' && user.is_active).length]].forEach(([label, count]) => { const card = document.createElement('article'); card.className = 'sa-kpi'; const title = document.createElement('span'); title.textContent = label; const value = document.createElement('strong'); value.textContent = count; card.append(title, value); kpis.append(card); });
       for (const user of result.staff) {
         const row = document.createElement('tr');
-        for (const value of [`${user.first_name} ${user.last_name}`, `${user.email} · ${user.phone}`]) {
+        for (const value of [`${user.first_name} ${user.last_name}`, `${user.email || 'No email'} · ${user.phone}`]) {
           const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
         }
         const roleCell = document.createElement('td');

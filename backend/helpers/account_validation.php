@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-function account_details(array $input, bool $emailRequired = true): array
+function account_details(array $input, bool $emailRequired = false): array
 {
+    if (!$emailRequired && !array_key_exists('email', $input)) $input['email'] = '';
     $values = [];
     foreach (['first_name', 'last_name', 'email', 'phone'] as $field) {
         if (!isset($input[$field]) || !is_string($input[$field])) {

@@ -58,7 +58,7 @@ try {
             $profile = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$profile) return false;
             $stmt = $db->prepare('SELECT user_id FROM casanect.fn_authenticate(?, ?)');
-            $stmt->execute([$profile['email'], $current]);
+            $stmt->execute([$profile['phone'], $current]);
             if ((string) $stmt->fetchColumn() !== (string) $user['user_id']) return false;
             $stmt = $db->prepare('CALL casanect.sp_update_user_profile(CAST(? AS bigint), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text), NULL::bigint, NULL::bigint)');
             $stmt->execute([$user['user_id'], $profile['first_name'], $profile['last_name'], $profile['email'], $profile['phone'], $newPassword]);

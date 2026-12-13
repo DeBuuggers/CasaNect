@@ -15,4 +15,6 @@ docs/
 backend/uploads/qrph-proofs/*
 backend/uploads/expense-receipts/*
 *.[sS][qQ][lL]
+!backend/migrations/optional_account_email.sql
+!backend/migrations/guest_signup_address.sql
 *.[mM][dD]

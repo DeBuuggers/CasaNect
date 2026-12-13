@@ -111,7 +111,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
           <div class="admin-account">
             <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account menu"><span class="admin-avatar"><?= htmlspecialchars(mb_substr($adminUser['first_name'], 0, 1) . mb_substr($adminUser['last_name'], 0, 1), ENT_QUOTES, 'UTF-8') ?></span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small data-admin-profile-role><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></small></span></button>
             <div class="admin-account-menu" id="admin-account-menu" aria-label="Account and staff handover" hidden>
-              <div class="admin-account-summary"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?></small>
+              <div class="admin-account-summary"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($adminUser['email'] ?? $adminUser['phone'], ENT_QUOTES, 'UTF-8') ?></small>
                 <div class="d-flex flex-wrap gap-2 mt-2"><span class="admin-account-pill"><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></span></div>
               </div>
               <div class="admin-account-links"><button type="button" data-account-open="profile">My Profile</button><button type="button" data-account-open="password">Change Password</button></div>
@@ -132,7 +132,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
             <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
             <label class="form-label">First name<input class="form-control" name="first_name" maxlength="100" required></label>
             <label class="form-label">Last name<input class="form-control" name="last_name" maxlength="100" required></label>
-            <label class="form-label">Email address<input class="form-control" type="email" name="email" required></label>
+            <label class="form-label">Email address (optional)<input class="form-control" type="email" name="email"></label>
             <label class="form-label">Phone number<input class="form-control" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required></label>
             <p role="status"></p><button type="submit" class="btn btn-success">Save changes</button>
           </form>

@@ -48,7 +48,14 @@
                     <div class="col-sm-6 auth-field"><label for="first-name">First name</label><input id="first-name" name="first_name" class="form-control" autocomplete="given-name" maxlength="100" required><div class="auth-error" id="first-name-error"></div></div>
                     <div class="col-sm-6 auth-field"><label for="last-name">Last name</label><input id="last-name" name="last_name" class="form-control" autocomplete="family-name" maxlength="100" required><div class="auth-error" id="last-name-error"></div></div>
                     <div class="col-sm-6 auth-field"><label for="signup-phone">Phone number</label><input id="signup-phone" name="phone" type="tel" inputmode="numeric" class="form-control" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required><div class="auth-error" id="signup-phone-error"></div></div>
-                    <div class="col-sm-6 auth-field"><label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email" required><div class="auth-error" id="signup-email-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="signup-email">Email address (optional)</label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email"><div class="auth-error" id="signup-email-error"></div></div>
+                  </div>
+                </fieldset>
+                <fieldset class="signup-section">
+                  <legend>Address</legend>
+                  <div class="row g-3">
+                    <div class="col-sm-6 auth-field"><label for="signup-municipality">City / Municipality</label><input id="signup-municipality" name="municipality" class="form-control" autocomplete="address-level2" maxlength="100" required><div class="auth-error" id="signup-municipality-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="signup-barangay">Barangay (optional)</label><input id="signup-barangay" name="barangay" class="form-control" autocomplete="address-level3" maxlength="100"><div class="auth-error" id="signup-barangay-error"></div></div>
                   </div>
                 </fieldset>
                 <div class="signup-section">

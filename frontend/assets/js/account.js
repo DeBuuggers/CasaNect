@@ -17,7 +17,7 @@
     feedback.textContent = 'Loading...';
     try {
       const result = await request(profile, 'profile');
-      for (const name of ['first_name', 'last_name', 'email', 'phone']) profile.elements[name].value = result.profile[name];
+      for (const name of ['first_name', 'last_name', 'email', 'phone']) profile.elements[name].value = result.profile[name] ?? '';
       feedback.textContent = '';
     } catch (error) { feedback.textContent = error.message || 'Could not load your profile.'; }
   }
@@ -52,7 +52,7 @@
       const summaryName = document.querySelector('.admin-account-summary > strong');
       if (summaryName) summaryName.textContent = `${first} ${last}`;
       const summaryEmail = document.querySelector('.admin-account-summary > small');
-      if (summaryEmail) summaryEmail.textContent = profile.elements.email.value.trim();
+      if (summaryEmail) summaryEmail.textContent = profile.elements.email.value.trim() || profile.elements.phone.value.trim();
     }
     catch (error) { feedback.textContent = error.message || 'Could not save your profile.'; }
     finally { button.disabled = false; }

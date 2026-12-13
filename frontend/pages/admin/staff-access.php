@@ -12,7 +12,7 @@ require __DIR__ . '/../../includes/header.php';
     <form id="staff-create" class="sa-form-grid">
       <label>First name<input name="first_name" maxlength="100" required></label>
       <label>Last name<input name="last_name" maxlength="100" required></label>
-      <label>Email<input name="email" type="email" maxlength="254" required></label>
+      <label>Email (optional)<input name="email" type="email" maxlength="254"></label>
       <label>Phone number<input name="phone" type="tel" pattern="[0-9]{11}" maxlength="11" required></label>
       <label>Role<select name="role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="owner">Owner</option><option value="super_admin">Super Admin</option></select></label>
       <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
