@@ -378,6 +378,7 @@ function showStep() {
   });
   backButton.hidden = step === 1;
   nextButton.hidden = step === 5;
+  document.querySelector('#preview-confirm').hidden = step !== 5;
   nextButton.setAttribute('aria-disabled', String((step === 1 && !document.querySelector('input[name="package"]:checked')) || (step === 4 && !document.querySelector('input[name="payment"]:checked'))));
   error.classList.add('d-none');
   calendarError.classList.add('d-none');
@@ -517,12 +518,14 @@ function updateSummary() {
   const extras = selectedExtras();
   const subtotal = roomCharge + guests.charge + extras.reduce((sum, item) => sum + item[1], 0);
   const fee = document.querySelector('#physical-receipt').checked ? subtotal * 0.035 : 0;
+  const payment = document.querySelector('input[name="payment"]:checked').value;
+  const wallet = document.querySelector('input[name="wallet"]:checked')?.value;
   const rows = [
-    ['Room', `${booking.dataset.type} · ${booking.dataset.number}`],
-    ['Check-in', `${formatDate(date)} · ${selected[1]}`], ['Checkout', `${formatDate(checkout)} · ${selected[2]}`],
-    ['Package', selected[0]], ['Guests', `${guests.adults} adult(s), ${guests.ages.length} child(ren)${guests.ages.length ? ` (ages: ${guests.ages.map((age) => age < 12 ? `${age} month${age === 1 ? '' : 's'}` : `${age / 12} year${age === 12 ? '' : 's'}`).join(', ')})` : ''}`],
-    ['Payment', document.querySelector('input[name="wallet"]:checked')?.value && document.querySelector('input[name="payment"]:checked').value === 'Maya & GCash' ? document.querySelector('input[name="wallet"]:checked').value : document.querySelector('input[name="payment"]:checked').value], [packageValue === 'overnight' ? `Room rate (${nights} night${nights === 1 ? '' : 's'} x ${money(rate)})` : '10-hour promo rate', money(roomCharge)], ['Additional guests', money(guests.charge)],
-    ...extras.map(([name, price]) => [name, money(price)]), ['Discount applied', money(0)], ['Subtotal', money(subtotal)], ['Physical receipt fee', money(fee)]
+    ['Room', `Room ${booking.dataset.number} (${booking.dataset.type})`],
+    ['Check-in', `${formatDate(date)} · ${selected[1]}`], ['Check-Out', `${formatDate(checkout)} · ${selected[2]}`],
+    ['Package', selected[0]], ['Guests', `${guests.adults} ${guests.adults <= 1 ? 'adult' : 'adults'}, ${guests.ages.length} ${guests.ages.length <= 1 ? 'child' : 'children'}${guests.ages.length ? ` (ages: ${guests.ages.map((age) => age < 12 ? `${age} month${age === 1 ? '' : 's'}` : `${age / 12} year${age === 12 ? '' : 's'}`).join(', ')})` : ''}`],
+    ['Payment', payment === 'Maya & GCash' ? wallet : payment], ...(payment === 'Maya & GCash' ? [['Payment status', 'Pending Confirmation']] : []), [packageValue === 'overnight' ? `Room rate (${nights} night${nights === 1 ? '' : 's'} x ${money(rate)})` : '10-hour promo rate', money(roomCharge)], ['Additional guests', money(guests.charge)],
+    ...extras.map(([name, price]) => [name, money(price)]), ['Discount', 'For verification at check-in'], ['Subtotal', money(subtotal)], ['Physical receipt fee', money(fee)]
   ];
   const summary = document.querySelector('#booking-summary');
   summary.replaceChildren();
@@ -530,6 +533,7 @@ function updateSummary() {
     const row = document.createElement('div');
     const title = document.createElement('span');
     const text = document.createElement('strong');
+    if (label === 'Payment status' || label === 'Discount') text.className = 'review-status';
     title.textContent = label;
     text.textContent = value;
     row.append(title, text);
@@ -576,7 +580,19 @@ document.querySelector('#preview-confirm').addEventListener('click', () => {
     updateQrTimer();
     return;
   }
-  document.querySelector('#preview-result').hidden = false;
+  updateSummary();
+  const confirmation = document.querySelector('#booking-confirmation');
+  const summary = document.querySelector('#confirmation-summary');
+  const wanted = ['Room', 'Check-in', 'Check-Out', 'Payment'];
+  summary.replaceChildren(...[...document.querySelector('#booking-summary').children].filter((row) => wanted.includes(row.firstElementChild.textContent)).map((row) => row.cloneNode(true)));
+  const totalRow = document.createElement('div');
+  totalRow.className = 'confirmation-total-row';
+  const total = document.createElement('strong');
+  total.className = 'confirmation-total';
+  total.textContent = document.querySelector('#booking-total').textContent;
+  totalRow.append(total);
+  summary.append(totalRow);
+  confirmation.showModal();
 });
 
 document.querySelectorAll('.booking-date-field').forEach((field) => {

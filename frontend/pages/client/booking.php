@@ -147,14 +147,13 @@ $roomDescriptions = [
             <section class="booking-step" data-step="5" hidden>
               <p class="eyebrow">Step 5 of 5</p>
               <h2>Review your <em>stay</em></h2>
-              <div id="booking-summary" class="booking-summary"></div><label class="receipt-option"><input type="checkbox" id="physical-receipt"> Physical receipt <small>3.5% of discounted subtotal; digital receipt is free</small></label>
-              <div id="booking-total" class="booking-total"></div>
-              <p class="booking-help">PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown. Cancellation and no-refund terms will be provided before bookings open.</p>
-              <div class="alert alert-light booking-notice">Booking and payment submission are not yet available.</div><button class="pill pill-green booking-button" id="preview-confirm" type="button">Confirm Booking <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button>
-              <div id="preview-result" class="alert alert-light booking-notice mt-3" role="status" hidden>Booking submission is not yet available. No booking or payment was submitted.</div>
+              <p class="booking-help booking-schedule-note">Take a moment to check your stay details and charges before continuing.</p>
+              <div id="booking-summary" class="booking-summary"></div>
+              <div class="receipt-total-row"><label class="receipt-option"><input type="checkbox" id="physical-receipt"><span>Physical Receipt (Optional)</span></label><div id="booking-total" class="booking-total"></div></div>
+              <ul class="booking-help review-details-note"><li>A physical receipt costs 3.5% of the subtotal shown. A digital receipt is free when an email address is provided.</li><li>PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown.</li><li>Cancellation and no-refund terms will be provided before bookings open.</li></ul>
             </section>
             <div id="booking-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
-            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
+            <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button><button class="pill pill-green booking-button" id="preview-confirm" type="button" hidden>Confirm Booking <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
           </form>
         </div>
         <section class="booking-amenities" id="booking-amenities" aria-labelledby="booking-amenities-title">
@@ -171,6 +170,14 @@ $roomDescriptions = [
       </div>
     </div>
   </main>
+  <dialog class="booking-confirmation" id="booking-confirmation" aria-labelledby="confirmation-title">
+    <div class="confirmation-content">
+      <div class="confirmation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"></path></svg></div>
+      <h2 id="confirmation-title">Booking <em>Confirmed!</em></h2>
+      <div id="confirmation-summary" class="booking-summary"></div>
+      <div class="confirmation-actions"><a href="../../../index.php">Back to Home</a><a href="../../../index.php">View My Bookings</a></div>
+    </div>
+  </dialog>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/tabs/booking.js?v=<?= filemtime(__DIR__ . '/../../assets/js/tabs/booking.js') ?>"></script>
