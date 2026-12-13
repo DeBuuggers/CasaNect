@@ -30,6 +30,14 @@ $adminContext = require __DIR__ . '/../../includes/header.php';
 $activeTab = $adminContext['activeTab'];
 $pageTitle = $adminContext['pageTitle'];
 ?>
+<section class="dash-panel" id="dashboard-live">
+  <div class="dash-panel-header"><div><p class="admin-card-kicker">TODAY'S PROPERTY OVERVIEW</p><h1>Welcome back, <?= htmlspecialchars($adminUser['first_name'], ENT_QUOTES, 'UTF-8') ?>.</h1></div><button type="button" class="dash-button secondary" id="dashboard-live-refresh">Refresh</button></div>
+  <p id="dashboard-live-status" role="status">Loading property data&hellip;</p>
+  <div id="dashboard-live-metrics" class="dash-summary-strip"></div>
+  <h2>Recent reservations</h2><div class="table-responsive"><table class="dash-booking-table"><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Status</th></tr></thead><tbody id="dashboard-live-rows"></tbody></table></div>
+  <h2>Room status</h2><div id="dashboard-live-rooms"></div>
+</section>
+<details class="mt-4"><summary>Other dashboard views (preview)</summary>
 <div class="dashboard-bento dashboard-workspace" data-dashboard>
   <header class="dash-welcome">
     <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back, <?= htmlspecialchars($adminUser['first_name'], ENT_QUOTES, 'UTF-8') ?>.</h1></div>
@@ -68,5 +76,7 @@ $pageTitle = $adminContext['pageTitle'];
   </div>
   <nav id="dash-shortcuts" class="dash-utility-links" aria-label="Quick access"></nav>
 </div>
+</details>
+<script src="../../assets/js/admin-dashboard-live.js" defer></script>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

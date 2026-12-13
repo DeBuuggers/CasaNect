@@ -1,8 +1,9 @@
 <?php
+
 declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
 api_start();
-$actor = api_actor(['staff','manager','owner','super_admin']);
+$actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 try {
     $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list') {
@@ -13,7 +14,7 @@ try {
             $stmt->execute([$actor['user_id'], $search, $archived ? 'true' : 'false']);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         });
-        api_response(200, ['guests' => $guests, 'can_archive' => in_array($actor['role_name'], ['manager','owner','super_admin'], true)]);
+        api_response(200, ['guests' => $guests, 'can_archive' => in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true)]);
     }
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'history') {
         $guestId = api_id($_GET['guest_id'] ?? null);
@@ -37,7 +38,7 @@ try {
         api_response(200, ['message' => $flag ? 'Guest flagged.' : 'Guest flag removed.']);
     }
     if ($action === 'archive') {
-        if (!in_array($actor['role_name'], ['manager','owner','super_admin'], true)) api_response(403, ['message' => 'Manager access is required.']);
+        if (!in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true)) api_response(403, ['message' => 'Manager access is required.']);
         with_database_role($actor['role_name'], function (PDO $db) use ($actor, $guestId): void {
             $stmt = $db->prepare('CALL casanect.sp_archive_guest(CAST(? AS bigint), CAST(? AS bigint))');
             $stmt->execute([$actor['user_id'], $guestId]);
@@ -45,4 +46,6 @@ try {
         api_response(200, ['message' => 'Guest archived.']);
     }
     api_response(400, ['message' => 'Invalid request.']);
-} catch (Throwable $error) { api_error($error); }
+} catch (Throwable $error) {
+    api_error($error);
+}

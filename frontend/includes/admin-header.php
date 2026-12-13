@@ -151,7 +151,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
         <button type="button" class="btn btn-outline-secondary mt-3" data-account-close>Close</button>
       </dialog>
 
-      <dialog class="admin-notifications" id="admin-notifications" aria-labelledby="admin-notifications-title">
+      <dialog class="admin-notifications" id="admin-notifications" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="admin-notifications-title">
         <div class="notification-drawer-heading">
           <div>
             <p class="notification-eyebrow">PROPERTY UPDATES</p>
@@ -160,7 +160,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
           </div><button type="button" data-notification-close aria-label="Close notifications">&times;</button>
         </div>
         <div class="notification-drawer-toolbar">
-          <div class="notification-segments" role="group" aria-label="Notification status"><button type="button" data-notification-view="unread" aria-pressed="true">Unread</button><button type="button" data-notification-view="all" aria-pressed="false">All</button></div><button type="button" data-notification-read-all>Mark All as Read</button>
+          <div class="notification-segments" role="group" aria-label="Notification status"><button type="button" data-notification-view="unread" aria-pressed="true">Unread</button><button type="button" data-notification-view="all" aria-pressed="false">All</button></div><button type="button" data-notification-read-all>Mark shown read</button>
         </div>
         <div class="notification-categories" id="admin-notification-categories" role="group" aria-label="Notification categories"></div>
         <p id="admin-notification-error" role="alert" hidden></p>

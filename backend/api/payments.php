@@ -1,7 +1,9 @@
 <?php
+
 declare(strict_types=1);
 require_once __DIR__ . '/../config/connect.php';
 require_once __DIR__ . '/../helpers/session.php';
+require_once __DIR__ . '/../helpers/image_upload.php';
 start_app_session();
 header('Cache-Control: no-store');
 
@@ -18,6 +20,12 @@ function payment_id($value): int
     $id = filter_var($value, FILTER_VALIDATE_INT);
     if (!$id || $id < 1) throw new InvalidArgumentException('Invalid booking or payment.');
     return $id;
+}
+
+function payment_amount($value, string $label): string
+{
+    if (!is_string($value) || !preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D', $value)) throw new InvalidArgumentException('Enter a valid ' . $label . '.');
+    return $value;
 }
 
 function staff_payments(PDO $db, int $actor, ?int $reservation): array
@@ -56,19 +64,38 @@ try {
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') payment_response(403, ['message' => 'You cannot perform this action.']);
     if (!isset($_POST['csrf'], $_SESSION['csrf']) || !is_string($_POST['csrf']) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) payment_response(403, ['message' => 'Your session expired. Refresh the page and try again.']);
+    if ($action === 'record' && $staff) {
+        $reservation = payment_id($_POST['reservation_id'] ?? null);
+        $method = $_POST['method'] ?? '';
+        if (!in_array($method, ['cash', 'card', 'debit'], true)) throw new InvalidArgumentException('Choose cash, credit card or debit.');
+        $amount = payment_amount($_POST['amount'] ?? null, 'payment amount');
+        $tendered = $method === 'cash' ? payment_amount($_POST['amount_tendered'] ?? null, 'cash received') : null;
+        $reference = $_POST['reference_number'] ?? '';
+        if (!is_string($reference) || mb_strlen(trim($reference)) > 100) throw new InvalidArgumentException('Enter a valid reference number.');
+        $result = with_database_role($user['role_name'], function (PDO $db) use ($user, $reservation, $method, $amount, $tendered, $reference) {
+            $stmt = $db->prepare('CALL casanect.sp_record_desk_payment_checked(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS numeric),CAST(? AS numeric),CAST(? AS text),NULL::bigint)');
+            $stmt->execute([$user['user_id'], $reservation, $method, $amount, $tendered, trim($reference) ?: null]);
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        });
+        payment_response(201, ['message' => 'Payment recorded and awaiting verification.', 'payment_id' => $result['p_payment_id']]);
+    }
     if ($action === 'verify' && $staff) {
         $payment = payment_id($_POST['payment_id'] ?? null);
         $reservation = payment_id($_POST['reservation_id'] ?? null);
-        with_database_role($user['role_name'], function (PDO $db) use ($user, $payment, $reservation): void {
+        $decision = $_POST['decision'] ?? 'approve';
+        if (!in_array($decision, ['approve', 'reject'], true)) throw new InvalidArgumentException('Choose approve or reject.');
+        $reason = $_POST['reason'] ?? '';
+        if (!is_string($reason) || mb_strlen(trim($reason)) > 500 || ($decision === 'reject' && trim($reason) === '')) throw new InvalidArgumentException('Enter a reason for rejecting the payment.');
+        with_database_role($user['role_name'], function (PDO $db) use ($user, $payment, $reservation, $decision, $reason): void {
             $eligible = false;
             foreach (staff_payments($db, (int) $user['user_id'], $reservation) as $row) {
-                if ((int) $row['payment_id'] === $payment && $row['method'] === 'qrph' && $row['status'] === 'pending') $eligible = true;
+                if ((int) $row['payment_id'] === $payment && $row['status'] === 'pending') $eligible = true;
             }
-            if (!$eligible) throw new DomainException('This QRPh payment is not pending verification.');
-            $stmt = $db->prepare('CALL casanect.sp_verify_payment(CAST(? AS bigint), CAST(? AS bigint), true, NULL::text)');
-            $stmt->execute([$user['user_id'], $payment]);
+            if (!$eligible) throw new DomainException('This payment is not pending verification.');
+            $stmt = $db->prepare('CALL casanect.sp_verify_payment(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS boolean), CAST(? AS text))');
+            $stmt->execute([$user['user_id'], $payment, $decision === 'approve' ? 'true' : 'false', trim($reason) ?: null]);
         });
-        payment_response(200, ['message' => 'Payment verified.']);
+        payment_response(200, ['message' => $decision === 'approve' ? 'Payment verified.' : 'Payment rejected.']);
     }
     if ($action !== 'submit' || $user['role_name'] !== 'guest') payment_response(403, ['message' => 'You cannot perform this action.']);
     $reservation = payment_id($_POST['reservation_id'] ?? null);
@@ -76,14 +103,8 @@ try {
     if (!is_string($reference) || trim($reference) === '' || mb_strlen($reference) > 100) throw new InvalidArgumentException('Enter the payment transaction reference number.');
     $reference = trim($reference);
     $file = $_FILES['proof'] ?? null;
-    if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !isset($file['size'], $file['tmp_name']) || $file['size'] < 1 || $file['size'] > 5 * 1024 * 1024 || !is_uploaded_file($file['tmp_name'])) {
-        throw new InvalidArgumentException('Upload a payment screenshot up to 5 MB.');
-    }
-    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-    $dimensions = @getimagesize($file['tmp_name']);
-    if (!isset($types[$mime]) || !$dimensions || $dimensions[0] * $dimensions[1] > 50000000) throw new InvalidArgumentException('Use a valid JPEG, PNG or WebP image.');
-    $result = with_database_role('guest', function (PDO $db) use ($user, $reservation, $reference, $file, $types, $mime, &$storedPath) {
+    $extension = image_upload_extension($file);
+    $result = with_database_role('guest', function (PDO $db) use ($user, $reservation, $reference, $file, $extension, &$storedPath) {
         $stmt = $db->prepare('SELECT casanect.fn_get_reservation_detail(CAST(? AS bigint), CAST(? AS bigint))');
         $stmt->execute([$user['user_id'], $reservation]);
         $booking = json_decode((string) $stmt->fetchColumn(), true);
@@ -93,7 +114,7 @@ try {
         if (!$stmt->fetchColumn()) throw new DomainException('The payment window has expired. Please contact the hotel if you already paid.');
         $safeReference = preg_replace('/[^A-Za-z0-9_-]/', '-', $booking['booking_reference']);
         if ($safeReference === '' || strlen($safeReference) > 100) throw new RuntimeException('Invalid booking reference');
-        $filename = $safeReference . '-' . bin2hex(random_bytes(16)) . '.' . $types[$mime];
+        $filename = $safeReference . '-' . bin2hex(random_bytes(16)) . '.' . $extension;
         $storedPath = __DIR__ . '/../uploads/qrph/' . $filename;
         if (!move_uploaded_file($file['tmp_name'], $storedPath)) throw new RuntimeException('Could not save payment proof');
         $stmt = $db->prepare('SELECT casanect.fn_get_folio_balance(CAST(? AS bigint), CAST(? AS bigint))');
@@ -114,7 +135,12 @@ try {
     if ($storedPath && is_file($storedPath)) unlink($storedPath);
     if ($e->getCode() === '42501') payment_response(403, ['message' => 'You cannot access this payment.']);
     if ($e->getCode() === '23505') payment_response(409, ['message' => 'This payment reference or proof was already submitted.']);
-    if (in_array($e->getCode(), ['23514', 'P0001', '23P01'], true)) payment_response(409, ['message' => 'This payment cannot be submitted or verified in its current state. Refresh the page.']);
+    if (in_array($e->getCode(), ['23514', 'P0001'], true)) {
+        $detail = $e->errorInfo[2] ?? '';
+        $message = preg_match('/ERROR:\s*([^\r\n]+)/', $detail, $match) ? trim($match[1]) : 'This payment cannot be processed in its current state.';
+        payment_response(409, ['message' => $message]);
+    }
+    if ($e->getCode() === '23P01') payment_response(409, ['message' => 'This room is no longer available.']);
     error_log('Payment request failed: ' . $e->getMessage());
     payment_response(503, ['message' => 'Payment service is temporarily unavailable.']);
 } catch (Throwable $e) {

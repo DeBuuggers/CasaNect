@@ -93,15 +93,43 @@ try {
     }
     if (!is_array($user) || !isset($user['user_id'], $user['role_name'])) booking_response(401, ['message' => 'Please log in first.']);
     $staff = in_array($user['role_name'], ['staff','manager','owner','super_admin'], true);
+    if ($action === 'hourly_rate' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        if (!$staff) booking_response(403, ['message' => 'Staff access is required.']);
+        $rate = with_database_role($user['role_name'], function (PDO $db) use ($user) {
+            $stmt = $db->prepare('SELECT casanect.fn_get_hour_extension_rate(CAST(? AS bigint))');
+            $stmt->execute([$user['user_id']]);
+            return $stmt->fetchColumn();
+        });
+        booking_response(200, ['hourly_rate' => $rate]);
+    }
     if ($action === 'detail' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = api_id($_GET['reservation_id'] ?? null);
         $detail = with_database_role($user['role_name'], function (PDO $db) use ($user, $id) {
             $stmt = $db->prepare('SELECT casanect.fn_get_reservation_detail(CAST(? AS bigint), CAST(? AS bigint))');
             $stmt->execute([$user['user_id'], $id]);
-            return json_decode((string) $stmt->fetchColumn(), true);
+            $detail = json_decode((string) $stmt->fetchColumn(), true);
+            if (!$detail) return null;
+            $stmt = $db->prepare('SELECT casanect.fn_get_folio_balance(CAST(? AS bigint), CAST(? AS bigint))');
+            $stmt->execute([$user['user_id'], $id]);
+            $detail['balance'] = $stmt->fetchColumn();
+            if (in_array($user['role_name'], ['staff','manager','owner','super_admin'], true)) {
+                $stmt = $db->prepare('SELECT casanect.fn_get_checkout_inspection(CAST(? AS bigint),CAST(? AS bigint))');
+                $stmt->execute([$user['user_id'], $id]);
+                $detail['inspection'] = json_decode((string) $stmt->fetchColumn(), true);
+            }
+            return $detail;
         });
         if (!$detail) booking_response(404, ['message' => 'Booking not found.']);
         booking_response(200, ['booking' => $detail]);
+    }
+    if ($action === 'receipt' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $id = api_id($_GET['reservation_id'] ?? null);
+        $receipt = with_database_role($user['role_name'], function (PDO $db) use ($user, $id) {
+            $stmt = $db->prepare('SELECT casanect.fn_get_receipt_details(CAST(? AS bigint),CAST(? AS bigint))');
+            $stmt->execute([$user['user_id'], $id]);
+            return json_decode((string) $stmt->fetchColumn(), true);
+        });
+        booking_response(200, ['receipt' => $receipt]);
     }
     if ($action === 'mine' && $_SERVER['REQUEST_METHOD'] === 'GET' && $user['role_name'] === 'guest') {
         $rows = with_database_role('guest', function (PDO $db) use ($user) {
@@ -147,7 +175,7 @@ try {
         });
         booking_response(201, ['message' => 'Walk-in reservation created.', 'booking' => $created]);
     }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['cancel','request_early','confirm','check_in','guests','extend','review_early'], true)) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['cancel','request_early','confirm','check_in','guests','extend','extend_hours','review_early','inspect','checkout'], true)) {
         api_csrf();
         $id = api_id($_POST['reservation_id'] ?? null);
         if ($action === 'request_early' && $user['role_name'] !== 'guest') booking_response(403, ['message' => 'Only the guest can request early checkout.']);
@@ -160,6 +188,15 @@ try {
         } elseif ($action === 'request_early') $sql = 'CALL casanect.sp_request_early_checkout(CAST(? AS bigint), CAST(? AS bigint))';
         elseif ($action === 'confirm') $sql = 'CALL casanect.sp_confirm_reservation(CAST(? AS bigint), CAST(? AS bigint))';
         elseif ($action === 'check_in') $sql = 'CALL casanect.sp_check_in(CAST(? AS bigint), CAST(? AS bigint))';
+        elseif ($action === 'checkout') $sql = 'CALL casanect.sp_complete_checkout(CAST(? AS bigint), CAST(? AS bigint))';
+        elseif ($action === 'inspect') {
+            $key = api_bool($_POST['key_returned'] ?? null);
+            $condition = $_POST['room_condition'] ?? '';
+            if (!in_array($condition, ['good','needs_attention','damaged'], true)) throw new InvalidArgumentException('Choose a room condition.');
+            $notes = api_string($_POST['notes'] ?? '', 'inspection notes', 1000, false);
+            $sql = 'CALL casanect.sp_inspect_checkout_checked(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS boolean),CAST(? AS text),CAST(? AS text),NULL::bigint)';
+            $arguments[] = $key ? 'true' : 'false'; $arguments[] = $condition; $arguments[] = $notes;
+        }
         elseif ($action === 'guests') {
             $adults = api_id($_POST['adults'] ?? null); $ages = $_POST['ages'] ?? [];
             if ($adults > 20 || !is_array($ages) || count($ages) > 20) throw new InvalidArgumentException('Check the guest counts.');
@@ -169,6 +206,14 @@ try {
         } elseif ($action === 'extend') {
             $nights = api_id($_POST['nights'] ?? null); if ($nights > 60) throw new InvalidArgumentException('Enter a valid number of nights.');
             $sql = 'CALL casanect.sp_extend_stay(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS integer))'; $arguments[] = $nights;
+        } elseif ($action === 'extend_hours') {
+            $hours = api_id($_POST['hours'] ?? null);
+            if ($hours > 24) throw new InvalidArgumentException('Enter 1 to 24 whole hours.');
+            $rate = api_money($_POST['expected_rate'] ?? null);
+            $key = api_string($_POST['operation_key'] ?? '', 'request key', 32);
+            if (!preg_match('/^[a-f0-9]{32}$/D', $key)) throw new InvalidArgumentException('Invalid extension request.');
+            $sql = 'CALL casanect.sp_extend_stay_hours(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS integer),CAST(? AS numeric),CAST(? AS text),NULL::bigint)';
+            $arguments[] = $hours; $arguments[] = $rate; $arguments[] = $key;
         } elseif ($action === 'review_early') {
             $approve = api_bool($_POST['approve'] ?? null);
             $reason = api_string($_POST['reason'] ?? '', 'review reason', 1000, !$approve);
@@ -207,6 +252,7 @@ try {
     booking_response(409, ['message' => $e->getMessage()]);
 } catch (PDOException $e) {
     if ($e->getCode() === '23P01') booking_response(409, ['message' => 'This room is no longer available for those dates. Please choose another stay.']);
+    if ($e->getCode() === '23505') booking_response(409, ['message' => 'This request was already used for a different operation. Refresh and try again.']);
     if (in_array($e->getCode(), ['23514', 'P0001'], true)) api_error($e);
     if ($e->getCode() === '42501') booking_response(403, ['message' => 'Your account cannot access this booking.']);
     error_log('Booking request failed: ' . $e->getMessage());

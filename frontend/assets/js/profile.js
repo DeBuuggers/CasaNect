@@ -30,6 +30,48 @@ async function loadBookings() {
       const payment = document.createElement('p');
       payment.textContent = `Total: ${money.format(Number(booking.total))} · Balance: ${money.format(Number(booking.balance))}${Number(booking.pending_amount) > 0 ? ' · Payment awaiting verification' : ''}`;
       card.append(heading, details, payment);
+      const bill = document.createElement('button'); bill.type = 'button'; bill.className = 'profile-action'; bill.textContent = 'View bill';
+      bill.addEventListener('click', async () => {
+        bill.disabled = true;
+        try {
+          const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message || 'Could not load the bill.');
+          const data = result.booking, dialog = document.createElement('dialog'); dialog.className = 'p-4 rounded border-0';
+          const title = document.createElement('h3'); title.textContent = `Bill · ${data.booking_reference}`; dialog.append(title);
+          data.items.forEach(item => { const line = document.createElement('p'); line.textContent = `${item.description} × ${item.quantity}: ${money.format(Number(item.line_total))}`; dialog.append(line); });
+          if (data.bill) {
+            const totals = document.createElement('p');
+            totals.textContent = `Subtotal: ${money.format(Number(data.bill.subtotal))} · Discount: ${money.format(Number(data.bill.discount))} · Receipt fee: ${money.format(Number(data.bill.receipt_fee))} · Total: ${money.format(Number(data.bill.total))}`;
+            dialog.append(totals);
+          }
+          const balance = document.createElement('p'); balance.textContent = `Verified payments: ${money.format(Number(data.paid))} · Balance: ${money.format(Number(data.balance))}`; dialog.append(balance);
+          if (Number(data.pending_amount) > 0) { const pending = document.createElement('p'); pending.textContent = `Pending verification: ${money.format(Number(data.pending_amount))}. Pending payments are not deducted from the balance.`; dialog.append(pending); }
+          const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-action'; close.textContent = 'Close'; close.addEventListener('click', () => dialog.close()); dialog.append(close);
+          dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
+        } catch (error) { payment.textContent = error.message || 'Could not load the bill.'; }
+        finally { bill.disabled = false; }
+      });
+      card.append(bill);
+      if (booking.status === 'Completed') {
+        const receipt = document.createElement('button'); receipt.type = 'button'; receipt.className = 'profile-action'; receipt.textContent = 'View receipt';
+        receipt.addEventListener('click', async () => {
+          receipt.disabled = true;
+          try {
+            const response = await fetch(`../../../backend/api/bookings.php?action=receipt&reservation_id=${encodeURIComponent(booking.reservation_id)}`); const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Could not load the receipt.');
+            const data = result.receipt, dialog = document.createElement('dialog'); dialog.className = 'p-4 rounded border-0';
+            const title = document.createElement('h3'); title.textContent = `Receipt ${data.receipt_number}`; dialog.append(title);
+            const summary = document.createElement('p'); summary.textContent = `${data.booking_reference} · ${data.guest_name} · Room ${data.room_number}`; dialog.append(summary);
+            data.items.forEach(item => { const line = document.createElement('p'); line.textContent = `${item.description} × ${item.quantity}: ${money.format(Number(item.line_total))}`; dialog.append(line); });
+            const total = document.createElement('p'); total.textContent = `Discount: ${money.format(Number(data.bill.discount))} · Receipt fee: ${money.format(Number(data.bill.receipt_fee))} · Total: ${money.format(Number(data.final_total))}`; dialog.append(total);
+            const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-action'; close.textContent = 'Close'; close.addEventListener('click', () => dialog.close()); dialog.append(close);
+            dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
+          } catch (error) { payment.textContent = error.message || 'Could not load the receipt.'; }
+          finally { receipt.disabled = false; }
+        });
+        card.append(receipt);
+      }
       if (booking.can_pay_qrph) {
         const pay = document.createElement('button');
         pay.type = 'button';

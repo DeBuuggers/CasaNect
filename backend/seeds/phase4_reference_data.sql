@@ -69,6 +69,8 @@ FROM (VALUES
  ('ADD_SLIPPERS','Bedroom Slippers','add_on',20::numeric,'fixed','INV-SLIP',false),
  ('ADD_EXTRA_TOWEL','Additional Bath Towel','add_on',0::numeric,'fixed','INV-TOWEL',false),
  ('EXTRA_GUEST','Extra Guest Surcharge','fee',350::numeric,'fixed',NULL,true),
+ ('LOST_KEY','Lost Room Key Penalty','fee',500::numeric,'fixed',NULL,true),
+ ('PHYSICAL_RECEIPT_FEE','Printed Official Receipt Fee','fee',3.5::numeric,'percent',NULL,true),
  ('ADD_EXTENSION','Stay Time Extension','add_on',150::numeric,'fixed',NULL,true)
 ) AS s(code,name,kind,amount,amount_type,item_code,is_system)
 LEFT JOIN inventory_items i ON i.item_code=s.item_code

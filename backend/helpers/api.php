@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/../config/connect.php';
@@ -46,6 +47,27 @@ function api_string($value, string $label, int $max, bool $required = true): ?st
     return $value === '' ? null : $value;
 }
 
+function api_nonnegative_int($value, int $max = 1000000000): int
+{
+    $number = filter_var($value, FILTER_VALIDATE_INT);
+    if ($number === false || $number < 0 || $number > $max) throw new InvalidArgumentException('Enter a valid non-negative whole number.');
+    return $number;
+}
+
+function api_money($value): string
+{
+    if (!is_string($value) || !preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D', $value)) throw new InvalidArgumentException('Enter a valid monetary amount.');
+    return $value;
+}
+
+function api_date($value): string
+{
+    if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value)) throw new InvalidArgumentException('Enter a valid date.');
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    if (!$date || $date->format('Y-m-d') !== $value) throw new InvalidArgumentException('Enter a valid date.');
+    return $value;
+}
+
 function api_bool($value): bool
 {
     if ($value === 'true' || $value === '1' || $value === true) return true;
@@ -70,6 +92,7 @@ function api_error(Throwable $error): void
         $code = $error->getCode();
         if ($code === '42501') api_response(403, ['message' => 'You do not have permission for this action.']);
         if ($code === '23505') api_response(409, ['message' => 'A record with these details already exists.']);
+        if ($code === '23503') api_response(409, ['message' => 'This record has related history or linked records; deactivate it instead.']);
         if ($code === '23P01') api_response(409, ['message' => 'The room is no longer available for those dates.']);
         if (in_array($code, ['23514', 'P0001'], true)) {
             $detail = $error->errorInfo[2] ?? '';

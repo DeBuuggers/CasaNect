@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
 require_once __DIR__ . '/../helpers/account_validation.php';
@@ -20,7 +21,7 @@ try {
         $data = account_details($_POST);
         validate_new_password($_POST['password'] ?? null, $_POST['confirm_password'] ?? null);
         $role = $_POST['role'] ?? '';
-        if (!in_array($role, ['staff','manager','owner','super_admin'], true)) throw new InvalidArgumentException('Choose a valid staff role.');
+        if (!in_array($role, ['staff', 'manager', 'owner', 'super_admin'], true)) throw new InvalidArgumentException('Choose a valid staff role.');
         $created = with_database_role('super_admin', function (PDO $db) use ($actor, $data, $role) {
             $stmt = $db->prepare('CALL casanect.sp_create_staff_account(CAST(? AS bigint), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text), NULL::bigint)');
             $stmt->execute([$actor['user_id'], $role, $data['first_name'], $data['last_name'], $data['email'], $data['phone'], $_POST['password']]);
@@ -31,7 +32,7 @@ try {
     if ($action === 'role') {
         $target = api_id($_POST['user_id'] ?? null);
         $role = $_POST['role'] ?? '';
-        if (!in_array($role, ['staff','manager','owner','super_admin'], true)) throw new InvalidArgumentException('Choose a valid staff role.');
+        if (!in_array($role, ['staff', 'manager', 'owner', 'super_admin'], true)) throw new InvalidArgumentException('Choose a valid staff role.');
         with_database_role('super_admin', function (PDO $db) use ($actor, $target, $role): void {
             $stmt = $db->prepare('CALL casanect.sp_update_user_role(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS text))');
             $stmt->execute([$actor['user_id'], $target, $role]);
@@ -52,4 +53,6 @@ try {
         api_response(200, ['message' => $active ? 'Staff account activated.' : 'Staff account deactivated.']);
     }
     api_response(400, ['message' => 'Invalid request.']);
-} catch (Throwable $error) { api_error($error); }
+} catch (Throwable $error) {
+    api_error($error);
+}
