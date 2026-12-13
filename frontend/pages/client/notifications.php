@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../../backend/helpers/session.php';
+start_app_session();
 $notices = [
   'confirmed' => ['Booking Confirmed', 'The sample reservation has been confirmed by staff.'],
   'reminder' => ['Check-In Reminder', 'This is an example of a reminder sent 24 hours before arrival.'],

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/backend/helpers/session.php'; start_app_session(); ?>
 <!doctype html>
 <html lang="en">
 
@@ -52,7 +53,8 @@
     <section class="section-space announcements" aria-labelledby="announcements-heading">
       <p class="eyebrow">Announcements</p>
       <h2 id="announcements-heading" class="mb-4">News from <em>the house</em></h2>
-      <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-interval="false" data-bs-wrap="true" aria-label="Casa Eskenita announcements">
+      <p id="announcements-status" role="status">Loading announcements…</p>
+      <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-interval="false" data-bs-wrap="true" aria-label="Casa Eskenita announcements" hidden>
         <div class="carousel-inner">
           <div class="carousel-item active">
             <article class="announcement-slide row g-0 align-items-stretch">
@@ -222,6 +224,7 @@
   </main>
   <?php include __DIR__ . '/frontend/includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/public-content.js" defer></script>
 </body>
 
 </html>

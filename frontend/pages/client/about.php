@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../backend/helpers/session.php'; start_app_session(); ?>
 <!doctype html>
 <html lang="en">
 
@@ -29,10 +30,7 @@
         </div>
         <div class="col-lg-6 order-1 order-lg-2">
           <p class="eyebrow">Our Story</p>
-          <h2>A warm welcome, <em>every stay</em></h2>
-          <p class="section-copy">Every great stay begins with a place that feels like home. Established in 2016, Casa Eskenita began as a house that the Panganiban family, who are natives of Santo Tomas, Batangas, transformed into a cozy and welcoming hotel. Located in San Rafael, Sto. Tomas City, Batangas, it was built around a simple vision: to provide guests with a comfortable place to stay while preserving the warmth and familiarity of a home.</p>
-          <p class="section-copy">Over the years, Casa Eskenita has welcomed many guests who have enjoyed memorable stays through its clean and well-maintained rooms, friendly and accommodating staff, peaceful atmosphere, and genuine hospitality. Whether you are visiting family, traveling for work, exploring the city, or simply looking for a place to unwind, we strive to make every stay a pleasant experience.</p>
-          <p class="section-copy">At Casa Eskenita, we believe that hospitality goes beyond providing a place to sleep. It is about making every guest feel welcome, cared for, and right at home.</p>
+          <div id="public-about-content"><h2>A warm welcome, <em>every stay</em></h2><p class="section-copy">Get to know Casa Eskenita, a home turned hotel where warm hospitality and simple comforts make every stay feel like home.</p></div>
           <a class="pill pill-green mt-4 about-action" href="rooms.php">Explore Our Rooms <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></a>
         </div>
       </div></div>
@@ -135,6 +133,7 @@
   </main>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/public-content.js" defer></script>
 </body>
 
 </html>

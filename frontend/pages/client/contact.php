@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../backend/helpers/session.php'; start_app_session(); ?>
 <!doctype html>
 <html lang="en">
 

@@ -3,7 +3,10 @@ config/.env
 vendor/
 backend/config/
 backend/database/
-backend/uploads/
+backend/uploads/*
+!backend/uploads/qrph/
+backend/uploads/qrph/*
+!backend/uploads/qrph/.htaccess
 docs/
 [Rr][Ee][Aa][Dd][Mm][Ee]*
 backend/uploads/qrph-proofs/*

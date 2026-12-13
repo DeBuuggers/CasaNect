@@ -77,20 +77,47 @@ function validateInput(input, form) {
 }
 
 document.querySelectorAll('.auth-form').forEach((form) => {
-  const inputs = [...form.querySelectorAll('input')];
+  const inputs = [...form.querySelectorAll('input:not([type="hidden"])')];
   inputs.forEach((input) => input.addEventListener('input', () => {
     if (input.getAttribute('aria-invalid') === 'true') validateInput(input, form);
     if (input.name === 'password' && form.elements.confirm_password && form.elements.confirm_password.value) validateInput(form.elements.confirm_password, form);
     form.querySelector('.auth-result').textContent = '';
   }));
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const valid = inputs.map((input) => validateInput(input, form));
     if (valid.includes(false)) {
       inputs[valid.indexOf(false)].focus();
       return;
     }
-    form.querySelector('.auth-result').textContent = 'Authentication is not connected yet. No information was submitted.';
+    const registering = form.id === 'signup-form';
+    const result = form.querySelector('.auth-result');
+    const submit = form.querySelector('[type="submit"]');
+    const data = new FormData(form);
+    data.set('action', registering ? 'register' : 'login');
+    if (!registering) data.set('portal', form.id === 'admin-login-form' ? 'admin' : 'client');
+    submit.disabled = true;
+    result.textContent = registering ? 'Creating account...' : 'Signing in...';
+    try {
+      const response = await fetch('../../../backend/api/auth.php', { method: 'POST', body: data });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message || 'Sign-in failed.');
+      if (registering) {
+        const identifier = form.elements.email.value.trim();
+        form.reset();
+        updatePasswordFeedback();
+        switchView('login', true);
+        document.querySelector('#user-identifier').value = identifier;
+        document.querySelector('#user-login-form .auth-result').textContent = body.message;
+        document.querySelector('#user-password').focus();
+        submit.disabled = false;
+      } else {
+        window.location.assign(body.redirect === 'admin' ? '../admin/dashboard.php' : '../../../index.php');
+      }
+    } catch (error) {
+      result.textContent = error.message || 'Sign-in is temporarily unavailable.';
+      submit.disabled = false;
+    }
   });
 });
 const signupPassword = document.querySelector('#signup-password');

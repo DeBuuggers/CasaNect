@@ -4,6 +4,30 @@ $activeTab = 'reservations';
 require __DIR__ . '/../../includes/header.php';
 ?>
 <div id="reservations-app" data-reservations-app>
+  <section class="rb-card rb-queue" aria-labelledby="live-reservations-title">
+    <div class="rb-section-heading"><div><p class="admin-card-kicker">DATABASE RESERVATIONS</p><h2 id="live-reservations-title">Guest bookings</h2></div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button></div>
+    <p id="live-reservations-status" role="status">Loading reservations…</p>
+    <div class="rb-table-scroll table-responsive"><table class="rb-table"><thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Stay</th><th>Payment</th><th>Total / Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="live-reservations-rows"></tbody></table></div>
+  </section>
+  <section class="rb-card rb-queue mt-4" aria-labelledby="qr-payments-title" data-qr-payments data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+    <div class="rb-section-heading"><div><p class="admin-card-kicker">PAYMENT VERIFICATION</p><h2 id="qr-payments-title">QRPh payments</h2></div><button type="button" class="rb-button secondary" id="qr-payments-refresh">Refresh</button></div>
+    <p id="qr-payments-status" role="status">Loading payments…</p>
+    <div class="rb-table-scroll table-responsive"><table class="rb-table"><thead><tr><th>Booking</th><th>Guest</th><th>Amount</th><th>Transaction reference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="qr-payments-rows"></tbody></table></div>
+  </section>
+  <details class="rb-card mt-4"><summary>Create a walk-in reservation</summary>
+    <form id="live-walkin-form" class="rb-form-grid mt-3">
+      <label>Existing guest (optional)<select name="guest_id" id="live-walkin-guest"><option value="">New guest</option></select></label>
+      <label>First name<input name="first_name" maxlength="100"></label><label>Last name<input name="last_name" maxlength="100"></label>
+      <label>Phone<input name="phone" type="tel" pattern="[0-9]{11}" maxlength="11"></label><label>Email (optional)<input name="email" type="email"></label>
+      <label>Room<select name="room_id" id="live-walkin-room" required></select></label>
+      <label>Package<select name="package"><option value="overnight">Overnight</option><option value="day">10-hour day</option><option value="night">10-hour night</option></select></label>
+      <label>Check-in date<input name="date" type="date" required></label><label>Nights<input name="nights" type="number" min="1" max="60" value="1" required></label>
+      <label>Adults<input name="adults" type="number" min="1" max="20" value="2" required></label><label>Child ages in years<input name="child_ages" placeholder="e.g. 3, 8"></label>
+      <label>Payment option<select name="payment"><option value="cash">Cash at hotel</option><option value="card_debit">Card at hotel</option></select></label>
+      <button type="submit" class="rb-button">Create reservation</button>
+    </form><p id="live-walkin-status" role="status"></p>
+  </details>
+  <details class="mt-4"><summary>Other reservation operations (preview)</summary>
   <section class="admin-page-heading rb-heading d-flex flex-wrap gap-3">
     <div><p class="admin-eyebrow">FRONT DESK OPERATIONS</p><h1>Reservations &amp; <em>Billing</em></h1><p class="admin-page-intro">Manage arrivals, in-house stays, payment verification, and guest bills.</p></div>
     <div class="rb-actions"><button type="button" class="rb-button secondary" data-action="expire">Clear Expired Holds</button><button type="button" class="rb-button" data-action="walkin">+ New Reservation</button></div>
@@ -56,6 +80,8 @@ require __DIR__ . '/../../includes/header.php';
     </section>
   </template>
   <dialog id="rb-dialog" aria-labelledby="rb-dialog-title"><form id="rb-workflow"><header class="rb-dialog-header"><div><p class="admin-card-kicker">CASA ESKENITA &mdash; FRONT DESK</p><h2 id="rb-dialog-title"></h2></div><button type="button" class="rb-close" data-action="close" aria-label="Close dialog">&times;</button></header><div id="rb-dialog-body"></div><p id="rb-form-error" role="alert"></p><footer class="rb-dialog-footer"><button type="button" class="rb-button secondary" data-action="close">Close</button><button type="submit" class="rb-button" id="rb-submit">Save</button></footer></form></dialog>
+  </details>
 </div>
+<script src="../../assets/js/admin-bookings.js" defer></script>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

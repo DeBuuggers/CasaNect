@@ -1,18 +1,41 @@
 <?php
 $adminPage = true;
-$adminRole = 'owner';
 $activeTab = 'staff';
 require __DIR__ . '/../../includes/header.php';
 ?>
-<div class="staff-app" data-staff-access>
-<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; ACCESS GOVERNANCE</p><h1>Staff &amp; <em>Access Control</em></h1><p class="admin-page-intro">Manage internal personnel accounts, role assignments, active access status, and credential security.</p></div><label class="sa-role-session">Your Role<select id="sa-session-role"><option value="staff">Front Desk Staff</option><option value="manager">Manager</option><option value="owner" selected>Owner</option><option value="super_admin">Super Admin</option></select></label><button type="button" class="admin-find-button" data-focus-search="sa-filters">Find Staff</button></section>
-<div class="sa-heading d-flex flex-wrap gap-3"><p id="sa-identity" class="sa-muted"></p><button type="button" class="sa-button primary" id="sa-create" data-action="create">+ Create Staff Account</button></div><p id="sa-permission-note" class="sa-muted"></p><p id="sa-notice" class="sa-banner" role="status" aria-live="polite"></p>
-<section id="sa-kpis" class="sa-kpis" aria-label="Personnel summary"></section>
-<section class="sa-card"><div class="sa-heading d-flex flex-wrap gap-3"><div><p class="admin-card-kicker">THE PEOPLE BEHIND EVERY STAY</p><h2>Internal personnel directory</h2></div><span id="sa-count" class="sa-muted" aria-live="polite"></span></div>
-<form id="sa-filters"><div class="sa-toolbar"><div id="sa-status-filters" class="sa-segments d-flex flex-wrap" role="group" aria-label="Account status"></div><label class="sa-search">Search personnel<input type="search" name="search" placeholder="Name, email, phone or user ID" autocomplete="off"></label><button type="reset" class="sa-button">Reset</button></div><div id="sa-role-filters" class="sa-segments d-flex flex-wrap" role="group" aria-label="Assigned role"></div></form>
-<div class="sa-scroll table-responsive"><table><caption class="visually-hidden">Internal account contacts, access roles, session audit timestamps and permitted actions</caption><thead><tr><th>Personnel</th><th>Contact details</th><th>Assigned role</th><th>Account status</th><th>Session audit timestamps</th><th>Actions</th></tr></thead><tbody id="sa-directory"></tbody></table></div>
-<div class="sa-pagination d-flex flex-wrap gap-3"><label>Rows per page<select id="sa-page-size"><option>10</option><option>15</option></select></label><div><button type="button" class="sa-button" data-action="previous">Previous</button><span id="sa-page-info" aria-live="polite"></span><button type="button" class="sa-button" data-action="next">Next</button></div></div></section>
-<noscript>Enable JavaScript to view and manage personnel records.</noscript>
-<dialog id="sa-dialog" aria-labelledby="sa-dialog-title"><form id="sa-form"><div class="sa-heading d-flex flex-wrap gap-3"><div><p class="admin-card-kicker">CASA ESKENITA &mdash; ACCOUNT CARE</p><h2 id="sa-dialog-title"></h2></div><button type="button" class="sa-button" data-action="close" aria-label="Close dialog">&times;</button></div><div id="sa-form-body"></div><p id="sa-form-error" class="sa-error" role="alert"></p><div class="sa-dialog-footer"><button type="button" class="sa-button" data-action="close">Cancel</button><button type="submit" class="sa-button primary" id="sa-submit">Save Changes</button></div></form></dialog>
+<div class="staff-app" id="staff-database" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+  <section class="admin-page-heading"><p class="admin-eyebrow">CASA ESKENITA — ACCESS GOVERNANCE</p><h1>Staff &amp; <em>Access Control</em></h1><p class="admin-page-intro">Manage personnel accounts and access.</p></section>
+  <p id="staff-status" role="status"></p>
+  <section class="sa-card">
+    <h2>Create staff account</h2>
+    <form id="staff-create" class="sa-form-grid">
+      <label>First name<input name="first_name" maxlength="100" required></label>
+      <label>Last name<input name="last_name" maxlength="100" required></label>
+      <label>Email<input name="email" type="email" maxlength="254" required></label>
+      <label>Phone number<input name="phone" type="tel" pattern="[0-9]{11}" maxlength="11" required></label>
+      <label>Role<select name="role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="owner">Owner</option><option value="super_admin">Super Admin</option></select></label>
+      <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+      <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required></label>
+      <p>Use at least 8 characters, one uppercase letter, and one special character.</p>
+      <button class="sa-button primary" type="submit">Create staff account</button>
+    </form>
+  </section>
+  <section class="sa-card mt-4"><div class="sa-heading"><h2>Staff accounts</h2><button type="button" class="sa-button" id="staff-refresh">Refresh</button></div>
+    <div class="table-responsive"><table><thead><tr><th>Personnel</th><th>Contact</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead><tbody id="staff-rows"></tbody></table></div>
+  </section>
+  <section class="sa-card mt-4" id="content-database" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"><h2>Website content</h2><p id="content-status" role="status"></p>
+    <form id="content-form" class="sa-form-grid">
+      <input type="hidden" name="announcement_id">
+      <label>Type<select name="type"><option value="announcement">Announcement</option><option value="about_us">About Us</option></select></label>
+      <label>Title<input name="title" maxlength="180" required></label>
+      <label>Display order<input name="display_order" type="number" min="0" max="10000" value="0" required></label>
+      <label>Publish at (Philippine time)<input name="publish_at" type="datetime-local"></label>
+      <label>Expires at (Philippine time)<input name="expires_at" type="datetime-local"></label>
+      <label>Content<textarea name="body" maxlength="10000" rows="4" required></textarea></label>
+      <button class="sa-button primary" type="submit">Save content</button><button type="reset" class="sa-button">Clear</button>
+    </form><div id="content-list"></div>
+  </section>
 </div>
+<script src="../../assets/js/admin-staff.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-staff.js') ?>" defer></script>
+<script src="../../assets/js/admin-content.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-content.js') ?>" defer></script>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

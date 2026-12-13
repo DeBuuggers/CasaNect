@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+require_once __DIR__ . '/../helpers/session.php';
+require_once __DIR__ . '/../config/connect.php';
+require_once __DIR__ . '/../helpers/account_validation.php';
+start_app_session();
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function respond(int $status, array $body): void
+{
+    http_response_code($status);
+    echo json_encode($body);
+    exit;
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['message' => 'Method not allowed.']);
+$token = $_POST['csrf'] ?? '';
+if (!is_string($token) || !isset($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $token)) {
+    respond(403, ['message' => 'Your session expired. Refresh the page and try again.']);
+}
+$action = $_POST['action'] ?? '';
+if ($action === 'logout') {
+    $user = $_SESSION['user'] ?? null;
+    $recorded = true;
+    if (is_array($user)) {
+        try {
+            with_database_role($user['role_name'], function (PDO $db) use ($user): void {
+                $stmt = $db->prepare('CALL casanect.sp_record_session_event(CAST(? AS bigint), ?)');
+                $stmt->execute([$user['user_id'], 'logout']);
+            });
+        } catch (Throwable $e) {
+            error_log('Logout event failed: ' . $e->getMessage());
+            $recorded = false;
+        }
+    }
+    clear_app_session();
+    respond(200, ['redirect' => is_array($user) && $user['role_name'] !== 'guest' ? 'admin' : 'client', 'recorded' => $recorded]);
+}
+if ($action === 'register') {
+    if (isset($_SESSION['user'])) respond(409, ['message' => 'Please log out before creating an account.']);
+    try {
+        $details = account_details($_POST);
+        validate_new_password($_POST['password'] ?? null, $_POST['confirm_password'] ?? null);
+        with_database_role('guest', function (PDO $db) use ($details): void {
+            $stmt = $db->prepare('CALL casanect.sp_register_guest(?, ?, ?, ?, ?, NULL, NULL)');
+            $stmt->execute([$details['first_name'], $details['last_name'], $details['email'], $details['phone'], $_POST['password']]);
+        });
+        respond(201, ['message' => 'Account created. You can now log in.']);
+    } catch (InvalidArgumentException $e) {
+        respond(422, ['message' => $e->getMessage()]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23505') respond(409, ['message' => 'This email address or phone number is already registered.']);
+        if ($e->getCode() === '23514') respond(422, ['message' => 'Please check the information you entered.']);
+        error_log('Registration failed: ' . $e->getMessage());
+        respond(503, ['message' => 'Registration is temporarily unavailable. Please try again later.']);
+    } catch (Throwable $e) {
+        error_log('Registration failed: ' . $e->getMessage());
+        respond(503, ['message' => 'Registration is temporarily unavailable. Please try again later.']);
+    }
+}
+if ($action !== 'login') respond(400, ['message' => 'Invalid request.']);
+if (isset($_SESSION['user'])) respond(409, ['message' => 'Please log out of the current account before signing in again.']);
+$identifier = $_POST['identifier'] ?? '';
+$password = $_POST['password'] ?? '';
+$portal = $_POST['portal'] ?? '';
+if (!is_string($identifier) || !is_string($password) || !is_string($portal)) respond(400, ['message' => 'Invalid request.']);
+$identifier = trim($identifier);
+if (
+    !in_array($portal, ['client', 'admin'], true) || strlen($identifier) > 254 || strlen($password) > 1024 ||
+    !(preg_match('/^[0-9]{11}$/D', $identifier) || filter_var($identifier, FILTER_VALIDATE_EMAIL)) || $password === ''
+) {
+    respond(422, ['message' => 'Enter a valid email or 11-digit phone number and your password.']);
+}
+try {
+    $user = with_database_role('guest', function (PDO $db) use ($identifier, $password) {
+        $stmt = $db->prepare('SELECT * FROM casanect.fn_authenticate(?, ?)');
+        $stmt->execute([$identifier, $password]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    });
+    if (
+        !$user || !in_array($user['role_name'], ['guest', 'staff', 'manager', 'owner', 'super_admin'], true) ||
+        ($portal === 'admin') !== ($user['role_name'] !== 'guest')
+    ) {
+        respond(401, ['message' => 'Invalid credentials for this portal.']);
+    }
+    with_database_role($user['role_name'], function (PDO $db) use ($user): void {
+        $stmt = $db->prepare('CALL casanect.sp_record_session_event(CAST(? AS bigint), ?)');
+        $stmt->execute([$user['user_id'], 'login']);
+    });
+    session_regenerate_id(true);
+    $_SESSION['user'] = $user;
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    respond(200, ['redirect' => $portal]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '42501') respond(401, ['message' => 'Invalid credentials for this portal.']);
+    error_log('Authentication failed: ' . $e->getMessage());
+    respond(503, ['message' => 'Sign-in is temporarily unavailable. Please try again later.']);
+} catch (Throwable $e) {
+    error_log('Authentication failed: ' . $e->getMessage());
+    respond(503, ['message' => 'Sign-in is temporarily unavailable. Please try again later.']);
+}

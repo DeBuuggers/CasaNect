@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../backend/helpers/session.php'; start_app_session(); ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -27,6 +28,7 @@
               <h1 id="login-heading">Welcome <em>back!</em></h1>
               <p class="auth-intro">Sign in to manage your stays at Casa Eskenita.</p>
               <form id="user-login-form" class="auth-form" novalidate>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="auth-field"><label for="user-identifier">Email or phone number</label><input id="user-identifier" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required><div class="auth-error" id="user-identifier-error"></div></div>
                 <div class="auth-field"><label for="user-password">Password</label><div class="auth-password"><input id="user-password" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-password-toggle="user-password" aria-label="Show password" aria-pressed="false"><svg class="auth-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="auth-eye-slash" d="M4 4l16 16"></path></svg></button></div><div class="auth-error" id="user-password-error"></div></div>
                 <button class="auth-submit" type="submit">Log In</button>
@@ -39,21 +41,14 @@
               <h1 id="signup-heading">Create your <em>account</em></h1>
               <p class="auth-intro">A few details to make your future stays feel like home.</p>
               <form id="signup-form" class="auth-form" novalidate>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <fieldset class="signup-section">
                   <legend>Personal Information</legend>
                   <div class="row g-3">
-                    <div class="col-sm-6 auth-field"><label for="first-name">First name</label><input id="first-name" name="first_name" class="form-control" autocomplete="given-name" required><div class="auth-error" id="first-name-error"></div></div>
-                    <div class="col-sm-6 auth-field"><label for="last-name">Last name</label><input id="last-name" name="last_name" class="form-control" autocomplete="family-name" required><div class="auth-error" id="last-name-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="first-name">First name</label><input id="first-name" name="first_name" class="form-control" autocomplete="given-name" maxlength="100" required><div class="auth-error" id="first-name-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="last-name">Last name</label><input id="last-name" name="last_name" class="form-control" autocomplete="family-name" maxlength="100" required><div class="auth-error" id="last-name-error"></div></div>
                     <div class="col-sm-6 auth-field"><label for="signup-phone">Phone number</label><input id="signup-phone" name="phone" type="tel" inputmode="numeric" class="form-control" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required><div class="auth-error" id="signup-phone-error"></div></div>
-                    <div class="col-sm-6 auth-field"><label for="signup-email">Email address <span>(optional)</span></label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email"><div class="auth-error" id="signup-email-error"></div></div>
-                  </div>
-                </fieldset>
-                <fieldset class="signup-section">
-                  <legend>Address</legend>
-                  <div class="row g-3">
-                    <div class="col-sm-6 auth-field"><label for="barangay">Barangay <span>(optional)</span></label><input id="barangay" name="barangay" class="form-control"><div class="auth-error" id="barangay-error"></div></div>
-                    <div class="col-sm-6 auth-field"><label for="municipality">Municipality / City</label><input id="municipality" name="municipality" class="form-control" autocomplete="address-level2" required><div class="auth-error" id="municipality-error"></div></div>
-                    <div class="col-sm-6 auth-field"><label for="province">Province</label><input id="province" name="province" class="form-control" autocomplete="address-level1" required><div class="auth-error" id="province-error"></div></div>
+                    <div class="col-sm-6 auth-field"><label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" class="form-control" autocomplete="email" required><div class="auth-error" id="signup-email-error"></div></div>
                   </div>
                 </fieldset>
                 <div class="signup-section">

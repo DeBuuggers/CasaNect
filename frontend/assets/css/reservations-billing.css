@@ -45,7 +45,7 @@
 .rb-quantity-stepper button:hover:enabled{background:#E8EFEA}.rb-quantity-stepper button:disabled{color:#475569;cursor:not-allowed}.rb-quantity-stepper button:focus-visible{outline:2px solid #84A98C;outline-offset:-3px;border-radius:50%}
 .rb-quantity-stepper output{min-width:18px;text-align:center;font-size: 12px;font-weight: 500;color:#1B3B2B}
 
-/* Fluid reservation layout; availability calendars retain their semantic columns. */
+
 .rb-spotlight{display:flex;flex-wrap:wrap}
 .rb-guest{flex:1 1 260px;min-width:0;padding:clamp(18px,2.5vw,30px)}
 .rb-booking{flex:3 1 520px;min-width:0;padding:clamp(18px,2.5vw,30px)}
@@ -71,7 +71,7 @@
 .rb-table-scroll{max-width:100%;min-width:0;overscroll-behavior-x:contain}
 #reservations-app input,#reservations-app select,#reservations-app textarea{max-width:100%;min-width:0}
 
-/* Front desk bento workspace and two-tier reservation controls. */
+
 #reservations-app{width:100%;min-width:0;box-sizing:border-box}
 #reservations-app .rb-heading{justify-content:space-between;align-items:center;margin-bottom:24px}
 #reservations-app .rb-heading h1{font-size: 32px;margin:6px 0 10px}
@@ -109,7 +109,7 @@
 #reservations-app .rb-pagination{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;border-top:1px solid rgba(27,59,43,.08)}
 #reservations-app .rb-pagination-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .rb-pagination label,#rb-page-label{white-space:nowrap}.rb-pagination select{width:62px!important;min-width:62px!important}
-/* Native modal supplies focus trapping, Escape dismissal and the viewport backdrop. */
+
 #rb-folio-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,960px);max-width:calc(100vw - 40px);height:fit-content;max-height:90vh;max-height:90dvh;padding:0;border:1px solid rgba(27,59,43,.08);border-radius:20px;background:#FFFFFF;color:#1B3B2B;box-shadow:0 24px 60px rgba(27,59,43,.18);overflow:hidden;z-index:1055}
 #rb-folio-dialog[open]{display:flex;flex-direction:column}
 #rb-folio-dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(4px)}

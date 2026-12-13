@@ -1,22 +1,36 @@
 <?php
-$rooms = [
-  102 => ['Standard Room', 3, 1450, 'imgImageStandardQueen.png'],
-  104 => ['Standard Room', 3, 1450, 'imgImageStandardQueen.png'],
-  201 => ['Standard Room', 3, 1450, 'imgImageStandardQueen.png'],
-  202 => ['Standard Room', 3, 1450, 'imgImageStandardQueen.png'],
-  203 => ['Standard Room', 3, 1450, 'imgImageStandardQueen.png'],
-  101 => ['Standard Deluxe', 5, 1850, 'imgImageDeluxeTwin.png'],
-  103 => ['Standard Deluxe', 5, 1850, 'imgImageDeluxeTwin.png'],
-  108 => ['Garden Suite', 3, 1950, 'imgImageEskenitaSuite.png'],
-];
-$number = filter_input(INPUT_GET, 'room', FILTER_VALIDATE_INT);
-if (!$number || !isset($rooms[$number])) {
+require_once __DIR__ . '/../../../backend/helpers/session.php';
+require_once __DIR__ . '/../../../backend/config/connect.php';
+start_app_session();
+$number = $_GET['room'] ?? '';
+if (!is_string($number) || trim($number) === '' || mb_strlen($number) > 30) {
   header('Location: rooms.php');
   exit;
 }
-$room = $rooms[$number];
-$longRate = $room[0] === 'Standard Room' ? 1250 : ($room[0] === 'Standard Deluxe' ? 1650 : 1750);
-$promoRate = $room[0] === 'Standard Room' ? 899 : ($room[0] === 'Standard Deluxe' ? 999 : 1200);
+$number = trim($number);
+try {
+  [$rooms, $addons] = with_database_role('guest', function (PDO $db) {
+    return [
+      $db->query('SELECT * FROM casanect.fn_get_rooms(NULL::bigint, false)')->fetchAll(PDO::FETCH_ASSOC),
+      $db->query('SELECT * FROM casanect.fn_guest_booking_addons()')->fetchAll(PDO::FETCH_ASSOC),
+    ];
+  });
+} catch (Throwable $error) {
+  error_log('Room catalog failed: ' . $error->getMessage());
+  http_response_code(503);
+  exit('Room information is temporarily unavailable.');
+}
+$selectedRoom = null;
+foreach ($rooms as $item) if ($number === $item['room_number']) { $selectedRoom = $item; break; }
+if (!$selectedRoom) {
+  header('Location: rooms.php');
+  exit;
+}
+$images = ['Standard Room' => 'imgImageStandardQueen.png', 'Standard Deluxe' => 'imgImageDeluxeTwin.png', 'Garden Suite' => 'imgImageEskenitaSuite.png'];
+$room = [$selectedRoom['type_name'], (int) $selectedRoom['max_occupancy'], (float) $selectedRoom['rate_1_2_nights'], $images[$selectedRoom['type_name']] ?? 'imgImageStandardQueen.png'];
+$longRate = (float) $selectedRoom['rate_3plus_nights'];
+$promoRate = (float) $selectedRoom['rate_10hr_promo'];
+$numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
 $roomDescriptions = [
   'Standard Room' => 'A cozy room with one queen-size bed for a comfortable stay.',
   'Standard Deluxe' => 'A comfortable room with two queen-size beds, ideal for staying together.',
@@ -37,7 +51,7 @@ $roomDescriptions = [
 <body>
   <?php $currentPage = 'rooms';
   include __DIR__ . '/../../includes/header.php'; ?>
-  <main class="page-width booking-page" id="booking" data-number="<?= $number ?>" data-type="<?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>" data-max="<?= $room[1] ?>" data-rate="<?= $room[2] ?>" data-long-rate="<?= $longRate ?>" data-promo-rate="<?= $promoRate ?>">
+  <main class="page-width booking-page" id="booking" data-room-id="<?= (int) $selectedRoom['room_id'] ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" data-logged-in="<?= (isset($_SESSION['user']) && ($_SESSION['user']['role_name'] ?? '') === 'guest') ? 'true' : 'false' ?>" data-number="<?= $numberHtml ?>" data-type="<?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>" data-max="<?= $room[1] ?>" data-rate="<?= $room[2] ?>" data-long-rate="<?= $longRate ?>" data-promo-rate="<?= $promoRate ?>">
     <div class="booking-heading">
       <a class="booking-back-link" href="rooms.php">Back to Rooms</a>
       <p class="eyebrow">Your stay at Casa Eskenita</p>
@@ -50,9 +64,9 @@ $roomDescriptions = [
           <div class="booking-room-image"><img src="../../assets/img/rooms/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>"></div>
           <div class="booking-room-copy">
             <p class="eyebrow">Your selected room</p>
-            <div class="booking-room-heading"><h2>Room <?= $number ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>
-            <p><?= htmlspecialchars($roomDescriptions[$room[0]], ENT_QUOTES, 'UTF-8') ?></p>
-            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><span><?= $number === 108 ? 'Private Comfort Room' : 'Shared Comfort Room' ?></span></div><strong>&#8369;<?= number_format($room[2]) ?> <small>/ night</small></strong>
+            <div class="booking-room-heading"><h2>Room <?= $numberHtml ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>
+            <p><?= htmlspecialchars($roomDescriptions[$room[0]] ?? ($selectedRoom['description'] ?: 'A comfortable room for your stay.'), ENT_QUOTES, 'UTF-8') ?></p>
+            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><span><?= $number === '108' ? 'Private Comfort Room' : 'Shared Comfort Room' ?></span></div><strong>&#8369;<?= number_format($room[2]) ?> <small>/ night</small></strong>
             <div class="booking-room-promos">
               <h3>Promo Rates</h3>
               <div><span>3 or more nights:</span><b>&#8369;<?= number_format($longRate) ?> / night</b></div>
@@ -85,20 +99,20 @@ $roomDescriptions = [
               <p class="eyebrow">Step 2 of 5</p>
               <h2>Select your <em>date</em></h2>
               <p class="booking-help calendar-instruction"><span id="calendar-instruction">Choose your check-in date on the calendar to start planning your stay.</span></p>
-              <div class="availability-calendar" aria-label="Sample room availability calendar">
+              <div class="availability-calendar" aria-label="Select stay dates">
                 <div class="calendar-header">
-                  <span class="calendar-caption">Room <?= $number ?> availability</span>
+                  <span class="calendar-caption">Room <?= $numberHtml ?> availability</span>
                   <div class="calendar-navigation"><button type="button" id="previous-month" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><h3 id="calendar-month" aria-live="polite"></h3><button type="button" id="next-month" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
                 </div>
                 <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
                 <div class="calendar-grid" id="calendar-grid"></div>
-                <div class="calendar-legend"><span><i class="legend-available"></i>Available</span><span><i class="legend-booked"></i>Booked</span><span><i class="legend-selected"></i>Selected</span></div>
+                <div class="calendar-legend"><span><i class="legend-selected"></i>Selected</span></div><p class="booking-help">Availability is checked when you continue.</p>
               </div>
               <div id="calendar-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
               <div class="booking-date-fields">
                 <div class="booking-date-field"><label class="form-label" for="stay-date">Selected Arrival Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="stay-date" required><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose arrival date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div></div>
                 <div class="booking-date-field" id="overnight-dates"><label class="form-label" for="checkout-date">Check-Out Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="checkout-date"><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose check-out date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div>
-                  <p class="booking-help" id="night-count">Choose a checkout date after your arrival.</p>
+                  <p class="booking-help" id="night-count">Checkout defaults to the next day and can be changed for up to 60 nights.</p>
                 </div>
               </div>
             </section>
@@ -111,12 +125,15 @@ $roomDescriptions = [
                 <div class="col-sm-6"><div class="guest-field guest-count-field"><label class="form-label" for="children">Children</label><div class="guest-counter"><button type="button" data-counter="children" data-change="-1" aria-label="Remove one child">−</button><input class="form-control" type="number" id="children" min="0" max="<?= $room[1] ?>" step="1" value="0" required><button type="button" data-counter="children" data-change="1" aria-label="Add one child">+</button></div></div></div>
               </div>
               <div class="child-ages-panel" id="child-ages-panel" hidden><h3>Children’s ages</h3><p>Select each child’s age to calculate accommodation charges.</p><div id="child-ages" class="child-ages-grid"></div></div>
-              <p class="booking-help guest-policy">One additional child aged 5 or below stays free. Other additional guests cost ₱350 each.</p>
+              <p class="booking-help guest-policy">One additional child aged 5 or below stays free. Other guests beyond the base occupancy are charged at the current extra-guest rate per night or promo stay. All children count toward room capacity.</p>
               <h3 class="guest-extras-title">Optional <em>add-ons</em></h3>
+              <p class="booking-help">Selected items reserve stock when you book. Stock is released if the booking is cancelled.</p>
               <div class="booking-extras">
-                <div class="booking-extra"><label><input type="checkbox" id="extra-bed"><span><strong>Extra Bed <b>₱350</b></strong><small><em>Foldable bed with blanket or comforter</em></small></span></label></div>
-                <div class="booking-extra"><label><input type="checkbox" id="toiletries"><span><strong>Toothbrush and Toothpaste <b>₱20 each</b></strong></span></label><div class="extra-quantity"><label for="toiletries-quantity">Quantity</label><input class="form-control" type="number" id="toiletries-quantity" min="1" step="1" value="1" required disabled></div></div>
-                <div class="booking-extra"><label><input type="checkbox" id="slippers"><span><strong>Slippers <b>₱20 each</b></strong></span></label><div class="extra-quantity"><label for="slippers-quantity">Quantity</label><input class="form-control" type="number" id="slippers-quantity" min="1" step="1" value="1" required disabled></div></div>
+                <?php foreach ($addons as $addon): $code = htmlspecialchars($addon['add_on_code'], ENT_QUOTES, 'UTF-8'); $stock = $addon['available_stock']; ?>
+                <div class="booking-extra"><label><input type="checkbox" data-booking-addon="<?= $code ?>" data-addon-price="<?= htmlspecialchars($addon['amount'], ENT_QUOTES, 'UTF-8') ?>" <?= $stock !== null && (int) $stock < 1 ? 'disabled' : '' ?>><span><strong><?= htmlspecialchars($addon['add_on_name'], ENT_QUOTES, 'UTF-8') ?> <b>&#8369;<?= number_format((float) $addon['amount'], 2) ?> each</b></strong><?php if ($stock !== null && (int) $stock < 1): ?><small>Out of stock</small><?php endif; ?></span></label>
+                  <?php if ($addon['add_on_code'] !== 'ADD_EXTRA_BED'): ?><div class="extra-quantity"><label for="quantity-<?= $code ?>">Quantity</label><input class="form-control" type="number" id="quantity-<?= $code ?>" data-addon-quantity="<?= $code ?>" min="1" max="<?= $stock === null ? 20 : min(20, (int) $stock) ?>" step="1" value="1" disabled></div><?php endif; ?>
+                </div>
+                <?php endforeach; ?>
               </div>
               <section class="discount-card" aria-labelledby="discount-card-title">
                 <div class="discount-heading"><div><span class="discount-kicker">Optional</span><h3 id="discount-card-title">PWD or Senior Citizen <em>Discount</em></h3></div></div>
@@ -131,17 +148,12 @@ $roomDescriptions = [
               <p class="booking-help booking-schedule-note">Choose how you would like to settle your stay. Select a payment method to see its details.</p>
               <div class="package-options payment-options">
                 <label><input type="radio" name="payment" value="Cash" aria-describedby="payment-cash"><span><strong>Cash</strong><small class="package-description" id="payment-cash" hidden>Pay in cash at check-in. Our staff will assist you with your payment when you arrive.</small></span></label>
-                <label><input type="radio" name="payment" value="Maya &amp; GCash" aria-describedby="payment-qr"><span><strong>Maya &amp; GCash</strong><small class="package-description" id="payment-qr" hidden>Choose Maya or GCash, then provide a payment screenshot for staff verification. The 15-minute payment window starts when you select this option.</small></span></label>
+                <label><input type="radio" name="payment" value="Maya &amp; GCash" aria-describedby="payment-qr"><span><strong>Maya &amp; GCash</strong><small class="package-description" id="payment-qr" hidden>Reserve first, then scan the QR and upload your payment screenshot within 15 minutes. Staff will verify your payment at the hotel.</small></span></label>
                 <label><input type="radio" name="payment" value="Card" aria-describedby="payment-card"><span><strong>Debit or Credit Card</strong><small class="package-description" id="payment-card" hidden>Pay by debit or credit card at check-in. Please arrive 45 minutes before your scheduled check-in time so our staff can help settle your card payment.</small></span></label>
               </div>
-              <p class="qr-reminder" id="payment-expired" role="status" hidden>The payment window has ended. Please choose a payment method again.</p>
               <section class="qr-payment" id="qr-payment" aria-labelledby="qr-payment-title" hidden>
-                <div class="qr-payment-heading"><div><h3 id="qr-payment-title">Maya &amp; GCash <em>Payment</em></h3></div><span class="qr-timer" id="qr-timer">15:00</span></div>
-                <p class="qr-copy">Choose your preferred payment method and provide a screenshot for staff verification.</p>
-                <div class="wallet-options" role="group" aria-label="Choose a payment app"><label><input type="radio" name="wallet" value="Maya"><span>Maya</span></label><label><input type="radio" name="wallet" value="GCash"><span>GCash</span></label></div>
-                <div class="qr-placeholder" id="wallet-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v3m-6 3h3m3-1v2"></path></svg><span id="wallet-placeholder-text">Select Maya or GCash to view payment details.</span></div>
-                <p class="qr-reminder" id="qr-reminder" role="status" hidden></p>
-                <div id="qr-details" class="qr-details"><label class="form-label" for="qr-proof">Payment Screenshot</label><input class="form-control" id="qr-proof" type="file" accept="image/*"></div>
+                <h3 id="qr-payment-title">Maya &amp; GCash <em>Payment</em></h3>
+                <p class="qr-copy">After you reserve, choose a payment app, scan its QR code and upload your screenshot. Your payment remains pending until staff verify it.</p>
               </section>
             </section>
             <section class="booking-step" data-step="5" hidden>
@@ -149,8 +161,8 @@ $roomDescriptions = [
               <h2>Review your <em>stay</em></h2>
               <p class="booking-help booking-schedule-note">Take a moment to check your stay details and charges before continuing.</p>
               <div id="booking-summary" class="booking-summary"></div>
-              <div class="receipt-total-row"><label class="receipt-option"><input type="checkbox" id="physical-receipt"><span>Physical Receipt (Optional)</span></label><div id="booking-total" class="booking-total"></div></div>
-              <ul class="booking-help review-details-note"><li>A physical receipt costs 3.5% of the subtotal shown. A digital receipt is free when an email address is provided.</li><li>PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown.</li><li>Cancellation and no-refund terms will be provided before bookings open.</li></ul>
+              <div class="receipt-total-row"><label class="receipt-option" hidden><input type="checkbox" id="physical-receipt"><span>Physical Receipt (Optional)</span></label><div id="booking-total" class="booking-total"></div></div>
+              <ul class="booking-help review-details-note"><li>Ask the front desk about physical receipts.</li><li>PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown.</li></ul>
             </section>
             <div id="booking-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
             <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button><button class="pill pill-green booking-button" id="preview-confirm" type="button" hidden>Confirm Booking <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
@@ -173,9 +185,10 @@ $roomDescriptions = [
   <dialog class="booking-confirmation" id="booking-confirmation" aria-labelledby="confirmation-title">
     <div class="confirmation-content">
       <div class="confirmation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"></path></svg></div>
-      <h2 id="confirmation-title">Booking <em>Confirmed!</em></h2>
+      <h2 id="confirmation-title">Booking <em>received</em></h2>
       <div id="confirmation-summary" class="booking-summary"></div>
-      <div class="confirmation-actions"><a href="../../../index.php">Back to Home</a><a href="../../../index.php">View My Bookings</a></div>
+      <button type="button" class="pill pill-green" id="confirmation-pay-qr" hidden>Pay with QRPh</button>
+      <div class="confirmation-actions"><a href="../../../index.php">Back to Home</a><a href="../../../index.php?view=bookings">View My Bookings</a></div>
     </div>
   </dialog>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>

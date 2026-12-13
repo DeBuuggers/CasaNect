@@ -24,17 +24,15 @@ if (in_array($_GET['tab'] ?? null, ['staff', 'staff-access'], true)) {
   exit;
 }
 $adminPage = true;
-// Staff session; replace with the authenticated session role when connecting PHP.
-$adminRole = 'staff';
 $activeTab = $_GET['tab'] ?? 'dashboard';
-/** @var array{activeTab: string, pageTitle: string} $adminContext */
+
 $adminContext = require __DIR__ . '/../../includes/header.php';
 $activeTab = $adminContext['activeTab'];
 $pageTitle = $adminContext['pageTitle'];
 ?>
 <div class="dashboard-bento dashboard-workspace" data-dashboard>
   <header class="dash-welcome">
-    <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back.</h1></div>
+    <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back, <?= htmlspecialchars($adminUser['first_name'], ENT_QUOTES, 'UTF-8') ?>.</h1></div>
     <div class="dash-heading-tools"><time id="dash-date" class="dash-heading-date"></time><a class="dash-button primary" href="reservations-billing.php?action=walkin"><span aria-hidden="true">+</span> New Reservation</a></div>
   </header>
   <div id="dash-notice" role="status" aria-live="polite"></div>

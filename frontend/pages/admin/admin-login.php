@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../backend/helpers/session.php'; start_app_session(); ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -26,9 +27,10 @@
             <h1>Admin <em>Login</em></h1>
             <p class="auth-intro">Sign in to access the administrative workspace.</p>
             <form id="admin-login-form" class="auth-form" novalidate>
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
               <div class="auth-field">
-                <label for="admin-username">Username</label>
-                <input id="admin-username" name="username" class="form-control" autocomplete="username" placeholder="Enter your username" required>
+                <label for="admin-username">Email or phone number</label>
+                <input id="admin-username" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required>
                 <div class="auth-error" id="admin-username-error"></div>
               </div>
               <div class="auth-field">
