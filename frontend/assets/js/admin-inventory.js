@@ -2,6 +2,8 @@
   const root=document.getElementById('inventory-database'), status=document.getElementById('inventory-status');
   const rows=document.getElementById('inventory-rows'), addons=document.getElementById('addon-rows'), ledger=document.getElementById('inventory-movements');
   const filters=document.getElementById('inventory-filters'), dialog=document.getElementById('inventory-dialog'), form=document.getElementById('inventory-form'), fields=document.getElementById('inventory-fields');
+  const catalogFilters=document.getElementById('inventory-catalog-filters');
+  catalogFilters.elements.search.value=new URLSearchParams(location.search).get('search')||'';
   let catalog={items:[],add_ons:[],can_manage:false}, cursors=[null], next=null;
   const endpoint='../../../backend/api/inventory.php';
   async function request(url,options){const response=await fetch(url,options);const data=await response.json();if(!response.ok)throw new Error(data.message||'Inventory request failed.');return data;}
@@ -50,16 +52,20 @@
   async function remove(action,id){if(!confirm('Delete this record? Records with history or links cannot be deleted.'))return;const result=await post({action,id});await refresh();status.textContent=result.message;}
   async function loadCatalog(){
     catalog=await request(endpoint);rows.replaceChildren();addons.replaceChildren();
+    const kpis=document.getElementById('inventory-kpis');kpis.replaceChildren();
+    [['Inventory items',catalog.items.length],['Active items',catalog.items.filter(item=>item.is_active).length],['Low stock',catalog.low_stock.length],['Add-ons',catalog.add_ons.filter(item=>item.is_active).length]].forEach(([label,value])=>{const card=document.createElement('article');card.className='inv-kpi';const title=document.createElement('span');title.textContent=label;const count=document.createElement('strong');count.textContent=value;card.append(title,count);kpis.append(card);});
     document.getElementById('inventory-create').hidden=!catalog.can_manage;document.getElementById('addon-create').hidden=!catalog.can_manage;
     document.getElementById('inventory-low').textContent=`${catalog.low_stock.length} items at or below the reorder level.`;
     const current=filters.elements.item_id.value;filters.elements.item_id.querySelectorAll('option:not(:first-child)').forEach(option=>option.remove());
     catalog.items.forEach(item=>{
       const option=document.createElement('option');option.value=item.item_id;option.textContent=item.item_name;filters.elements.item_id.append(option);
       const row=document.createElement('tr');cell(row,`${item.item_name} (${item.item_code})`);cell(row,item.category);cell(row,`${item.current_stock} ${item.unit}`);cell(row,item.reorder_level);cell(row,item.is_active?(Number(item.current_stock)<=Number(item.reorder_level)?'Low stock':'Active'):'Inactive');
+      row.dataset.search=`${item.item_name} ${item.item_code} ${item.unit}`.toLowerCase();row.dataset.category=item.category;row.dataset.stock=Number(item.current_stock)<=Number(item.reorder_level)?'low':'healthy';
       const actions=cell(row,'');if(item.is_active)['restock','issue','return'].forEach(action=>actions.append(button(action,()=>movement(action,item))));
       if(catalog.can_manage){actions.append(button('Edit',()=>editItem(item)),button('Delete',()=>remove('delete_item',item.item_id)));}rows.append(row);
     });
     filters.elements.item_id.value=current;
+    filterCatalog();
     catalog.add_ons.forEach(item=>{const row=document.createElement('tr');cell(row,`${item.add_on_name} (${item.add_on_code})`);cell(row,`₱${item.amount}`);cell(row,catalog.items.find(i=>String(i.item_id)===String(item.linked_inventory_item_id))?.item_name||'—');cell(row,item.is_active?'Active':'Inactive');const actions=cell(row,'');if(catalog.can_manage&&!item.is_system&&item.kind==='add_on')actions.append(button('Edit',()=>editAddon(item)),button('Delete',()=>remove('delete_addon',item.add_on_id)));addons.append(row);});
   }
   async function loadLedger(){
@@ -69,6 +75,8 @@
     document.getElementById('inventory-page').textContent=`Page ${cursors.length}`;document.getElementById('inventory-previous').disabled=cursors.length===1;document.getElementById('inventory-next').disabled=!next;
   }
   async function refresh(){status.textContent='Loading inventory…';try{await loadCatalog();await loadLedger();status.textContent=`${catalog.items.length} items`; }catch(error){status.textContent=error.message;}}
+  function filterCatalog(){const search=catalogFilters.elements.search.value.trim().toLowerCase();rows.querySelectorAll('tr').forEach(row=>{row.hidden=Boolean((search&&!row.dataset.search.includes(search))||(catalogFilters.elements.category.value&&row.dataset.category!==catalogFilters.elements.category.value)||(catalogFilters.elements.stock.value&&row.dataset.stock!==catalogFilters.elements.stock.value));});}
+  catalogFilters.addEventListener('input',filterCatalog);catalogFilters.addEventListener('change',filterCatalog);catalogFilters.addEventListener('submit',event=>event.preventDefault());catalogFilters.addEventListener('reset',()=>setTimeout(filterCatalog));
   filters.addEventListener('submit',event=>{event.preventDefault();cursors=[null];loadLedger().catch(error=>{status.textContent=error.message;});});
   document.getElementById('inventory-previous').addEventListener('click',()=>{if(cursors.length>1){cursors.pop();loadLedger().catch(error=>{status.textContent=error.message;});}});
   document.getElementById('inventory-next').addEventListener('click',()=>{if(next){cursors.push(next);loadLedger().catch(error=>{status.textContent=error.message;});}});

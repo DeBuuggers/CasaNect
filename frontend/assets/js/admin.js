@@ -236,14 +236,24 @@
     const search = app.querySelector('.admin-global-search input'); if (search) {
       const form = search.form, results = document.createElement('div'); results.className = 'admin-search-results'; results.hidden = true; results.id = 'admin-search-results'; results.setAttribute('aria-label', 'Search results'); form.append(results); search.setAttribute('aria-controls', results.id); search.setAttribute('aria-expanded', 'false'); search.setAttribute('autocomplete', 'off'); search.setAttribute('aria-keyshortcuts', 'Control+k Meta+k');
       const close = () => { results.hidden = true; search.setAttribute('aria-expanded', 'false'); };
+      let searchTimer, searchVersion = 0;
       function find() {
-        const query = search.value.trim().toLowerCase(); results.replaceChildren(); if (!query) { close(); return; } const d = window.AdminData.modules, links = [], matches = value => String(value).toLowerCase().includes(query), add = (text, href) => links.push({ text, href });
-        for (const [text, href] of [['Dashboard', 'dashboard.php'], ['Reservations and Billing', 'reservations-billing.php'], ['Rooms', 'rooms.php'], ['Guests', 'guests.php'], ['Inventory', 'inventory.php'], ['Cash and Audit', 'cash-audit.php'], ['Staff and Access', 'staff-access.php']]) if (matches(text)) add(text, href);
-        for (const r of d.reservations?.reservations || []) { const guest = d.reservations.guests.find(g => g.guest_id === r.guest_id)?.full_name || ''; if (matches(`${r.reservation_id} ${r.room_number} ${guest}`)) add(`${guest} · Room ${r.room_number} · ${r.reservation_id}`, 'reservations-billing.php?reservation_id=' + encodeURIComponent(r.reservation_id)); }
-        for (const r of d.reservations?.rooms || []) if (matches(`${r.number} ${r.type}`)) add(`Room ${r.number} · ${r.type}`, 'rooms.php?room_number=' + encodeURIComponent(r.number));
-        for (const g of d.guests?.guests || []) if (matches(`${g.first_name} ${g.last_name} ${g.phone} ${g.email}`)) add(`${g.first_name} ${g.last_name} · Guest profile`, 'guests.php?guest_id=' + encodeURIComponent(g.guest_id));
-        for (const item of d.inventory?.items || []) if (matches(item.item_name)) add(item.item_name + ' · Inventory', 'inventory.php?search=' + encodeURIComponent(item.item_name));
-        for (const entry of links.slice(0, 10)) { const a = document.createElement('a'); a.href = entry.href; a.textContent = entry.text; results.append(a); } if (!links.length) { const empty = document.createElement('p'); empty.textContent = 'No matching records. Try a guest name, room number or booking reference.'; results.append(empty); } results.hidden = false; search.setAttribute('aria-expanded', 'true');
+        const query = search.value.trim().toLowerCase(), version = ++searchVersion; clearTimeout(searchTimer); results.replaceChildren(); if (!query) { close(); return; }
+        const links = [], matches = value => String(value ?? '').toLowerCase().includes(query), add = (text, href) => links.push({ text, href });
+        for (const [text, href] of [['Dashboard', 'dashboard.php'], ['Reservations and Billing', 'reservations-billing.php'], ['Rooms', 'rooms.php'], ['Guests', 'guests.php'], ['Inventory', 'inventory.php'], ['Cash and Audit', 'cash-audit.php'], ['Staff and Access', 'staff-access.php']]) if (matches(text) && (href !== 'staff-access.php' || app.querySelector('a[href="staff-access.php"]'))) add(text, href);
+        const render = message => { results.replaceChildren(); links.slice(0, 10).forEach(entry => { const a = document.createElement('a'); a.href = entry.href; a.textContent = entry.text; results.append(a); }); if (message) { const p = document.createElement('p'); p.textContent = message; results.append(p); } results.hidden = false; search.setAttribute('aria-expanded', 'true'); };
+        render('Searching records…');
+        searchTimer = setTimeout(async () => {
+          const urls = ['bookings.php?action=admin_list', 'rooms.php', `guests.php?action=list&search=${encodeURIComponent(query)}`, 'inventory.php'];
+          const responses = await Promise.allSettled(urls.map(async url => { const response = await fetch(`../../../backend/api/${url}`); if (!response.ok) throw new Error('Search unavailable'); return response.json(); }));
+          if (version !== searchVersion || search.value.trim().toLowerCase() !== query || !form.contains(document.activeElement)) return;
+          const [bookings, rooms, guests, inventory] = responses.map(result => result.status === 'fulfilled' ? result.value : null);
+          (bookings?.reservations || []).forEach(item => { if (matches(`${item.booking_reference} ${item.room_number} ${item.guest_name}`)) add(`${item.guest_name} · Room ${item.room_number} · ${item.booking_reference}`, `reservations-billing.php?search=${encodeURIComponent(item.booking_reference)}`); });
+          (rooms?.rooms || []).forEach(item => { if (matches(`${item.room_number} ${item.type_name}`)) add(`Room ${item.room_number} · ${item.type_name}`, `rooms.php?search=${encodeURIComponent(item.room_number)}`); });
+          (guests?.guests || []).forEach(item => { if (matches(`${item.first_name} ${item.last_name} ${item.phone} ${item.email}`)) add(`${item.first_name} ${item.last_name} · Guest profile`, `guests.php?search=${encodeURIComponent(item.phone || item.first_name)}`); });
+          (inventory?.items || []).forEach(item => { if (matches(item.item_name)) add(`${item.item_name} · Inventory`, `inventory.php?search=${encodeURIComponent(item.item_name)}`); });
+          render(responses.some(result => result.status === 'rejected') ? 'Some records could not be searched.' : links.length ? '' : 'No matching records.');
+        }, 300);
       }
       search.addEventListener('input', find); search.addEventListener('focus', () => { if (search.value) find(); });
       document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { if (document.querySelector('dialog[open]')) return; e.preventDefault(); form.classList.remove('d-none', 'd-lg-flex'); form.classList.add('d-flex'); search.focus(); search.select(); } if (e.key === 'Escape') close(); });

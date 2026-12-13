@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../backend/helpers/session.php';
-require_once __DIR__ . '/../../../backend/config/connect.php';
+require_once __DIR__ . '/../../../backend/helpers/public_rooms.php';
 start_app_session();
 $number = $_GET['room'] ?? '';
 if (!is_string($number) || trim($number) === '' || mb_strlen($number) > 30) {
@@ -11,7 +11,7 @@ $number = trim($number);
 try {
   [$rooms, $addons] = with_database_role('guest', function (PDO $db) {
     return [
-      $db->query('SELECT * FROM casanect.fn_get_rooms(NULL::bigint, false)')->fetchAll(PDO::FETCH_ASSOC),
+      public_room_catalog($db),
       $db->query('SELECT * FROM casanect.fn_guest_booking_addons()')->fetchAll(PDO::FETCH_ASSOC),
     ];
   });
@@ -26,16 +26,10 @@ if (!$selectedRoom) {
   header('Location: rooms.php');
   exit;
 }
-$images = ['Standard Room' => 'imgImageStandardQueen.png', 'Standard Deluxe' => 'imgImageDeluxeTwin.png', 'Garden Suite' => 'imgImageEskenitaSuite.png'];
-$room = [$selectedRoom['type_name'], (int) $selectedRoom['max_occupancy'], (float) $selectedRoom['rate_1_2_nights'], $images[$selectedRoom['type_name']] ?? 'imgImageStandardQueen.png'];
+$room = [$selectedRoom['type_name'], (int) $selectedRoom['max_occupancy'], (float) $selectedRoom['rate_1_2_nights']];
 $longRate = (float) $selectedRoom['rate_3plus_nights'];
 $promoRate = (float) $selectedRoom['rate_10hr_promo'];
 $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
-$roomDescriptions = [
-  'Standard Room' => 'A cozy room with one queen-size bed for a comfortable stay.',
-  'Standard Deluxe' => 'A comfortable room with two queen-size beds, ideal for staying together.',
-  'Garden Suite' => 'A suite with one queen-size bed and separate living, dining, and kitchen areas.',
-];
 ?>
 <!doctype html>
 <html lang="en">
@@ -61,16 +55,17 @@ $roomDescriptions = [
     <div class="row g-4 g-lg-5">
       <div class="col-lg-4">
         <aside class="booking-room-card" aria-label="Selected room details">
-          <div class="booking-room-image"><img src="../../assets/img/rooms/<?= $room[3] ?>" alt="Example of <?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>"></div>
+          <div class="booking-room-image"><img src="<?= public_room_escape(public_room_photo($selectedRoom)) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($selectedRoom)) ?>" alt="<?= public_room_escape($room[0] . ' in Room ' . $number) ?>"></div>
           <div class="booking-room-copy">
             <p class="eyebrow">Your selected room</p>
             <div class="booking-room-heading"><h2>Room <?= $numberHtml ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>
-            <p><?= htmlspecialchars($roomDescriptions[$room[0]] ?? ($selectedRoom['description'] ?: 'A comfortable room for your stay.'), ENT_QUOTES, 'UTF-8') ?></p>
-            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><span><?= $number === '108' ? 'Private Comfort Room' : 'Shared Comfort Room' ?></span></div><strong>&#8369;<?= number_format($room[2]) ?> <small>/ night</small></strong>
+            <?php if (!empty($selectedRoom['type_description'])): ?><p><?= public_room_escape($selectedRoom['type_description']) ?></p><?php endif; ?>
+            <?php if (!empty($selectedRoom['description'])): ?><p><?= public_room_escape($selectedRoom['description']) ?></p><?php endif; ?>
+            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><?php foreach ($selectedRoom['amenities'] as $amenity): ?><span><?= public_room_escape($amenity) ?></span><?php endforeach; ?></div><strong>&#8369;<?= public_room_price($room[2]) ?> <small>/ night</small></strong>
             <div class="booking-room-promos">
               <h3>Promo Rates</h3>
-              <div><span>3 or more nights:</span><b>&#8369;<?= number_format($longRate) ?> / night</b></div>
-              <div><span>10-hour promo:</span><b>&#8369;<?= number_format($promoRate) ?></b></div>
+              <div><span>3 or more nights:</span><b>&#8369;<?= public_room_price($longRate) ?> / night</b></div>
+              <div><span>10-hour promo:</span><b>&#8369;<?= public_room_price($promoRate) ?></b></div>
             </div>
           </div>
         </aside>
@@ -172,11 +167,9 @@ $roomDescriptions = [
           <h3 id="booking-amenities-title">Free Room Amenities</h3>
           <p class="booking-amenities-description">Enjoy these complimentary amenities for a more comfortable stay!</p>
           <ul>
-            <li><span class="amenity-icon"><img src="../../assets/img/icons/wifi.svg" alt=""></span><span>Free Wi-Fi</span></li>
-            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="2"></rect><path d="M7 18c1-1 1-2 0-3m5 5c1-1 1-2 0-3m5 1c1-1 1-2 0-3M7 11h10"></path></svg></span><span>Air-conditioned Rooms</span></li>
-            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-3v3"></path></svg></span><span>LED TV with Cable Channels</span></li>
-            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Zm2 7h4m-2-2v4"></path></svg></span><span>Toiletries <small>Shower Gel, Shampoo with Conditioner, Liquid Soap, Tissue, Bath Towels</small></span></li>
-            <li><span class="amenity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="10" cy="12" r="3"></circle><path d="M10 9v6m-3-3h6m4-4h.01M17 11h.01M17 14h.01M7 20v1m10-1v1"></path></svg></span><span>Digital Safety Box</span></li>
+            <?php foreach ($selectedRoom['amenities'] as $amenity): ?>
+              <li><span class="amenity-icon" aria-hidden="true">&#10003;</span><span><?= public_room_escape($amenity) ?></span></li>
+            <?php endforeach; ?>
           </ul>
         </section>
       </div>
@@ -193,6 +186,7 @@ $roomDescriptions = [
   </dialog>
   <?php include __DIR__ . '/../../includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/public-room-images.js" defer></script>
   <script src="../../assets/js/tabs/booking.js?v=<?= filemtime(__DIR__ . '/../../assets/js/tabs/booking.js') ?>"></script>
 </body>
 

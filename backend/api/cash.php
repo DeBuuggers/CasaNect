@@ -89,9 +89,9 @@ try {
         $description = api_string($_POST['description'] ?? '', 'description', 1000, false);
         $file = $_FILES['receipt'] ?? null;
         $ext = image_upload_extension($file);
-        $filename = bin2hex(random_bytes(16)) . '.' . $ext;
-        $storedPath = __DIR__ . '/../uploads/expenses/' . $filename;
-        if (!move_uploaded_file($file['tmp_name'], $storedPath)) throw new RuntimeException('Could not save receipt.');
+        $upload = image_upload_store($file, 'expenses', $ext);
+        $filename = $upload['filename'];
+        $storedPath = $upload['path'];
         with_database_role($actor['role_name'], function (PDO $db) use ($actor, $category, $amount, $description, $filename): void {
             $stmt = $db->prepare('CALL casanect.sp_submit_expense_checked(CAST(? AS bigint),CAST(? AS text),CAST(? AS numeric),CAST(? AS text),CAST(? AS text),NULL::bigint)');
             $stmt->execute([$actor['user_id'], $category, $amount, $description, $filename]);

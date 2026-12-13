@@ -13,13 +13,15 @@ try {
         $stmt = $db->prepare('SELECT * FROM casanect.fn_get_daily_revenue(CAST(? AS bigint),NULL::date)');
         $stmt->execute([$actor['user_id']]);
         $revenue = $stmt->fetch(PDO::FETCH_ASSOC);
-        $stmt = $db->prepare('SELECT * FROM casanect.fn_get_reservations(CAST(? AS bigint),NULL::text,NULL::text,NULL::date,NULL::date,10,0)');
+        $stmt = $db->prepare('SELECT * FROM casanect.fn_get_reservations(CAST(? AS bigint),NULL::text,NULL::text,NULL::date,NULL::date,200,0)');
         $stmt->execute([$actor['user_id']]);
         $reservations = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $stmt = $db->prepare('SELECT * FROM casanect.fn_get_rooms(CAST(? AS bigint),false)');
         $stmt->execute([$actor['user_id']]);
         $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return ['occupancy' => $occupancy, 'revenue' => $revenue, 'reservations' => $reservations, 'rooms' => $rooms];
+        $stmt = $db->prepare("SELECT r.* FROM generate_series(casanect.fn_business_date() - 29, casanect.fn_business_date(), interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_get_daily_revenue(CAST(? AS bigint), d.day::date) r ORDER BY d.day");
+        $stmt->execute([$actor['user_id']]);
+        return ['occupancy' => $occupancy, 'revenue' => $revenue, 'revenue_history' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'reservations' => $reservations, 'rooms' => $rooms];
     });
     api_response(200, $data);
 } catch (Throwable $error) {

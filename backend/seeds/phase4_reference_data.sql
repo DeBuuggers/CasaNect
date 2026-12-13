@@ -40,7 +40,7 @@ ON CONFLICT (package_code) DO NOTHING;
 INSERT INTO room_types (type_name, description, base_occupancy, max_occupancy, rate_1_2_nights, rate_3plus_nights, rate_10hr_promo, amenities) VALUES
  ('Standard Room','Comfortable room with shared comfort room access.',2,3,1450,1350,899,ARRAY['Air Conditioning','Free Wi-Fi','Shared Comfort Room']),
  ('Standard Deluxe','Family-friendly room with shared comfort room access.',2,5,1850,1750,999,ARRAY['Air Conditioning','Free Wi-Fi','Shared Comfort Room']),
- ('Garden Suite','Private garden-view suite.',2,3,1950,1850,1200,ARRAY['Air Conditioning','Free Wi-Fi','Private Comfort Room','Garden View'])
+ ('Garden Suite','Garden-view suite with shared comfort room access.',2,3,1950,1850,1200,ARRAY['Air Conditioning','Free Wi-Fi','Shared Comfort Room','Garden View'])
 ON CONFLICT (type_name) DO NOTHING;
 
 INSERT INTO rooms (room_number, room_type_id, is_featured)

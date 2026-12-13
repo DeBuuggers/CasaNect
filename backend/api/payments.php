@@ -30,8 +30,8 @@ function payment_amount($value, string $label): string
 
 function staff_payments(PDO $db, int $actor, ?int $reservation): array
 {
-    $stmt = $db->prepare('SELECT * FROM casanect.fn_get_payments(CAST(? AS bigint), NULL::text, CAST(? AS bigint), 200)');
-    $stmt->execute([$actor, $reservation]);
+    $stmt = $db->prepare('SELECT p.*, r.reviewed_at AS late_reviewed_at, r.reviewer_name AS late_reviewer_name, r.review_note AS late_review_note FROM casanect.fn_get_payments(CAST(? AS bigint), NULL::text, CAST(? AS bigint), 200) p LEFT JOIN casanect.fn_get_late_qrph_reviews(CAST(? AS bigint), CAST(? AS bigint)) r ON r.payment_id=p.payment_id');
+    $stmt->execute([$actor, $reservation, $actor, $reservation]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -43,7 +43,10 @@ $storedPath = null;
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list' && $staff) {
         $rows = with_database_role($user['role_name'], fn(PDO $db) => staff_payments($db, (int) $user['user_id'], null));
-        foreach ($rows as &$row) unset($row['proof_url']);
+        foreach ($rows as &$row) {
+            $row['has_proof'] = !empty($row['proof_url']);
+            unset($row['proof_url']);
+        }
         unset($row);
         payment_response(200, ['payments' => $rows]);
     }
@@ -79,6 +82,16 @@ try {
         });
         payment_response(201, ['message' => 'Payment recorded and awaiting verification.', 'payment_id' => $result['p_payment_id']]);
     }
+    if ($action === 'review_expired_qrph' && $staff) {
+        $payment = payment_id($_POST['payment_id'] ?? null);
+        $note = $_POST['note'] ?? '';
+        if (!is_string($note) || trim($note) === '' || mb_strlen(trim($note)) > 500) throw new InvalidArgumentException('Explain how the QRPh payment was confirmed.');
+        with_database_role($user['role_name'], function (PDO $db) use ($user, $payment, $note): void {
+            $stmt = $db->prepare('CALL casanect.sp_review_expired_qrph_payment(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text))');
+            $stmt->execute([$user['user_id'], $payment, trim($note)]);
+        });
+        payment_response(200, ['message' => 'Funds confirmed. The booking remains cancelled and no refund has been recorded.']);
+    }
     if ($action === 'verify' && $staff) {
         $payment = payment_id($_POST['payment_id'] ?? null);
         $reservation = payment_id($_POST['reservation_id'] ?? null);
@@ -89,9 +102,12 @@ try {
         with_database_role($user['role_name'], function (PDO $db) use ($user, $payment, $reservation, $decision, $reason): void {
             $eligible = false;
             foreach (staff_payments($db, (int) $user['user_id'], $reservation) as $row) {
-                if ((int) $row['payment_id'] === $payment && $row['status'] === 'pending') $eligible = true;
+                $expiredProof = $row['method'] === 'qrph' && $row['status'] === 'cancelled'
+                    && $row['status_reason'] === 'Payment hold expired' && $row['reservation_status'] === 'Cancelled'
+                    && !empty($row['proof_url']);
+                if ((int) $row['payment_id'] === $payment && ($row['status'] === 'pending' || $expiredProof)) $eligible = true;
             }
-            if (!$eligible) throw new DomainException('This payment is not pending verification.');
+            if (!$eligible) throw new DomainException('This payment is not available for verification.');
             $stmt = $db->prepare('CALL casanect.sp_verify_payment(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS boolean), CAST(? AS text))');
             $stmt->execute([$user['user_id'], $payment, $decision === 'approve' ? 'true' : 'false', trim($reason) ?: null]);
         });
@@ -114,9 +130,9 @@ try {
         if (!$stmt->fetchColumn()) throw new DomainException('The payment window has expired. Please contact the hotel if you already paid.');
         $safeReference = preg_replace('/[^A-Za-z0-9_-]/', '-', $booking['booking_reference']);
         if ($safeReference === '' || strlen($safeReference) > 100) throw new RuntimeException('Invalid booking reference');
-        $filename = $safeReference . '-' . bin2hex(random_bytes(16)) . '.' . $extension;
-        $storedPath = __DIR__ . '/../uploads/qrph/' . $filename;
-        if (!move_uploaded_file($file['tmp_name'], $storedPath)) throw new RuntimeException('Could not save payment proof');
+        $upload = image_upload_store($file, 'qrph', $extension, $safeReference . '-');
+        $filename = $upload['filename'];
+        $storedPath = $upload['path'];
         $stmt = $db->prepare('SELECT casanect.fn_get_folio_balance(CAST(? AS bigint), CAST(? AS bigint))');
         $stmt->execute([$user['user_id'], $reservation]);
         $balance = $stmt->fetchColumn();

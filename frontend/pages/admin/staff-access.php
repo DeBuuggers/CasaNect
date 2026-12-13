@@ -4,10 +4,11 @@ $activeTab = 'staff';
 require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="staff-app" id="staff-database" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
-  <section class="admin-page-heading"><p class="admin-eyebrow">CASA ESKENITA — ACCESS GOVERNANCE</p><h1>Staff &amp; <em>Access Control</em></h1><p class="admin-page-intro">Manage personnel accounts and access.</p></section>
+  <section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; ACCESS GOVERNANCE</p><h1>Staff &amp; <em>Access Control</em></h1><p class="admin-page-intro">Manage personnel accounts and access.</p></div><button type="button" class="sa-button primary" id="staff-create-open">+ Add Staff</button></section>
   <p id="staff-status" role="status"></p>
-  <section class="sa-card">
-    <h2>Create staff account</h2>
+  <section id="staff-live-kpis" class="sa-kpis" aria-label="Staff account summary"></section>
+  <dialog id="staff-create-dialog" aria-labelledby="staff-create-title">
+    <div class="sa-heading"><h2 id="staff-create-title">Create staff account</h2><button type="button" class="sa-button" id="staff-create-close" aria-label="Close">&times;</button></div>
     <form id="staff-create" class="sa-form-grid">
       <label>First name<input name="first_name" maxlength="100" required></label>
       <label>Last name<input name="last_name" maxlength="100" required></label>
@@ -17,10 +18,11 @@ require __DIR__ . '/../../includes/header.php';
       <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
       <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required></label>
       <p>Use at least 8 characters, one uppercase letter, and one special character.</p>
+      <p id="staff-create-error" class="sa-error" role="alert"></p>
       <button class="sa-button primary" type="submit">Create staff account</button>
     </form>
-  </section>
-  <section class="sa-card mt-4"><div class="sa-heading"><h2>Staff accounts</h2><button type="button" class="sa-button" id="staff-refresh">Refresh</button></div>
+  </dialog>
+  <section class="sa-card mt-4"><div class="sa-heading"><div><p class="admin-card-kicker">THE PERSONNEL DIRECTORY</p><h2>Staff accounts</h2></div><button type="button" class="sa-button" id="staff-refresh">Refresh</button></div>
     <div class="table-responsive"><table><thead><tr><th>Personnel</th><th>Contact</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead><tbody id="staff-rows"></tbody></table></div>
   </section>
   <section class="sa-card mt-4" id="content-database" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"><h2>Website content</h2><p id="content-status" role="status"></p>

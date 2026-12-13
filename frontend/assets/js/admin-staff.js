@@ -19,6 +19,8 @@
       if (!response.ok) throw new Error(result.message || 'Unable to load staff.');
       actorId = String(result.actor_id);
       rows.replaceChildren();
+      const kpis = document.getElementById('staff-live-kpis'); kpis.replaceChildren();
+      [['Total personnel', result.staff.length], ['Active', result.staff.filter(user => user.is_active).length], ['Inactive', result.staff.filter(user => !user.is_active).length], ['Managers', result.staff.filter(user => user.role_name === 'manager' && user.is_active).length]].forEach(([label, count]) => { const card = document.createElement('article'); card.className = 'sa-kpi'; const title = document.createElement('span'); title.textContent = label; const value = document.createElement('strong'); value.textContent = count; card.append(title, value); kpis.append(card); });
       for (const user of result.staff) {
         const row = document.createElement('tr');
         for (const value of [`${user.first_name} ${user.last_name}`, `${user.email} · ${user.phone}`]) {
@@ -60,12 +62,15 @@
   document.getElementById('staff-create').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget, button = form.querySelector('[type="submit"]');
-    if (form.elements.password.value !== form.elements.confirm_password.value) { status.textContent = 'Passwords do not match.'; return; }
+    const error = document.getElementById('staff-create-error'); error.textContent = '';
+    if (form.elements.password.value !== form.elements.confirm_password.value) { error.textContent = 'Passwords do not match.'; return; }
     button.disabled = true;
-    try { const data = new FormData(form); data.set('action', 'create'); const result = await call(data); form.reset(); await load(); status.textContent = result.message; }
-    catch (error) { status.textContent = error.message || 'Unable to create staff account.'; }
+    try { const data = new FormData(form); data.set('action', 'create'); const result = await call(data); form.reset(); document.getElementById('staff-create-dialog').close(); await load(); status.textContent = result.message; }
+    catch (problem) { error.textContent = problem.message || 'Unable to create staff account.'; }
     finally { button.disabled = false; }
   });
   document.getElementById('staff-refresh').addEventListener('click', load);
+  document.getElementById('staff-create-open').addEventListener('click', () => { document.getElementById('staff-create-error').textContent = ''; document.getElementById('staff-create-dialog').showModal(); });
+  document.getElementById('staff-create-close').addEventListener('click', () => document.getElementById('staff-create-dialog').close());
   load();
 })();

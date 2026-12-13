@@ -3,6 +3,7 @@
   const rows = document.getElementById('guests-rows');
   const status = document.getElementById('guests-status');
   const search = document.getElementById('guests-search');
+  search.elements.search.value = new URLSearchParams(location.search).get('search') || '';
   const dialog = document.getElementById('guest-history-dialog');
   async function request(url, options) {
     const response = await fetch(url, options);
@@ -34,7 +35,10 @@
     try {
       const result = await request(`../../../backend/api/guests.php?${query}`);
       rows.replaceChildren();
-      result.guests.forEach(guest => {
+      const kpis = document.getElementById('guest-live-kpis'); kpis.replaceChildren();
+      [['Guests found', result.guests.length], ['Active', result.guests.filter(guest => !guest.is_archived).length], ['Flagged', result.guests.filter(guest => guest.is_flagged).length], ['Archived', result.guests.filter(guest => guest.is_archived).length]].forEach(([label, count]) => { const card = document.createElement('article'); card.className = 'guest-kpi'; const title = document.createElement('span'); title.textContent = label; const value = document.createElement('strong'); value.textContent = count; const note = document.createElement('small'); note.textContent = 'In current search (up to 200)'; card.append(title, value, note); kpis.append(card); });
+      const visible = result.guests.filter(guest => !search.elements.flagged_only.checked || guest.is_flagged);
+      visible.forEach(guest => {
         const row = document.createElement('tr');
         [`${guest.first_name} ${guest.last_name}`, `${guest.email || 'No email'} · ${guest.phone}`, String(guest.booking_count), guest.is_flagged ? `Flagged: ${guest.flag_reason}` : 'None', guest.is_archived ? 'Archived' : 'Active'].forEach(value => {
           const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
@@ -62,10 +66,13 @@
         }
         row.append(actions); rows.append(row);
       });
-      status.textContent = result.guests.length ? `${result.guests.length} guests shown` : 'No guests found.';
+      status.textContent = visible.length ? `${visible.length} guests shown` : 'No guests found.';
     } catch (error) { status.textContent = error.message || 'Unable to load guests.'; }
   }
   search.addEventListener('submit', event => { event.preventDefault(); load(); });
+  search.elements.include_archived.addEventListener('change', load);
+  search.elements.flagged_only.addEventListener('change', load);
+  document.getElementById('guest-find').addEventListener('click', () => search.elements.search.focus());
   document.getElementById('guest-history-close').addEventListener('click', () => dialog.close());
   load();
 })();

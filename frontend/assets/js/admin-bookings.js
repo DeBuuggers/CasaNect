@@ -8,6 +8,22 @@
   const paymentStatus = document.getElementById('qr-payments-status');
   const walkin = document.getElementById('live-walkin-form');
   const walkinStatus = document.getElementById('live-walkin-status');
+  const walkinDialog = document.getElementById('live-walkin-dialog');
+  const filters = document.getElementById('live-reservation-filters');
+  filters.elements.search.value = new URLSearchParams(location.search).get('search') || '';
+  filters.elements.view.value = new URLSearchParams(location.search).get('view') || '';
+  document.getElementById('walkin-open').addEventListener('click', () => walkinDialog.showModal());
+  document.getElementById('walkin-close').addEventListener('click', () => walkinDialog.close());
+  if (new URLSearchParams(location.search).get('action') === 'walkin') walkinDialog.showModal();
+  function filterRows() {
+    const search = filters.elements.search.value.trim().toLowerCase(), selected = filters.elements.status.value, view = filters.elements.view.value;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    rows.querySelectorAll('tr').forEach(row => { const outsideView = view === 'arrivals' ? row.dataset.startDate !== today || !['Pending', 'Confirmed'].includes(row.dataset.status) : view === 'inhouse' ? !['Checked-In', 'To Be Reviewed'].includes(row.dataset.status) : false; row.hidden = Boolean(outsideView || (selected && row.dataset.status !== selected) || (search && !row.dataset.search.includes(search))); });
+  }
+  filters.addEventListener('input', filterRows);
+  filters.addEventListener('change', filterRows);
+  filters.addEventListener('submit', event => event.preventDefault());
+  filters.addEventListener('reset', () => setTimeout(filterRows));
   async function loadWalkinOptions() {
     try {
       const responses = await Promise.all([fetch('../../../backend/api/rooms.php'), fetch('../../../backend/api/guests.php')]);
@@ -64,7 +80,7 @@
   async function showDetails(booking) {
     const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
     const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load booking.');
-    const details = result.booking, dialog = document.createElement('dialog'); dialog.className = 'p-4 rounded border-0';
+    const details = result.booking, dialog = document.createElement('dialog'); dialog.className = 'rb-live-folio';
     const title = document.createElement('h2'); title.textContent = `Booking ${details.booking_reference}`; dialog.append(title);
     const summary = document.createElement('p'); summary.textContent = `${details.guest_name} · Room ${details.room_number} · ${details.display_status} · Balance ${money(details.balance)}`; dialog.append(summary);
     const dialogError = document.createElement('p'); dialogError.setAttribute('role', 'alert'); dialog.append(dialogError);
@@ -96,7 +112,9 @@
       if (!catalogResponse.ok) throw new Error(catalog.message || 'Could not load bill options.');
       const options = document.createElement('div');
       const receipt = document.createElement('select'); receipt.setAttribute('aria-label', 'Receipt type');
-      [['digital','Digital receipt'],['physical','Physical receipt (+3.5%)']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; receipt.append(option); });
+      const physicalFee = catalog.physical_receipt_fee_percent;
+      const physicalLabel = physicalFee === null ? 'Physical receipt (fee unavailable)' : `Physical receipt (+${Number(physicalFee)}%)`;
+      [['digital','Digital receipt'],['physical',physicalLabel]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; if (value === 'physical' && physicalFee === null) option.disabled = true; receipt.append(option); });
       options.append(receipt, actionButton('Save receipt option', () => changeFolio({ action: 'receipt', receipt_type: receipt.value }), dialogError));
       if (Number(details.bill?.discount) === 0) {
         const discount = document.createElement('select'); discount.setAttribute('aria-label','Discount');
@@ -140,7 +158,12 @@
       dialog.append(form);
     }
     if (['Checked-In','To Be Reviewed'].includes(details.status)) {
-      if (!details.inspection) {
+      const needsReview = details.status === 'To Be Reviewed' && details.early_checkout_status !== 'approved';
+      if (needsReview) {
+        const notice = document.createElement('p');
+        notice.textContent = 'Approve the early checkout request before inspection or checkout.';
+        dialog.append(notice);
+      } else if (!details.inspection) {
         const form = document.createElement('form');
         const title = document.createElement('h3'); title.textContent = 'Checkout inspection'; form.append(title);
         const key = document.createElement('select'); key.required = true; key.setAttribute('aria-label','Key returned');
@@ -183,11 +206,12 @@
           proof.href = `../../../backend/api/payments.php?action=proof&reservation_id=${encodeURIComponent(payment.reservation_id)}&payment_id=${encodeURIComponent(payment.payment_id)}`;
           proof.target = '_blank'; proof.rel = 'noopener'; proof.textContent = 'View proof'; actions.append(proof);
         }
-        if (payment.status === 'pending') {
+        const expiredProof = payment.method === 'qrph' && payment.status === 'cancelled' && payment.status_reason === 'Payment hold expired' && payment.reservation_status === 'Cancelled';
+        if (payment.status === 'pending' || expiredProof) {
           const verify = document.createElement('button');
-          verify.type = 'button'; verify.className = 'rb-button secondary ms-2'; verify.textContent = 'Approve';
+          verify.type = 'button'; verify.className = 'rb-button secondary ms-2'; verify.textContent = expiredProof ? 'Review late proof' : 'Approve';
           verify.addEventListener('click', async () => {
-            if (!window.confirm('Confirm that you checked this payment?')) return;
+            if (!window.confirm(expiredProof ? 'Verify this payment and restore the booking if the original room and reserved add-ons are available?' : 'Confirm that you checked this payment?')) return;
             verify.disabled = true;
             try {
               const body = new URLSearchParams({ action: 'verify', csrf: paymentSection.dataset.csrf, payment_id: payment.payment_id, reservation_id: payment.reservation_id });
@@ -219,8 +243,19 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Could not load reservations.');
       rows.replaceChildren();
+      const kpis = document.getElementById('live-reservation-kpis'); kpis.replaceChildren();
+      [['Pending', 'Pending'], ['Confirmed', 'Confirmed'], ['In-house', 'Checked-In'], ['Checkout review', 'To Be Reviewed']].forEach(([label, state]) => {
+        const col = document.createElement('div'); col.className = 'col-6 col-xl-3';
+        const card = document.createElement('article'); card.className = 'rb-kpi';
+        const heading = document.createElement('span'); heading.textContent = label;
+        const count = document.createElement('strong'); count.textContent = String(data.reservations.filter(item => item.status === state).length);
+        card.append(heading, count); col.append(card); kpis.append(col);
+      });
       data.reservations.forEach((booking) => {
         const row = document.createElement('tr');
+        row.dataset.status = booking.status;
+        row.dataset.startDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(booking.scheduled_start));
+        row.dataset.search = `${booking.booking_reference} ${booking.guest_name} ${booking.room_number} ${booking.room_type}`.toLowerCase();
         [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value) => {
           const cell = document.createElement('td');
           cell.textContent = value;
@@ -264,6 +299,7 @@
         row.append(actions);
         rows.append(row);
       });
+      filterRows();
       status.textContent = data.reservations.length ? `${data.reservations.length} most recent reservations` : 'No reservations yet.';
     } catch (error) { status.textContent = error.message || 'Could not load reservations.'; }
   }

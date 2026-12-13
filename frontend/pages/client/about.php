@@ -69,7 +69,7 @@
           </article>
         </div>
       </div>
-      <p class="about-facilities-note"><strong>Standard Rooms</strong> have access to shared male and female comfort rooms. The <strong>Garden Suite</strong> has a private comfort room.</p>
+      <p class="about-facilities-note">Guests in all rooms have access to shared male and female comfort rooms.</p>
     </section>
 
     <section class="section-space">

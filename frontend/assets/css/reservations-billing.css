@@ -144,3 +144,17 @@
 #reservations-app :is(.row>*,.rb-card,.rb-filter-primary>*,.rb-pagination>*){min-width:0;box-sizing:border-box}
 
 .admin-portal .rb-kpi h2 { font-family: 'Switzer', Arial, sans-serif; font-weight: 500; }
+#live-reservation-filters{display:block}
+#live-reservation-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px;margin:24px 0}
+#live-reservation-kpis>div{width:auto;max-width:none;padding:0}
+#live-reservation-kpis .rb-kpi{background:#fff;border-radius:16px}
+#live-reservation-kpis>div:first-child .rb-kpi{background:#DCE8DF}
+#live-reservation-filters .rb-filter-primary{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#live-reservation-filters .rb-search{flex:1 1 240px}
+#live-walkin-dialog,.rb-live-folio{width:min(94vw,760px);max-height:90vh;overflow:auto;border:1px solid #dbe3dc;border-radius:18px;padding:26px;background:#fff;color:#1B3B2B;box-shadow:0 30px 100px #10291b33}
+#live-walkin-dialog::backdrop,.rb-live-folio::backdrop{background:#122b2055;backdrop-filter:blur(4px)}
+#live-walkin-dialog label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#607063}
+.rb-live-folio h2,.rb-live-folio h3{font-family:Gambetta,Georgia,serif}
+.rb-live-folio form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:15px 0;border-top:1px solid #e8efea}
+.rb-live-folio form h3{flex-basis:100%}
+.rb-live-folio input,.rb-live-folio select,.rb-live-folio textarea{border:1px solid #dbe3dc;border-radius:7px;background:#fff;padding:10px;color:#1B3B2B;max-width:100%}

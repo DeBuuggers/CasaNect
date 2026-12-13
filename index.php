@@ -1,4 +1,18 @@
-<?php require_once __DIR__ . '/backend/helpers/session.php'; start_app_session(); ?>
+<?php
+require_once __DIR__ . '/backend/helpers/session.php';
+require_once __DIR__ . '/backend/helpers/public_rooms.php';
+start_app_session();
+$featuredRooms = [];
+$roomsUnavailable = false;
+try {
+  $catalog = with_database_role('guest', 'public_room_catalog');
+  $featuredRooms = array_values(array_filter($catalog, fn(array $room) => $room['is_featured']));
+} catch (Throwable $error) {
+  error_log('Featured room catalog failed: ' . $error->getMessage());
+  $roomsUnavailable = true;
+}
+$heroRoom = $featuredRooms[0] ?? null;
+?>
 <!doctype html>
 <html lang="en">
 
@@ -30,23 +44,23 @@
               </a>
             </div>
           </div>
-          <div class="col-lg-3">
-            <a href="booking.php?room=103" class="featured-card" aria-label="View Room 103">
-              <img class="featured-image" src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Standard Deluxe">
+          <?php if ($heroRoom): ?><div class="col-lg-3">
+            <a href="booking.php?room=<?= rawurlencode($heroRoom['room_number']) ?>" class="featured-card" aria-label="View Room <?= public_room_escape($heroRoom['room_number']) ?>">
+              <img class="featured-image" src="<?= public_room_escape(public_room_photo($heroRoom)) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($heroRoom)) ?>" alt="<?= public_room_escape($heroRoom['type_name'] . ' in Room ' . $heroRoom['room_number']) ?>">
               <div class="p-2 pt-3">
                 <div class="eyebrow">Featured room</div>
-                <h3>Room 103</h3>
-                <p class="featured-type">Standard Deluxe</p>
+                <h3>Room <?= public_room_escape($heroRoom['room_number']) ?></h3>
+                <p class="featured-type"><?= public_room_escape($heroRoom['type_name']) ?></p>
                 <div class="d-flex justify-content-between align-items-center">
                   <span>
-                    <strong>₱1,850</strong> / night</span>
+                    <strong>&#8369;<?= public_room_price($heroRoom['rate_1_2_nights']) ?></strong> / night</span>
                   <span class="arrow">
                     <img src="../../assets/img/icons/arrow.svg" alt="">
                   </span>
                 </div>
               </div>
             </a>
-          </div>
+          </div><?php endif; ?>
         </div>
       </div>
     </section>
@@ -164,67 +178,27 @@
         <a class="pill pill-border" href="rooms.php">See Available Rooms <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
       </div>
       <div class="featured-rooms-scroll" role="region" aria-label="Featured rooms, scroll horizontally" tabindex="0">
+        <?php foreach ($featuredRooms as $item): ?>
         <article class="room featured-room-card">
           <div class="room-image">
-            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of Standard Room">
-            <span>Standard Room</span>
+            <img src="<?= public_room_escape(public_room_photo($item)) ?>" data-room-fallback="<?= public_room_escape(public_room_fallback($item)) ?>" alt="<?= public_room_escape($item['type_name'] . ' in Room ' . $item['room_number']) ?>">
+            <span><?= public_room_escape($item['type_name']) ?></span>
           </div>
           <div class="room-body">
-            <h3>Room 102</h3>
-            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
-            <div class="room-price"><strong>&#8369;1,450</strong> / night <a href="booking.php?room=102" aria-label="Book room 102">Book</a></div>
+            <h3>Room <?= public_room_escape($item['room_number']) ?></h3>
+            <div class="tags"><span>Up to <?= (int) $item['max_occupancy'] ?> guests</span><?php foreach ($item['amenities'] as $amenity): ?><span><?= public_room_escape($amenity) ?></span><?php endforeach; ?></div>
+            <div class="room-price"><strong>&#8369;<?= public_room_price($item['rate_1_2_nights']) ?></strong> / night <a href="booking.php?room=<?= rawurlencode($item['room_number']) ?>" aria-label="Book room <?= public_room_escape($item['room_number']) ?>">Book</a></div>
           </div>
         </article>
-        <article class="room featured-room-card">
-          <div class="room-image">
-            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of Standard Room">
-            <span>Standard Room</span>
-          </div>
-          <div class="room-body">
-            <h3>Room 104</h3>
-            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
-            <div class="room-price"><strong>&#8369;1,450</strong> / night <a href="booking.php?room=104" aria-label="Book room 104">Book</a></div>
-          </div>
-        </article>
-        <article class="room featured-room-card">
-          <div class="room-image">
-            <img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
-            <span>Standard Deluxe</span>
-          </div>
-          <div class="room-body">
-            <h3>Room 101</h3>
-            <div class="tags"><span>Up to 5 guests</span><span>Free Amenities</span></div>
-            <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=101" aria-label="Book room 101">Book</a></div>
-          </div>
-        </article>
-        <article class="room featured-room-card">
-          <div class="room-image">
-            <img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of Standard Deluxe">
-            <span>Standard Deluxe</span>
-          </div>
-          <div class="room-body">
-            <h3>Room 103</h3>
-            <div class="tags"><span>Up to 5 guests</span><span>Free Amenities</span></div>
-            <div class="room-price"><strong>&#8369;1,850</strong> / night <a href="booking.php?room=103" aria-label="Book room 103">Book</a></div>
-          </div>
-        </article>
-        <article class="room featured-room-card">
-          <div class="room-image">
-            <img src="../../assets/img/rooms/imgImageEskenitaSuite.png" alt="Example of Garden Suite">
-            <span>Garden Suite</span>
-          </div>
-          <div class="room-body">
-            <h3>Room 108</h3>
-            <div class="tags"><span>Up to 3 guests</span><span>Free Amenities</span></div>
-            <div class="room-price"><strong>&#8369;1,950</strong> / night <a href="booking.php?room=108" aria-label="Book room 108">Book</a></div>
-          </div>
-        </article>
+        <?php endforeach; ?>
+        <?php if (!$featuredRooms): ?><p><?= $roomsUnavailable ? 'Featured rooms are temporarily unavailable.' : 'No featured rooms are currently listed.' ?></p><?php endif; ?>
       </div>
     </section>
   </main>
   <?php include __DIR__ . '/frontend/includes/footer.php'; ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/public-content.js" defer></script>
+  <script src="../../assets/js/public-room-images.js" defer></script>
 </body>
 
 </html>

@@ -898,6 +898,13 @@ button.admin-profile:hover,button.admin-profile[aria-expanded="true"]{background
 .dashboard-bento .dash-chart-tooltip{max-width:calc(100% - 8px);box-sizing:border-box;white-space:normal;top:8px}
 .dashboard-bento :is([class*="col-"],.bento-card,.dash-chart-plot>*){min-width:0;box-sizing:border-box}
 .dashboard-bento .dash-chart-line,.dashboard-bento .dash-chart-area{animation:dash-chart-appear .2s ease}
+.operations-room-card[hidden],#cash-database [hidden],#reservations-app tr[hidden],#inventory-database tr[hidden]{display:none!important}
+.room-card-cover>img{display:block;width:100%;height:100%;object-fit:cover}
+#cash-live-tabs button[aria-pressed=true]{background:#1B3B2B!important;color:#fff!important;border-color:#1B3B2B}
+#cash-database .ca-card form{display:flex;flex-wrap:wrap;align-items:end;gap:14px}
+#cash-database .ca-card form label{flex:1 1 180px}
+#cash-database .ca-card h2{font:29px Gambetta,Georgia,serif;margin-bottom:20px}
+#inventory-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}
 @keyframes dash-chart-appear{from{opacity:.35}to{opacity:1}}
 
 

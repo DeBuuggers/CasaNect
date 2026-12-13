@@ -7,13 +7,22 @@ $actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $data = with_database_role($actor['role_name'], function (PDO $db) use ($actor) {
-            $stmt = $db->prepare("SELECT a.add_on_id,a.add_on_name,a.amount,a.linked_inventory_item_id,i.current_stock FROM casanect.fn_get_add_ons(CAST(? AS bigint),false) a LEFT JOIN casanect.fn_get_inventory_items(CAST(? AS bigint),false) i ON i.item_id=a.linked_inventory_item_id WHERE a.kind='add_on' AND NOT a.is_system ORDER BY a.add_on_name");
+            $stmt = $db->prepare("SELECT a.add_on_id,a.add_on_name,a.add_on_code,a.amount,a.linked_inventory_item_id,i.current_stock FROM casanect.fn_get_add_ons(CAST(? AS bigint),false) a LEFT JOIN casanect.fn_get_inventory_items(CAST(? AS bigint),false) i ON i.item_id=a.linked_inventory_item_id WHERE (a.kind='add_on' AND NOT a.is_system) OR a.add_on_code='PHYSICAL_RECEIPT_FEE' ORDER BY a.add_on_name");
             $stmt->execute([$actor['user_id'], $actor['user_id']]);
-            $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $items = [];
+            $receiptFee = null;
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
+                if ($item['add_on_code'] === 'PHYSICAL_RECEIPT_FEE') {
+                    $receiptFee = $item['amount'];
+                } else {
+                    unset($item['add_on_code']);
+                    $items[] = $item;
+                }
+            }
             $stmt = $db->prepare('SELECT * FROM casanect.fn_get_discount_types(CAST(? AS bigint),CAST(? AS boolean))');
             $canManage = in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true);
             $stmt->execute([$actor['user_id'], $canManage ? 'true' : 'false']);
-            return ['add_ons' => $items, 'discounts' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'can_manage' => $canManage];
+            return ['add_ons' => $items, 'discounts' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'physical_receipt_fee_percent' => $receiptFee, 'can_manage' => $canManage];
         });
         api_response(200, $data);
     }

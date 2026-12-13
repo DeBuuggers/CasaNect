@@ -30,15 +30,7 @@ $adminContext = require __DIR__ . '/../../includes/header.php';
 $activeTab = $adminContext['activeTab'];
 $pageTitle = $adminContext['pageTitle'];
 ?>
-<section class="dash-panel" id="dashboard-live">
-  <div class="dash-panel-header"><div><p class="admin-card-kicker">TODAY'S PROPERTY OVERVIEW</p><h1>Welcome back, <?= htmlspecialchars($adminUser['first_name'], ENT_QUOTES, 'UTF-8') ?>.</h1></div><button type="button" class="dash-button secondary" id="dashboard-live-refresh">Refresh</button></div>
-  <p id="dashboard-live-status" role="status">Loading property data&hellip;</p>
-  <div id="dashboard-live-metrics" class="dash-summary-strip"></div>
-  <h2>Recent reservations</h2><div class="table-responsive"><table class="dash-booking-table"><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Status</th></tr></thead><tbody id="dashboard-live-rows"></tbody></table></div>
-  <h2>Room status</h2><div id="dashboard-live-rooms"></div>
-</section>
-<details class="mt-4"><summary>Other dashboard views (preview)</summary>
-<div class="dashboard-bento dashboard-workspace" data-dashboard>
+<div class="dashboard-bento dashboard-workspace" data-dashboard-live>
   <header class="dash-welcome">
     <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back, <?= htmlspecialchars($adminUser['first_name'], ENT_QUOTES, 'UTF-8') ?>.</h1></div>
     <div class="dash-heading-tools"><time id="dash-date" class="dash-heading-date"></time><a class="dash-button primary" href="reservations-billing.php?action=walkin"><span aria-hidden="true">+</span> New Reservation</a></div>
@@ -66,7 +58,7 @@ $pageTitle = $adminContext['pageTitle'];
     </div>
     <aside class="dash-insights-column" aria-label="Property insights">
       <section class="dash-panel dash-revenue-panel" aria-labelledby="dash-revenue-title">
-        <header class="dash-panel-header"><div><h2 id="dash-revenue-title">Revenue</h2><p class="dash-section-note">Earned guest stays</p></div><div class="analytics-periods" role="group" aria-label="Revenue timeframe"><?php foreach (['daily'=>'Day','weekly'=>'Week','monthly'=>'Month'] as $period => $label): ?><button type="button" data-dash-period="<?= $period ?>" aria-pressed="<?= $period === 'daily' ? 'true' : 'false' ?>" class="<?= $period === 'daily' ? 'is-active' : '' ?>"><?= $label ?></button><?php endforeach; ?></div></header>
+        <header class="dash-panel-header"><div><h2 id="dash-revenue-title">Revenue</h2><p class="dash-section-note">Verified payments</p></div><div class="analytics-periods" role="group" aria-label="Revenue timeframe"><?php foreach (['daily'=>'Day','weekly'=>'Week','monthly'=>'Month'] as $period => $label): ?><button type="button" data-dash-period="<?= $period ?>" aria-pressed="<?= $period === 'daily' ? 'true' : 'false' ?>" class="<?= $period === 'daily' ? 'is-active' : '' ?>"><?= $label ?></button><?php endforeach; ?></div></header>
         <div id="dash-chart" class="dash-chart" aria-label="Revenue trend"></div>
         <details class="dash-disclosure dash-breakdown-card"><summary>Revenue breakdown</summary><div id="dash-breakdown"></div></details>
       </section>
@@ -76,7 +68,6 @@ $pageTitle = $adminContext['pageTitle'];
   </div>
   <nav id="dash-shortcuts" class="dash-utility-links" aria-label="Quick access"></nav>
 </div>
-</details>
-<script src="../../assets/js/admin-dashboard-live.js" defer></script>
+<script src="../../assets/js/admin-dashboard-live.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-dashboard-live.js') ?>" defer></script>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>
