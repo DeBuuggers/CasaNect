@@ -102,7 +102,7 @@
     const root=document.querySelector('[data-guests-app]');if(!root||root.dataset.initialized)return;root.dataset.initialized='true';
     const S=window.GuestsService,$=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const peso=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n),date=(v,time=false)=>v?new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'2-digit',year:'numeric',...(time?{hour:'numeric',minute:'2-digit'}:{})}).format(new Date(v)):'Not recorded';
-    const slug=v=>v.toLowerCase().replaceAll(' ','-'),pill=(text,kind='neutral')=>`<span class="guest-pill ${kind}">${esc(text)}</span>`,initials=g=>(g.first_name[0]+g.last_name[0]).toUpperCase(),btn=(action,label,id,kind='secondary')=>`<button type="button" class="guest-button ${kind}" data-guest-action="${action}" data-guest-id="${id}">${label}</button>`;
+    const slug=v=>v.toLowerCase().replaceAll(' ','-'),pill=(text,kind='neutral')=>`<span class="guest-pill ${kind}">${esc(window.AdminData.statusLabel(text))}</span>`,initials=g=>(g.first_name[0]+g.last_name[0]).toUpperCase(),btn=(action,label,id,kind='secondary')=>`<button type="button" class="guest-button ${kind}" data-guest-action="${action}" data-guest-id="${id}">${label}</button>`;
     const drawer=$('#guest-drawer'),workflow=$('#guest-workflow'),workflowForm=$('#guest-workflow-form');
     let archiveStatus='active',page=1,pageSize=10,selected=null,tab='profile',profileDraft=null,workflowKind='',workflowGuest=null,drawerOpener=null,workflowOpener=null;
     const notice=message=>{$('#guest-notice').textContent=message;};

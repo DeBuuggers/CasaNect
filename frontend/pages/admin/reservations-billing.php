@@ -14,7 +14,7 @@ require __DIR__ . '/../../includes/header.php';
     <div class="rb-section-heading"><div><p class="admin-card-kicker">THE RESERVATIONS BOOK</p><h2 id="queue-title">Reservations queue</h2></div><span id="rb-count" class="rb-muted"></span></div>
     <form id="rb-filters" class="rb-filters" data-function="fn_get_reservations">
       <label class="rb-search">Search<input name="search" type="search" placeholder="Guest, booking or room"></label>
-      <label>Status<select name="status"><option value="">All statuses</option><?php foreach (['Pending', 'Confirmed', 'Checked-In', 'To Be Reviewed', 'Completed', 'Cancelled'] as $status): ?><option><?= $status ?></option><?php endforeach; ?></select></label>
+      <label>Status<select name="status"><option value="">All statuses</option><?php foreach (['Pending', 'Confirmed', 'Checked-In', 'To Be Reviewed', 'Completed', 'Cancelled'] as $status): ?><option value="<?= $status ?>"><?= $status === 'Completed' ? 'Checked-Out' : ($status === 'To Be Reviewed' ? 'Checkout Review' : $status) ?></option><?php endforeach; ?></select></label>
       <label>From<input name="date_from" type="date"></label><label>To<input name="date_to" type="date"></label>
       <label>Room type<select name="room_type" id="rb-room-types"><option value="">All room types</option></select></label>
       <label>Payment<select name="payment_status"><option value="">All payments</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option><option value="paid">Paid</option></select></label>

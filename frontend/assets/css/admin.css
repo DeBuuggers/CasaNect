@@ -896,3 +896,29 @@ button.admin-profile:hover,button.admin-profile[aria-expanded="true"]{background
 .admin-portal :is(.room-filter-pills button.is-active,.guest-filter-pills button.is-active,.sa-filters button[aria-pressed="true"],.ca-tabs button[aria-selected="true"]):hover{background:#1B3B2B;color:#fff}
 .admin-portal :is(button,a,summary):focus-visible{outline:2px solid #5C836B;outline-offset:3px}
 .admin-notifications>.admin-toast-stack{width:min(calc(92vw - 48px),382px)}
+
+/* Right-rail calendar master-detail card. */
+.dashboard-bento aside .dash-day-details{margin-top:0;background:#FFFFFF;border:1px solid rgba(27,59,43,.08);padding:20px}
+.dashboard-bento .dash-day-heading{flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.dashboard-bento .dash-day-heading h3{font-size:22px;color:#1B3B2B}
+.dashboard-bento .dash-day-list{max-height:360px;overflow-y:auto;padding:0 4px 0 0;min-width:0;scrollbar-width:thin}
+.dashboard-bento aside .dash-detail-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 0}
+.dashboard-bento aside .dash-detail-row>div:first-child{grid-column:1 / -1}
+.dashboard-bento aside .dash-detail-actions{justify-content:flex-end;gap:6px}
+.dashboard-bento aside .dash-detail-actions .dash-button{font-size:11px;padding:5px 8px}
+.dashboard-bento aside .dash-detail-row.is-focused{outline:0;border-radius:8px;background:#E8EFEA;padding:14px 8px}
+.dashboard-bento aside .dash-detail-row small{font-size:11px;line-height:1.5;color:#52635A}
+
+/* Revenue chart coordinates stay inside their card; axis text uses HTML. */
+.dashboard-bento .dash-chart{width:100%;max-width:100%;min-width:0;overflow:hidden;position:relative;box-sizing:border-box}
+.dashboard-bento .dash-chart-plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;min-width:0}
+.dashboard-bento .dash-chart-scale{height:220px;padding:16px 0;display:flex;flex-direction:column;justify-content:space-between;font:10px Switzer,Arial,sans-serif;color:#52635A;box-sizing:border-box}
+.dashboard-bento .dash-chart-canvas{min-width:0;max-width:100%;overflow:hidden;position:relative}
+.dashboard-bento .dash-chart svg{display:block;width:100%;max-width:100%;height:220px;overflow:hidden}
+.dashboard-bento .dash-chart-labels{position:relative;display:flex;height:28px;margin:0 18px;font:10px Switzer,Arial,sans-serif;color:#52635A}
+.dashboard-bento .dash-chart-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:5px}
+.dashboard-bento .dash-chart-caption{font-size:11px;font-weight:400;color:#52635A;line-height:1.5;margin:6px 0 0}
+.dashboard-bento .dash-chart-tooltip{max-width:calc(100% - 8px);box-sizing:border-box;white-space:normal;top:8px}
+.dashboard-bento :is([class*="col-"],.bento-card,.dash-chart-plot>*){min-width:0;box-sizing:border-box}
+.dashboard-bento .dash-chart-line,.dashboard-bento .dash-chart-area{animation:dash-chart-appear .2s ease}
+@keyframes dash-chart-appear{from{opacity:.35}to{opacity:1}}

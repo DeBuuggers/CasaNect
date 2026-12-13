@@ -40,7 +40,7 @@
   }
   const service={
     contracts:{getRooms:'fn_get_rooms',getRoomHistory:'room_status_history and guest-stay read (SQL routine unspecified)',updateRoomDetails:'sp_update_room_details',updateRoomStatus:'sp_update_room_status',completeCleaning:'sp_complete_cleaning'},
-    today,statuses,amenities,room_types,cleaning_items,currentStaff,normalizePhotoUrl:photoUrl,
+    today,statuses,get amenities(){return [...new Set([...amenities,...rooms.flatMap(r=>r.amenities)])];},room_types,cleaning_items,currentStaff,normalizePhotoUrl:photoUrl,
     getRooms({status='',room_type='',featured_only=false,search=''}={}){
       const query=String(search).trim().toLowerCase();
       return copy(rooms.filter(r=>(!status||r.status===status)&&(!room_type||r.room_type===room_type)&&(!featured_only||r.is_featured)&&(!query||`${r.room_number} ${r.room_type} ${r.status==='Occupied'?r.active_reservation?.guest_name||'':''}`.toLowerCase().includes(query))));
@@ -50,7 +50,7 @@
     updateRoomDetails(number,{is_featured,notes,amenities:selected,photos}){
       authorize('update_room_details');const room=requireRoom(number);
       if(typeof is_featured!=='boolean'||typeof notes!=='string'||notes.trim().length>2000)fail('Provide a valid feature setting and notes of up to 2,000 characters.');
-      if(!Array.isArray(selected)||selected.some(a=>!amenities.includes(a))||new Set(selected).size!==selected.length)fail('Choose valid amenities without duplicates.');
+      if(!Array.isArray(selected)||selected.some(a=>!this.amenities.includes(a))||new Set(selected).size!==selected.length)fail('Choose valid amenities without duplicates.');
       if(!Array.isArray(photos)||photos.length<1||photos.length>12)fail('Keep between one and twelve room photos, including a cover.');
       const urls=photos.map(photoUrl);if(new Set(urls).size!==urls.length)fail('Each photo URL must be unique.');
       Object.assign(room,{is_featured,notes:notes.trim(),amenities:copy(selected),photos:urls});
