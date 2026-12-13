@@ -94,16 +94,6 @@ $iconPaths = [
       </dialog>
       <main class="admin-content" id="main-content">
         <div class="admin-toast-stack" id="admin-toast-stack" aria-live="polite" aria-atomic="false"></div>
-        <?php
-        $quickGuides = [
-          'reservations' => ['Billing, inspection and receipts', 'Verify payment evidence before confirming funds. A checkout needs a completed room inspection and a fully settled balance. Record missing items and a transfer reason before applying changes. Digital receipts have no receipt fee; physical receipts add the configured receipt fee shown in the folio. Review the itemized charges and discount before collecting payment.'],
-          'rooms' => ['Room status and turnover', 'A checkout returns the room to For Cleaning. Complete every essential turnover checklist item before releasing it as Available. Out of Service requires a maintenance reason. Physical status changes do not check guests in or out; use Reservations for guest movements.'],
-          'cash-audit' => ['Cash handover and end-of-day checks', 'Each staff member can have one open cash shift. Count physical cash only; card and QRPh payments do not belong in the drawer. If the count differs from the expected cash, enter a discrepancy reason. Close every shift and review pending expenses for the selected business date before locking it. Only a Super Admin can begin a recorded lock override, with a reason.'],
-          'staff' => ['Staff permissions and account care', 'Front Desk Staff can manage daily operations and their own contact details and password. Managers can review cash exceptions and expenses. Owners and Super Admins manage personnel and view audit history. Only a Super Admin can administer another Super Admin account. The last active Super Admin cannot be deactivated or demoted.'],
-        ];
-        if (isset($quickGuides[$activeTab])): ?>
-        <details class="admin-quick-guide"><summary>Quick Guide <span><?= htmlspecialchars($quickGuides[$activeTab][0], ENT_QUOTES, 'UTF-8') ?></span></summary><p><?= htmlspecialchars($quickGuides[$activeTab][1], ENT_QUOTES, 'UTF-8') ?></p></details>
-        <?php endif; ?>
 <?php
 return ['activeTab' => $activeTab, 'pageTitle' => $pageTitle, 'iconPaths' => $iconPaths];
 ?>
