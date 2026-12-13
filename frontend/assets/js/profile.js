@@ -5,15 +5,66 @@ const titles = { menu: 'Your account', profile: 'My Profile', bookings: 'My Book
 const requestedReservation = new URLSearchParams(window.location.search).get('reservation_id');
 let targetReservation = /^\d+$/.test(requestedReservation || '') ? requestedReservation : null;
 
+function showBookingBill(data, money, receipt = false) {
+  const dialog = document.createElement('dialog'); dialog.className = 'profile-bill-dialog';
+  dialog.setAttribute('aria-labelledby', 'profile-bill-title');
+  const header = document.createElement('div'); header.className = 'profile-bill-heading';
+  const heading = document.createElement('div');
+  const eyebrow = document.createElement('span'); eyebrow.className = 'profile-bill-eyebrow'; eyebrow.textContent = receipt ? 'Receipt' : 'Booking details';
+  const title = document.createElement('h3'); title.id = 'profile-bill-title'; title.textContent = receipt ? 'Your receipt' : 'Your Bill';
+  const reference = document.createElement('p'); reference.textContent = receipt ? `Receipt ${data.receipt_number} · ${data.booking_reference}` : data.booking_reference;
+  heading.append(eyebrow, title, reference);
+  if (receipt && (data.guest_name || data.room_number)) {
+    const guest = document.createElement('p'); guest.textContent = [data.guest_name, data.room_number ? `Room ${data.room_number}` : ''].filter(Boolean).join(' · '); heading.append(guest);
+  }
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-bill-close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×'; close.addEventListener('click', () => dialog.close());
+  header.append(heading, close);
+  const lines = document.createElement('div'); lines.className = 'profile-bill-lines';
+  function addLine(target, label, value, highlight = false) {
+    const row = document.createElement('div'); row.className = `profile-bill-line${highlight ? ' is-total' : ''}`;
+    const caption = document.createElement('span'); caption.textContent = label;
+    const amount = document.createElement('strong'); amount.textContent = value;
+    row.append(caption, amount); target.append(row);
+  }
+  (data.items || []).forEach(item => addLine(lines, `${item.description} × ${item.quantity}`, money.format(Number(item.line_total))));
+  const totals = document.createElement('div'); totals.className = 'profile-bill-totals';
+  if (data.bill) {
+    addLine(totals, 'Subtotal', money.format(Number(data.bill.subtotal)));
+    if (Number(data.bill.discount) > 0) addLine(totals, 'Discount', `−${money.format(Number(data.bill.discount))}`);
+    if (Number(data.bill.receipt_fee) > 0) addLine(totals, 'Receipt Fee', money.format(Number(data.bill.receipt_fee)));
+    addLine(totals, 'Total', money.format(Number(receipt ? data.final_total : data.bill.total)), true);
+  }
+  if (!receipt) {
+    addLine(totals, 'Verified Payment', money.format(Number(data.paid)));
+    addLine(totals, 'Balance', money.format(Number(data.balance)), true);
+  }
+  dialog.append(header, lines, totals);
+  if (!receipt && Number(data.pending_amount) > 0) {
+    const pending = document.createElement('p'); pending.className = 'profile-bill-note';
+    pending.textContent = `${money.format(Number(data.pending_amount))} is awaiting verification and is not yet deducted from the balance.`;
+    dialog.append(pending);
+  }
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog); dialog.showModal();
+}
+
 async function loadBookings() {
   const list = document.querySelector('#profile-bookings');
+  list.className = 'profile-bookings-list';
   list.textContent = 'Loading your bookings…';
   try {
     const response = await fetch('../../../backend/api/bookings.php?action=mine');
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Could not load your bookings.');
     list.replaceChildren();
-    if (!result.reservations.length) { list.textContent = 'You have no bookings yet.'; return; }
+    if (!result.reservations.length) {
+      const empty = document.createElement('div'); empty.className = 'profile-bookings-empty';
+      const icon = document.createElement('span'); icon.className = 'profile-bookings-empty-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '✦';
+      const title = document.createElement('h3'); title.textContent = 'Your next stay starts here';
+      const copy = document.createElement('p'); copy.textContent = 'Your bookings will appear here once you have made a reservation.';
+      const link = document.createElement('a'); link.href = 'rooms.php'; link.textContent = 'Explore rooms';
+      empty.append(icon, title, copy, link); list.append(empty); return;
+    }
     const dates = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
     const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     result.reservations.forEach((booking) => {
@@ -22,97 +73,104 @@ async function loadBookings() {
       card.dataset.reservationId = booking.reservation_id;
       card.tabIndex = -1;
       const heading = document.createElement('div');
-      heading.className = 'profile-booking-heading';
+      heading.className = 'profile-booking-heading d-flex flex-wrap';
+      const headingText = document.createElement('div'); headingText.className = 'profile-booking-heading-text';
+      const reference = document.createElement('span'); reference.className = 'profile-booking-reference'; reference.textContent = booking.booking_reference;
       const title = document.createElement('h4');
-      title.textContent = `Room ${booking.room_number} · ${booking.booking_reference}`;
+      title.textContent = `Room ${booking.room_number}`;
+      headingText.append(reference, title);
       const status = document.createElement('span');
       status.className = 'profile-status';
       status.textContent = Number(booking.pending_amount) > 0 ? 'Payment pending verification' : booking.display_status;
-      heading.append(title, status);
-      const details = document.createElement('p');
-      details.textContent = `${dates.format(new Date(booking.scheduled_start))} – ${dates.format(new Date(booking.scheduled_end))} · ${booking.package_name}`;
-      const payment = document.createElement('p');
-      payment.textContent = `Total: ${money.format(Number(booking.total))} · Balance: ${money.format(Number(booking.balance))}${Number(booking.pending_amount) > 0 ? ' · Payment awaiting verification' : ''}`;
-      card.append(heading, details, payment);
-      const bill = document.createElement('button'); bill.type = 'button'; bill.className = 'profile-action'; bill.textContent = 'View bill';
+      if (booking.status === 'Cancelled') status.classList.add('is-cancelled');
+      else if (booking.status === 'Pending' || Number(booking.pending_amount) > 0) status.classList.add('is-pending');
+      heading.append(headingText, status);
+      const packageName = document.createElement('p'); packageName.className = 'profile-booking-package';
+      packageName.textContent = [booking.room_type, booking.package_name].filter(Boolean).join(' · ');
+      const datesRow = document.createElement('div'); datesRow.className = 'profile-booking-dates row g-2';
+      [['Check-in', booking.scheduled_start], ['Check-out', booking.scheduled_end]].forEach(([label, value]) => {
+        const column = document.createElement('div'); column.className = 'col-12 col-sm-6';
+        const detail = document.createElement('div'); detail.className = 'profile-booking-date';
+        const caption = document.createElement('span'); caption.textContent = label;
+        const time = document.createElement('time'); time.dateTime = value; time.textContent = dates.format(new Date(value));
+        detail.append(caption, time); column.append(detail); datesRow.append(column);
+      });
+      const amounts = document.createElement('div'); amounts.className = 'profile-booking-amounts d-flex flex-wrap';
+      [['Total', booking.total], ['Balance', booking.balance]].forEach(([label, value]) => {
+        const detail = document.createElement('div');
+        const caption = document.createElement('span'); caption.textContent = label;
+        const amount = document.createElement('strong'); amount.textContent = money.format(Number(value));
+        detail.append(caption, amount); amounts.append(detail);
+      });
+      const actions = document.createElement('div'); actions.className = 'profile-booking-actions d-flex flex-wrap';
+      const cardError = document.createElement('p'); cardError.className = 'profile-booking-error'; cardError.setAttribute('role', 'status');
+      card.append(heading, packageName, datesRow, amounts, actions, cardError);
+      const bill = document.createElement('button'); bill.type = 'button'; bill.className = 'profile-booking-button'; bill.textContent = 'View Bill';
       bill.addEventListener('click', async () => {
         bill.disabled = true;
+        cardError.textContent = '';
         try {
           const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
           const result = await response.json();
           if (!response.ok) throw new Error(result.message || 'Could not load the bill.');
-          const data = result.booking, dialog = document.createElement('dialog'); dialog.className = 'p-4 rounded border-0';
-          const title = document.createElement('h3'); title.textContent = `Bill · ${data.booking_reference}`; dialog.append(title);
-          data.items.forEach(item => { const line = document.createElement('p'); line.textContent = `${item.description} × ${item.quantity}: ${money.format(Number(item.line_total))}`; dialog.append(line); });
-          if (data.bill) {
-            const totals = document.createElement('p');
-            totals.textContent = `Subtotal: ${money.format(Number(data.bill.subtotal))} · Discount: ${money.format(Number(data.bill.discount))} · Receipt fee: ${money.format(Number(data.bill.receipt_fee))} · Total: ${money.format(Number(data.bill.total))}`;
-            dialog.append(totals);
-          }
-          const balance = document.createElement('p'); balance.textContent = `Verified payments: ${money.format(Number(data.paid))} · Balance: ${money.format(Number(data.balance))}`; dialog.append(balance);
-          if (Number(data.pending_amount) > 0) { const pending = document.createElement('p'); pending.textContent = `Pending verification: ${money.format(Number(data.pending_amount))}. Pending payments are not deducted from the balance.`; dialog.append(pending); }
-          const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-action'; close.textContent = 'Close'; close.addEventListener('click', () => dialog.close()); dialog.append(close);
-          dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
-        } catch (error) { payment.textContent = error.message || 'Could not load the bill.'; }
+          showBookingBill(result.booking, money);
+        } catch (error) { cardError.textContent = error.message || 'Could not load the bill.'; }
         finally { bill.disabled = false; }
       });
-      card.append(bill);
+      actions.append(bill);
       if (booking.status === 'Completed') {
-        const receipt = document.createElement('button'); receipt.type = 'button'; receipt.className = 'profile-action'; receipt.textContent = 'View receipt';
+        const receipt = document.createElement('button'); receipt.type = 'button'; receipt.className = 'profile-booking-button'; receipt.textContent = 'View receipt';
         receipt.addEventListener('click', async () => {
           receipt.disabled = true;
+          cardError.textContent = '';
           try {
             const response = await fetch(`../../../backend/api/bookings.php?action=receipt&reservation_id=${encodeURIComponent(booking.reservation_id)}`); const result = await response.json();
             if (!response.ok) throw new Error(result.message || 'Could not load the receipt.');
-            const data = result.receipt, dialog = document.createElement('dialog'); dialog.className = 'p-4 rounded border-0';
-            const title = document.createElement('h3'); title.textContent = `Receipt ${data.receipt_number}`; dialog.append(title);
-            const summary = document.createElement('p'); summary.textContent = `${data.booking_reference} · ${data.guest_name} · Room ${data.room_number}`; dialog.append(summary);
-            data.items.forEach(item => { const line = document.createElement('p'); line.textContent = `${item.description} × ${item.quantity}: ${money.format(Number(item.line_total))}`; dialog.append(line); });
-            const total = document.createElement('p'); total.textContent = `Discount: ${money.format(Number(data.bill.discount))} · Receipt fee: ${money.format(Number(data.bill.receipt_fee))} · Total: ${money.format(Number(data.final_total))}`; dialog.append(total);
-            const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-action'; close.textContent = 'Close'; close.addEventListener('click', () => dialog.close()); dialog.append(close);
-            dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
-          } catch (error) { payment.textContent = error.message || 'Could not load the receipt.'; }
+            showBookingBill(result.receipt, money, true);
+          } catch (error) { cardError.textContent = error.message || 'Could not load the receipt.'; }
           finally { receipt.disabled = false; }
         });
-        card.append(receipt);
+        actions.append(receipt);
       }
       if (booking.can_pay_qrph) {
         const pay = document.createElement('button');
         pay.type = 'button';
-        pay.className = 'profile-action';
-        pay.textContent = 'Pay with QRPh';
+        pay.className = 'profile-booking-button is-primary';
+        pay.textContent = 'Proceed to QR Code Payment';
         pay.addEventListener('click', () => window.QrPayment.open(booking));
-        card.append(pay);
+        actions.append(pay);
       }
       if (booking.can_cancel) {
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'profile-action'; cancel.textContent = 'Cancel booking';
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'profile-booking-button is-destructive'; cancel.textContent = 'Cancel Booking';
         cancel.addEventListener('click', async () => {
           if (Number(booking.paid) > 0 && !confirm('This booking has a verified payment. Cancellation does not automatically issue a refund; contact the hotel about any refund. Continue?')) return;
           const reason = prompt('Enter your cancellation reason:');
           if (reason === null || !reason.trim()) return;
           cancel.disabled = true;
+          cardError.textContent = '';
           try {
             const body = new URLSearchParams({ action: 'cancel', csrf: profilePanel.dataset.csrf, reservation_id: booking.reservation_id, reason });
             const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body }); const result = await response.json();
             if (!response.ok) throw new Error(result.message || 'Could not cancel booking.');
             await loadBookings();
-          } catch (error) { payment.textContent = error.message; cancel.disabled = false; }
+          } catch (error) { cardError.textContent = error.message; cancel.disabled = false; }
         });
-        card.append(cancel);
+        actions.append(cancel);
       }
       if (booking.can_request_early_checkout) {
-        const early = document.createElement('button'); early.type = 'button'; early.className = 'profile-action'; early.textContent = 'Request early checkout';
+        const early = document.createElement('button'); early.type = 'button'; early.className = 'profile-booking-button'; early.textContent = 'Request early checkout';
         early.addEventListener('click', async () => {
           if (!confirm('Request early checkout for this stay?')) return;
           early.disabled = true;
+          cardError.textContent = '';
           try {
             const body = new URLSearchParams({ action: 'request_early', csrf: profilePanel.dataset.csrf, reservation_id: booking.reservation_id });
             const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body }); const result = await response.json();
             if (!response.ok) throw new Error(result.message || 'Could not request early checkout.');
             await loadBookings();
-          } catch (error) { payment.textContent = error.message; early.disabled = false; }
+          } catch (error) { cardError.textContent = error.message; early.disabled = false; }
         });
-        card.append(early);
+        actions.append(early);
       }
       list.append(card);
       if (targetReservation === String(booking.reservation_id)) {

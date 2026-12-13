@@ -20,6 +20,13 @@ try {
   http_response_code(503);
   exit('Room information is temporarily unavailable.');
 }
+$physicalReceiptRate = null;
+try {
+  $rate = database()->query("SELECT casanect.int_lookup_fee('PHYSICAL_RECEIPT_FEE')")->fetchColumn();
+  if (is_numeric($rate) && (float) $rate >= 0 && (float) $rate <= 100) $physicalReceiptRate = rtrim(rtrim(number_format((float) $rate, 2, '.', ''), '0'), '.');
+} catch (Throwable $error) {
+  error_log('Physical receipt fee unavailable: ' . $error->getMessage());
+}
 $selectedRoom = null;
 foreach ($rooms as $item) if ($number === $item['room_number']) { $selectedRoom = $item; break; }
 if (!$selectedRoom) {
@@ -46,6 +53,9 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
   <?php $currentPage = 'rooms';
   include __DIR__ . '/../../includes/header.php'; ?>
   <main class="page-width booking-page" id="booking" data-room-id="<?= (int) $selectedRoom['room_id'] ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" data-logged-in="<?= (isset($_SESSION['user']) && ($_SESSION['user']['role_name'] ?? '') === 'guest') ? 'true' : 'false' ?>" data-number="<?= $numberHtml ?>" data-type="<?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?>" data-max="<?= $room[1] ?>" data-rate="<?= $room[2] ?>" data-long-rate="<?= $longRate ?>" data-promo-rate="<?= $promoRate ?>">
+    <?php if (($_GET['payment_expired'] ?? '') === '1'): ?>
+      <div class="alert alert-warning" role="alert">The payment window for your previous reservation has expired. Please choose your dates and book again. If you already paid, <a href="contact.php" class="alert-link">contact the hotel</a> before paying again.</div>
+    <?php endif; ?>
     <div class="booking-heading">
       <a class="booking-back-link" href="rooms.php">Back to Rooms</a>
       <p class="eyebrow">Your stay at Casa Eskenita</p>
@@ -70,7 +80,7 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
             <div class="booking-room-heading"><h2>Room <?= $numberHtml ?></h2><span class="booking-room-type"><?= htmlspecialchars($room[0], ENT_QUOTES, 'UTF-8') ?></span></div>
             <?php if (!empty($selectedRoom['type_description'])): ?><p><?= public_room_escape($selectedRoom['type_description']) ?></p><?php endif; ?>
             <?php if (!empty($selectedRoom['description'])): ?><p><?= public_room_escape($selectedRoom['description']) ?></p><?php endif; ?>
-            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><?php foreach ($selectedRoom['amenities'] as $amenity): ?><span><?= public_room_escape($amenity) ?></span><?php endforeach; ?></div><strong>&#8369;<?= public_room_price($room[2]) ?> <small>/ night</small></strong>
+            <div class="tags"><span>Up to <?= $room[1] ?> guests</span><?php foreach ($selectedRoom['amenities'] as $amenity): ?><?php if (stripos($amenity, 'comfort room') !== false): ?><span><?= public_room_escape($amenity) ?></span><?php endif; ?><?php endforeach; ?></div><strong>&#8369;<?= public_room_price($room[2]) ?> <small>/ night</small></strong>
             <div class="booking-room-promos">
               <h3>Promo Rates</h3>
               <div><span>3 or more nights:</span><b>&#8369;<?= public_room_price($longRate) ?> / night</b></div>
@@ -92,7 +102,7 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
             <section class="booking-step" data-step="1">
               <p class="eyebrow">Step 1 of 5</p>
               <h2>Choose your <em>stay</em></h2>
-              <p class="booking-help booking-schedule-note">Checkout follows the fixed time of your selected package. If you arrive late, your checkout time stays the same.</p>
+              <p class="booking-help booking-schedule-note"><em>Checkout follows the fixed time of your selected package. If you arrive late, your checkout time stays the same.</em></p>
               <div class="package-options">
                 <label><input type="radio" name="package" value="overnight" aria-describedby="package-overnight"><span><strong>Overnight</strong><small class="package-description" id="package-overnight" hidden>Check in from 2:00 PM and check out at 12:00 NN on your selected checkout date. Checkout remains at 12:00 NN even if you arrive late. Stays of three nights or more receive a lower nightly rate.</small></span></label>
                 <label><input type="radio" name="package" value="day" aria-describedby="package-day"><span><strong>10-Hour Day Promo</strong><small class="package-description" id="package-day" hidden>Enjoy a daytime stay from 7:00 AM until 5:00 PM on the same day. Checkout remains at 5:00 PM even if you arrive late.</small></span></label>
@@ -103,6 +113,7 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
               <p class="eyebrow">Step 2 of 5</p>
               <h2>Select your <em>date</em></h2>
               <p class="booking-help calendar-instruction"><span id="calendar-instruction">Choose your check-in date on the calendar to start planning your stay.</span></p>
+              <button type="button" class="booking-change" id="change-arrival-date" hidden>Change Arrival Date</button>
               <div class="availability-calendar" aria-label="Select stay dates">
                 <div class="calendar-header">
                   <span class="calendar-caption">Room <?= $numberHtml ?> availability</span>
@@ -110,13 +121,14 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
                 </div>
                 <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
                 <div class="calendar-grid" id="calendar-grid"></div>
-                <div class="calendar-legend"><span><i class="legend-selected"></i>Selected</span></div><p class="booking-help">Availability is checked when you continue.</p>
+                <div class="calendar-legend"><span><i class="legend-booked"></i>Booked</span><span><i class="legend-selected"></i>Selected</span></div>
+                <div class="availability-pill" id="calendar-availability-status" data-state="idle" role="status" aria-live="polite"><span class="availability-pill-icon" id="calendar-status-icon" aria-hidden="true">i</span><span id="calendar-status-text">Choose your dates to check availability.</span></div>
               </div>
               <div id="calendar-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
               <div class="booking-date-fields">
                 <div class="booking-date-field"><label class="form-label" for="stay-date">Selected Arrival Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="stay-date" required><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose arrival date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div></div>
                 <div class="booking-date-field" id="overnight-dates"><label class="form-label" for="checkout-date">Check-Out Date</label><div class="booking-date-input"><div class="date-input-display"><input class="form-control" type="date" id="checkout-date"><span aria-hidden="true">MM/DD/YYYY</span></div><button class="date-picker-toggle" type="button" aria-label="Choose check-out date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button></div><div class="date-picker" hidden></div>
-                  <p class="booking-help" id="night-count">Checkout defaults to the next day and can be changed for up to 60 nights.</p>
+                  <p class="booking-help" id="night-count">Choose a checkout date after your arrival.</p>
                 </div>
               </div>
             </section>
@@ -134,7 +146,7 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
               <p class="booking-help">Selected items reserve stock when you book. Stock is released if the booking is cancelled.</p>
               <div class="booking-extras">
                 <?php foreach ($addons as $addon): $code = htmlspecialchars($addon['add_on_code'], ENT_QUOTES, 'UTF-8'); $stock = $addon['available_stock']; ?>
-                <div class="booking-extra"><label><input type="checkbox" data-booking-addon="<?= $code ?>" data-addon-price="<?= htmlspecialchars($addon['amount'], ENT_QUOTES, 'UTF-8') ?>" <?= $stock !== null && (int) $stock < 1 ? 'disabled' : '' ?>><span><strong><?= htmlspecialchars($addon['add_on_name'], ENT_QUOTES, 'UTF-8') ?> <b>&#8369;<?= number_format((float) $addon['amount'], 2) ?> each</b></strong><?php if ($stock !== null && (int) $stock < 1): ?><small>Out of stock</small><?php endif; ?></span></label>
+                <div class="booking-extra"><label><input type="checkbox" data-booking-addon="<?= $code ?>" data-addon-name="<?= htmlspecialchars($addon['add_on_name'], ENT_QUOTES, 'UTF-8') ?>" data-addon-price="<?= htmlspecialchars($addon['amount'], ENT_QUOTES, 'UTF-8') ?>" <?= $stock !== null && (int) $stock < 1 ? 'disabled' : '' ?>><span><strong><?= htmlspecialchars($addon['add_on_name'], ENT_QUOTES, 'UTF-8') ?> <b>&#8369;<?= number_format((float) $addon['amount'], 2) ?> each</b></strong><?php if ($stock !== null && (int) $stock < 1): ?><small>Out of stock</small><?php endif; ?></span></label>
                   <?php if ($addon['add_on_code'] !== 'ADD_EXTRA_BED'): ?><div class="extra-quantity"><label for="quantity-<?= $code ?>">Quantity</label><input class="form-control" type="number" id="quantity-<?= $code ?>" data-addon-quantity="<?= $code ?>" min="1" max="<?= $stock === null ? 20 : min(20, (int) $stock) ?>" step="1" value="1" disabled></div><?php endif; ?>
                 </div>
                 <?php endforeach; ?>
@@ -155,18 +167,14 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
                 <label><input type="radio" name="payment" value="Maya &amp; GCash" aria-describedby="payment-qr"><span><strong>Maya &amp; GCash</strong><small class="package-description" id="payment-qr" hidden>Reserve first, then scan the QR and upload your payment screenshot within 15 minutes. Staff will verify your payment at the hotel.</small></span></label>
                 <label><input type="radio" name="payment" value="Card" aria-describedby="payment-card"><span><strong>Debit or Credit Card</strong><small class="package-description" id="payment-card" hidden>Pay by debit or credit card at check-in. Please arrive 45 minutes before your scheduled check-in time so our staff can help settle your card payment.</small></span></label>
               </div>
-              <section class="qr-payment" id="qr-payment" aria-labelledby="qr-payment-title" hidden>
-                <h3 id="qr-payment-title">Maya &amp; GCash <em>Payment</em></h3>
-                <p class="qr-copy">After you reserve, choose a payment app, scan its QR code and upload your screenshot. Your payment remains pending until staff verify it.</p>
-              </section>
             </section>
             <section class="booking-step" data-step="5" hidden>
               <p class="eyebrow">Step 5 of 5</p>
               <h2>Review your <em>stay</em></h2>
               <p class="booking-help booking-schedule-note">Take a moment to check your stay details and charges before continuing.</p>
               <div id="booking-summary" class="booking-summary"></div>
-              <div class="receipt-total-row"><label class="receipt-option" hidden><input type="checkbox" id="physical-receipt"><span>Physical Receipt (Optional)</span></label><div id="booking-total" class="booking-total"></div></div>
-              <ul class="booking-help review-details-note"><li>Ask the front desk about physical receipts.</li><li>PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown.</li></ul>
+              <div class="receipt-total-row"><label class="receipt-option"><input type="checkbox" id="physical-receipt" <?= $physicalReceiptRate === null ? 'disabled' : '' ?>><span>Physical Receipt (Optional)</span></label><div id="booking-total" class="booking-total"></div></div>
+              <ul class="booking-help review-details-note"><li><?= $physicalReceiptRate === null ? 'Physical receipts are currently unavailable. Please ask the front desk.' : 'A physical receipt costs ' . htmlspecialchars($physicalReceiptRate, ENT_QUOTES, 'UTF-8') . '% of the subtotal shown. A digital receipt is free.' ?></li><li>PWD and Senior Citizen discounts are subject to staff verification at check-in and are not deducted from the total shown.</li></ul>
             </section>
             <div id="booking-error" class="alert alert-danger booking-error mt-3 d-none" role="alert"></div>
             <div class="booking-actions"><button type="button" id="back-step" class="btn btn-outline-secondary" hidden>Back</button><button type="button" id="next-step" class="pill pill-green booking-button" aria-disabled="true">Continue <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button><button class="pill pill-green booking-button" id="preview-confirm" type="button" hidden>Confirm Booking <span><img src="../../assets/img/icons/arrowdark.svg" alt=""></span></button></div>
@@ -177,7 +185,19 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
           <p class="booking-amenities-description">Enjoy these complimentary amenities for a more comfortable stay!</p>
           <ul>
             <?php foreach ($selectedRoom['amenities'] as $amenity): ?>
-              <li><span class="amenity-icon" aria-hidden="true">&#10003;</span><span><?= public_room_escape($amenity) ?></span></li>
+              <?php
+                $amenityName = mb_strtolower($amenity);
+                if (str_contains($amenityName, 'comfort room') || in_array(trim($amenityName), ['standard bedding & comforter', 'garden view patio'], true)) continue;
+                $icon = str_contains($amenityName, 'wi-fi') || str_contains($amenityName, 'wifi') ? 'wifi.svg' : null;
+              ?>
+              <li><span class="amenity-icon" aria-hidden="true">
+                <?php if ($icon): ?><img src="../../assets/img/icons/<?= $icon ?>" alt="">
+                <?php elseif (str_contains($amenityName, 'air')): ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="10" rx="2"></rect><path d="M7 18c1-1 1-2 0-3m5 5c1-1 1-2 0-3m5 1c1-1 1-2 0-3M7 11h10"></path></svg>
+                <?php elseif (str_contains($amenityName, 'tv') || str_contains($amenityName, 'television')): ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-3v3"></path></svg>
+                <?php elseif (str_contains($amenityName, 'toiletr')): ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v3m4-3v3M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3Zm2 7h4m-2-2v4"></path></svg>
+                <?php elseif (str_contains($amenityName, 'safety box') || str_contains($amenityName, 'safe box')): ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="10" cy="12" r="3"></circle><path d="M10 9v6m-3-3h6m4-4h.01M17 11h.01M17 14h.01M7 20v1m10-1v1"></path></svg>
+                <?php else: ?>&#10003;<?php endif; ?>
+              </span><span><?= public_room_escape($amenity) ?></span></li>
             <?php endforeach; ?>
           </ul>
         </section>
@@ -188,8 +208,10 @@ $numberHtml = htmlspecialchars($number, ENT_QUOTES, 'UTF-8');
     <div class="confirmation-content">
       <div class="confirmation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"></path></svg></div>
       <h2 id="confirmation-title">Booking <em>received</em></h2>
+      <div class="confirmation-reference"><strong>Booking Reference</strong><span id="confirmation-reference"></span></div>
+      <p class="confirmation-notice text-center" id="confirmation-notice" role="status"></p>
       <div id="confirmation-summary" class="booking-summary"></div>
-      <button type="button" class="pill pill-green" id="confirmation-pay-qr" hidden>Pay with QRPh</button>
+      <button type="button" class="pill pill-green" id="confirmation-pay-qr" hidden>Proceed to QR Code Payment</button>
       <div class="confirmation-actions"><a href="../../../index.php">Back to Home</a><a href="../../../index.php?view=bookings">View My Bookings</a></div>
     </div>
   </dialog>

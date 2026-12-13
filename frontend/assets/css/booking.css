@@ -490,6 +490,47 @@
   background: #1f3b2c;
 }
 
+.availability-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 10px 15px;
+  border: 1px solid #d5e3d7;
+  border-radius: 22px;
+  background: #f4f7f2;
+  color: #405a49;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.availability-pill-icon {
+  display: inline-grid;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.availability-pill[data-state="success"] {
+  border-color: #afd2b5;
+  background: #e6f4e8;
+  color: #195a30;
+}
+
+.availability-pill[data-state="unavailable"],
+.availability-pill[data-state="error"] {
+  border-color: #e8b3ad;
+  background: #fae8e6;
+  color: #942e25;
+}
+
 .booking-page {
   padding-top: 24px;
 }
@@ -809,6 +850,28 @@
 .qr-reminder:not([hidden]) { display: flex; align-items: flex-start; gap: 9px; }
 .qr-reminder::before { content: '!'; display: grid; flex: 0 0 18px; place-items: center; height: 18px; border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1; }
 
+.qr-payment-dialog [hidden] { display: none !important; }
+.qr-payment-dialog .confirmation-content { text-align: left; }
+.qr-payment-dialog .qr-payment-heading { align-items: flex-start; }
+.qr-payment-dialog .qr-payment-heading h2 { margin: 4px 0 0; }
+.qr-payment-dialog .qr-payment-heading .eyebrow { margin: 0; }
+.qr-payment-dialog .qr-booking { margin: 14px 0 0 !important; max-width: none !important; text-align: left; overflow-wrap: anywhere; }
+.qr-payment-dialog .qr-booking-pill, .qr-payment-dialog .qr-amount-pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; max-width: 100%; padding: 8px 14px; border: 1px solid #d5e3d7; border-radius: 999px; background: #f1f7ef; color: #315e43; font-size: 13px; overflow-wrap: anywhere; }
+.qr-payment-dialog .qr-booking-pill, .qr-payment-dialog .qr-amount-pill strong { color: #1f3b2c; font-weight: 600; }
+.qr-payment-dialog .qr-copy { margin: 14px 0 0 !important; max-width: none !important; text-align: left; }
+.qr-payment-dialog .qr-payment { margin-top: 20px; }
+.qr-payment-dialog .qr-code-image { display: block; width: min(100%, 240px); max-height: 320px; margin: 18px auto; border-radius: 12px; object-fit: contain; }
+.qr-payment-dialog .qr-details .form-label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 600; }
+.qr-payment-dialog .qr-details input[type="file"] { max-width: 100%; padding: 8px; color: #64766a; font-size: 13px; }
+.qr-payment-dialog .qr-details input[type="file"]::file-selector-button { margin: 0 12px 0 0; padding: 8px 14px; border: 0; border-radius: 999px; background: #1f3b2c; color: white; cursor: pointer; }
+.qr-payment-dialog .qr-details p { margin: 7px 0 0; text-align: left; }
+.qr-payment-dialog .qr-result { margin: 16px 0 0; color: #315e43; font-size: 13px; line-height: 1.55; text-align: left; overflow-wrap: anywhere; }
+.qr-payment-dialog .qr-result:empty { display: none; }
+.qr-payment-dialog .qr-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.qr-payment-dialog .qr-confirm { justify-content: center; padding: 12px 20px; border: 0; font-size: 13px; text-align: center; }
+.qr-payment-dialog .qr-confirm:disabled { background: #a7b8a9; color: white; cursor: not-allowed; }
+.qr-payment-dialog .qr-contact { color: #315e43; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
 @keyframes package-reveal {
   from { opacity: 0; transform: translateY(-5px); }
   to { opacity: 1; transform: translateY(0); }
@@ -982,12 +1045,14 @@
 .discount-card .discount-note { margin-bottom: 0; font-size: 12px; font-style: italic; }
 .booking-charge { margin-bottom: 0; border: 1px solid #cbd9cd; border-radius: 14px; background: white; }
 .guest-charge-title { display: inline-flex; padding: 7px 12px; border-radius: 999px; background: #1f3b2c; color: white; font-size: 12px; font-weight: 600; }
-#guest-charge { display: grid; gap: 10px; margin-top: 16px; }
-#guest-charge > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; min-width: 0; overflow-wrap: anywhere; color: #53695a; font-size: 13px; }
-#guest-charge > div:last-child:not(:first-child) { padding-top: 10px; border-top: 1px dashed #cbd9cd; }
+#guest-charge { display: grid; gap: 0; margin-top: 16px; }
+#guest-charge > .guest-charge-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; min-width: 0; padding: 11px 0; border-bottom: 1px dashed #cbd9cd; overflow-wrap: anywhere; color: #53695a; font-size: 13px; }
 #guest-charge strong { color: #1f3b2c; font-weight: 600; }
 #guest-charge .guest-charge-reminder { padding: 5px 11px; border-radius: 999px; background: #eef4ec; color: #315e43; font-size: 12px; }
 .guest-charge-quantity { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #eef4ec; color: #315e43; font-size: 12px; white-space: nowrap; }
+#guest-charge > .guest-charge-total { display: flex; justify-content: flex-end; padding-top: 14px; }
+.guest-charge-total-pill { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; max-width: 100%; padding: 10px 14px; border-radius: 22px; background: #1f3b2c; color: white; font-size: 13px; overflow-wrap: anywhere; }
+#guest-charge .guest-charge-total-pill strong { color: white; }
 
 .booking-summary {
   display: grid;
@@ -1016,6 +1081,10 @@
 .confirmation-content h2 { margin: 8px 0 12px; font-size: clamp(28px, 5vw, 38px); }
 .confirmation-content h2 em { color: #527864; }
 .confirmation-content > p:not(.eyebrow) { margin: 0 auto; max-width: 460px; color: #64766a; font-size: 13px; line-height: 1.6; }
+.confirmation-reference { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 20px 0 12px; color: #1f3b2c; }
+.confirmation-reference strong { font-size: 14px; }
+.confirmation-reference span { max-width: 100%; color: #527864; font-size: 15px; letter-spacing: .05em; overflow-wrap: anywhere; }
+.confirmation-content > .confirmation-notice { max-width: 100%; padding: 12px 18px; border: 1px solid #d5e3d7; border-radius: 22px; background: #f1f7ef; color: #315e43; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 .confirmation-content .booking-summary { margin: 16px 0; text-align: left; }
 .confirmation-content .booking-summary div { padding-top: 8px; padding-bottom: 8px; }
 .confirmation-content .booking-summary .confirmation-total-row { justify-content: flex-end; }

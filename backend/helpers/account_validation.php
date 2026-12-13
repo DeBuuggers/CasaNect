@@ -43,3 +43,8 @@ function validate_new_password($password, $confirmation): void
         throw new InvalidArgumentException('Passwords do not match.');
     }
 }
+
+function validate_distinct_password(string $current, string $newPassword): void
+{
+    if (hash_equals($current, $newPassword)) throw new InvalidArgumentException('Your new password must be different from your current password.');
+}

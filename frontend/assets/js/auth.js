@@ -39,6 +39,11 @@ if (shell) {
   switchView(new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login', true);
 }
 
+if (new URLSearchParams(window.location.search).get('password_updated') === '1') {
+  const feedback = document.querySelector('#user-login-form .auth-result, #admin-login-form .auth-result');
+  if (feedback) feedback.textContent = 'Your password has been changed. Please log in with your new password.';
+}
+
 document.querySelectorAll('[data-password-toggle]').forEach((button) => {
   button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.passwordToggle);
@@ -61,14 +66,15 @@ function errorFor(input, message) {
 
 function validateInput(input, form) {
   const value = input.value.trim();
+  const emailFormat = /^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i;
   let message = '';
   if (input.required && !value) message = 'This field is required.';
-  else if (value && input.type === 'email' && input.validity.typeMismatch) message = 'Enter a valid email address.';
+  else if (value && input.type === 'email' && (input.validity.typeMismatch || (form.id === 'signup-form' && !emailFormat.test(value)))) message = 'Enter a valid email address, such as name@example.com.';
   else if (value && input.name === 'identifier' && !/^[0-9]{11}$/.test(value)) {
     const email = document.createElement('input');
     email.type = 'email';
     email.value = value;
-    if (!email.checkValidity() || !value.includes('@') || /\s/.test(value)) message = 'Enter a valid email address or an 11-digit phone number.';
+    if (!email.checkValidity() || (form.id === 'user-login-form' ? !emailFormat.test(value) : !value.includes('@') || /\s/.test(value))) message = 'Enter a valid email address or an 11-digit phone number.';
   } else if (value && input.name === 'phone' && !/^[0-9]{11}$/.test(value)) message = 'Enter exactly 11 digits.';
   else if (value && form.id === 'signup-form' && input.name === 'password' && !/^(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).{8,}$/.test(input.value)) message = 'Use at least 8 characters, one uppercase letter, and one special character.';
   else if (value && input.name === 'confirm_password' && input.value !== form.elements.password.value) message = 'Passwords do not match.';
@@ -79,6 +85,7 @@ function validateInput(input, form) {
 document.querySelectorAll('.auth-form').forEach((form) => {
   const inputs = [...form.querySelectorAll('input:not([type="hidden"])')];
   inputs.forEach((input) => input.addEventListener('input', () => {
+    if (form.id === 'signup-form' && input.name === 'phone') input.value = input.value.replace(/[^0-9]/g, '');
     if (input.getAttribute('aria-invalid') === 'true') validateInput(input, form);
     if (input.name === 'password' && form.elements.confirm_password && form.elements.confirm_password.value) validateInput(form.elements.confirm_password, form);
     form.querySelector('.auth-result').textContent = '';

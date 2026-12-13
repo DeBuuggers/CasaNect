@@ -50,6 +50,7 @@ try {
         if ($hasMore) array_pop($rows);
         foreach ($rows as &$row) {
             $row['has_proof'] = !empty($row['proof_url']);
+            if ($row['method'] === 'qrph' && preg_match('/^SCREENSHOT-[a-f0-9]{32}$/D', (string) $row['reference_number'])) $row['reference_number'] = 'Not provided';
             unset($row['proof_url']);
         }
         unset($row);
@@ -141,8 +142,8 @@ try {
     if ($action !== 'submit' || $user['role_name'] !== 'guest') payment_response(403, ['message' => 'You cannot perform this action.']);
     $reservation = payment_id($_POST['reservation_id'] ?? null);
     $reference = $_POST['reference_number'] ?? '';
-    if (!is_string($reference) || trim($reference) === '' || mb_strlen($reference) > 100) throw new InvalidArgumentException('Enter the payment transaction reference number.');
-    $reference = trim($reference);
+    if (!is_string($reference) || mb_strlen(trim($reference)) > 100) throw new InvalidArgumentException('Enter a valid payment reference.');
+    $reference = trim($reference) ?: 'SCREENSHOT-' . bin2hex(random_bytes(16));
     $file = $_FILES['proof'] ?? null;
     $extension = image_upload_extension($file);
     $result = with_database_role('guest', function (PDO $db) use ($user, $reservation, $reference, $file, $extension, &$storedPath) {

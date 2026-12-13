@@ -24,11 +24,12 @@ function booking_input(array $input): array
     $adults = filter_var($input['adults'] ?? null, FILTER_VALIDATE_INT);
     $ages = $input['ages'] ?? [];
     $addons = $input['addons'] ?? [];
+    $receipt = $input['receipt_type'] ?? 'digital';
     if (!is_string($package) || !isset($packages[$package]) || !is_string($date) ||
         !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || !DateTimeImmutable::createFromFormat('!Y-m-d', $date) ||
         DateTimeImmutable::createFromFormat('!Y-m-d', $date)->format('Y-m-d') !== $date ||
         !$room || $room < 1 || !$nights || $nights < 1 || $nights > 60 ||
-        ($package !== 'overnight' && $nights !== 1) || !$adults || $adults < 1 || $adults > 20 || !is_array($ages) || count($ages) > 20 || !is_array($addons) || count($addons) > 3) {
+        ($package !== 'overnight' && $nights !== 1) || !$adults || $adults < 1 || $adults > 20 || !is_array($ages) || count($ages) > 20 || !is_array($addons) || count($addons) > 3 || !in_array($receipt, ['digital', 'physical'], true)) {
         throw new InvalidArgumentException('Check the room, dates, package and guest counts.');
     }
     $children = [];
@@ -45,7 +46,16 @@ function booking_input(array $input): array
         }
         $selected[$code] = $quantity;
     }
-    return ['room' => $room, 'package' => $packages[$package], 'date' => $date, 'nights' => $nights, 'adults' => $adults, 'ages' => '{' . implode(',', $children) . '}', 'addons' => $selected];
+    return ['room' => $room, 'package' => $packages[$package], 'date' => $date, 'nights' => $nights, 'adults' => $adults, 'ages' => '{' . implode(',', $children) . '}', 'addons' => $selected, 'receipt_type' => $receipt];
+}
+
+function booking_receipt_rate(PDO $db): string
+{
+    $db->exec('RESET ROLE');
+    $rate = (string) $db->query("SELECT casanect.int_lookup_fee('PHYSICAL_RECEIPT_FEE')")->fetchColumn();
+    $db->exec('SET LOCAL ROLE casanect_guest');
+    if (!is_numeric($rate) || (float) $rate < 0 || (float) $rate > 100) throw new RuntimeException('Receipt fee unavailable');
+    return $rate;
 }
 
 function booking_quote(PDO $db, array $data): array
@@ -70,13 +80,44 @@ function booking_quote(PDO $db, array $data): array
     if (count($items) !== count($data['addons'])) throw new DomainException('One or more selected add-ons are unavailable.');
     $quote['addon_items'] = $items;
     $quote['addon_total'] = $amount;
+    $quote['additional_charge_total'] = bcadd((string) $quote['extra_guest_charge'], $amount, 2);
     $quote['total'] = bcadd((string) $quote['total'], $amount, 2);
+    $quote['receipt_fee'] = '0.00';
+    if ($data['receipt_type'] === 'physical') {
+        $rate = booking_receipt_rate($db);
+        $stmt = $db->prepare('SELECT round(CAST(? AS numeric) * CAST(? AS numeric) / 100, 2)');
+        $stmt->execute([$quote['total'], $rate]);
+        $quote['receipt_fee'] = (string) $stmt->fetchColumn();
+        $quote['total'] = bcadd($quote['total'], $quote['receipt_fee'], 2);
+    }
     return $quote;
 }
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 $user = $_SESSION['user'] ?? null;
 try {
+    if ($action === 'calendar' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $month = $_GET['month'] ?? '';
+        if (!is_string($month) || !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $month)) {
+            throw new InvalidArgumentException('Choose a valid calendar month.');
+        }
+        $data = booking_input([
+            'room_id' => $_GET['room_id'] ?? null,
+            'package' => $_GET['package'] ?? '',
+            'date' => $month . '-01',
+            'nights' => $_GET['nights'] ?? '1',
+            'adults' => '1',
+        ]);
+        $days = with_database_role('guest', function (PDO $db) use ($data) {
+            $db->exec('RESET ROLE');
+            $stmt = $db->prepare("SELECT to_char(d.day, 'YYYY-MM-DD') AS date, q.is_available, (q.starts_at > now()) AS is_future, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AND EXISTS (SELECT 1 FROM casanect.reservation_room_assignments a JOIN casanect.reservations r ON r.reservation_id = a.reservation_id WHERE a.room_id = CAST(? AS integer) AND a.is_blocking AND a.stay_period && tstzrange(single_day.starts_at, single_day.ends_at, '[)') AND r.status NOT IN ('Cancelled', 'Completed') AND (r.status <> 'Pending' OR r.hold_expires_at > now() OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND (p.status = 'verified' OR (p.method = 'qrph' AND p.status = 'pending')))) AND (r.status <> 'Pending' OR r.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND p.method = 'qrph'))) AS is_booked, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AS is_unavailable FROM generate_series(CAST(? AS date), CAST(? AS date) + interval '1 month - 1 day', interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), CAST(? AS integer), 1, '{}'::integer[]) AS q CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), 1, 1, '{}'::integer[]) AS single_day ORDER BY d.day");
+            $stmt->execute([$data['room'], $data['date'], $data['date'], $data['room'], $data['package'], $data['nights'], $data['room'], $data['package']]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $db->exec('SET LOCAL ROLE casanect_guest');
+            return $rows;
+        });
+        booking_response(200, ['days' => $days]);
+    }
     if ($action === 'quote' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $data = booking_input($_GET);
         $quote = with_database_role('guest', fn(PDO $db) => booking_quote($db, $data));
@@ -133,8 +174,8 @@ try {
     }
     if ($action === 'mine' && $_SERVER['REQUEST_METHOD'] === 'GET' && $user['role_name'] === 'guest') {
         $rows = with_database_role('guest', function (PDO $db) use ($user) {
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_guest_history(CAST(? AS bigint), NULL::bigint)');
-            $stmt->execute([$user['user_id']]);
+            $stmt = $db->prepare("SELECT h.* FROM casanect.fn_get_guest_history(CAST(? AS bigint), NULL::bigint) h WHERE h.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(casanect.fn_get_reservation_detail(CAST(? AS bigint), h.reservation_id)->'payments', '[]'::jsonb)) p WHERE p->>'method' = 'qrph')");
+            $stmt->execute([$user['user_id'], $user['user_id']]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         });
         booking_response(200, ['reservations' => $rows]);
@@ -239,6 +280,13 @@ try {
         if ($data['addons']) {
             $stmt = $db->prepare('CALL casanect.sp_reserve_booking_addons(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS jsonb))');
             $stmt->execute([$user['user_id'], $result['p_reservation_id'], json_encode((object) $data['addons'])]);
+        }
+        if ($data['receipt_type'] === 'physical') {
+            $db->exec('RESET ROLE');
+            $stmt = $db->prepare("UPDATE casanect.folios f SET receipt_type = 'physical', receipt_fee_percent = casanect.int_lookup_fee('PHYSICAL_RECEIPT_FEE') FROM casanect.reservations r JOIN casanect.guest_profiles g ON g.guest_id = r.guest_id WHERE f.reservation_id = r.reservation_id AND r.reservation_id = CAST(? AS bigint) AND g.user_id = CAST(? AS bigint) AND r.created_by = CAST(? AS bigint) AND r.source = 'online' AND r.status = 'Pending' AND r.hold_expires_at > now() AND f.finalized_at IS NULL AND NOT EXISTS (SELECT 1 FROM casanect.payments p WHERE p.folio_id = f.folio_id)");
+            $stmt->execute([$result['p_reservation_id'], $user['user_id'], $user['user_id']]);
+            if ($stmt->rowCount() !== 1) throw new DomainException('The receipt option could not be saved. Please try again.');
+            $db->exec('SET LOCAL ROLE casanect_guest');
         }
         $stmt = $db->prepare('SELECT casanect.fn_get_reservation_detail(CAST(? AS bigint), CAST(? AS bigint))');
         $stmt->execute([$user['user_id'], $result['p_reservation_id']]);

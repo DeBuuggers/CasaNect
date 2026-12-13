@@ -15,6 +15,20 @@ function public_room_catalog(PDO $db): array
     return $rooms;
 }
 
+function public_featured_rooms(array $catalog): array
+{
+    $preferred = [];
+    $remaining = [];
+    foreach ($catalog as $room) {
+        if (in_array($room['is_featured'], [true, 1, '1', 't'], true)) {
+            $preferred[] = $room;
+        } else {
+            $remaining[] = $room;
+        }
+    }
+    return array_slice(array_merge($preferred, $remaining), 0, 5);
+}
+
 function public_room_escape($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

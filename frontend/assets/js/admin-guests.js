@@ -43,6 +43,8 @@
         [`${guest.first_name} ${guest.last_name}`, `${guest.email || 'No email'} · ${guest.phone}`, String(guest.booking_count), guest.is_flagged ? `Flagged: ${guest.flag_reason}` : 'None', guest.is_archived ? 'Archived' : 'Active'].forEach(value => {
           const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
         });
+        const address = [guest.barangay, guest.municipality].filter(Boolean).join(', ');
+        if (address) { const location = document.createElement('small'); location.className = 'd-block text-muted'; location.textContent = address; row.children[1].append(location); }
         const actions = document.createElement('td');
         const historyButton = document.createElement('button'); historyButton.type = 'button'; historyButton.className = 'guest-button secondary'; historyButton.textContent = 'History'; historyButton.addEventListener('click', () => history(guest)); actions.append(historyButton);
         if (!guest.is_archived) {

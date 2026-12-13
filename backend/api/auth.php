@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../helpers/session.php';
 require_once __DIR__ . '/../config/connect.php';
 require_once __DIR__ . '/../helpers/account_validation.php';
+require_once __DIR__ . '/../helpers/password_security.php';
 start_app_session();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -52,9 +53,10 @@ if ($action === 'register') {
         $municipality = trim($municipality);
         $barangay = trim($barangay) === '' ? null : trim($barangay);
         validate_new_password($_POST['password'] ?? null, $_POST['confirm_password'] ?? null);
-        with_database_role('guest', function (PDO $db) use ($details, $municipality, $barangay): void {
+        $passwordHash = secure_account_password($_POST['password']);
+        with_database_role('guest', function (PDO $db) use ($details, $municipality, $barangay, $passwordHash): void {
             $stmt = $db->prepare('CALL casanect.sp_register_guest_with_address(?, ?, ?, ?, ?, ?, ?, NULL, NULL)');
-            $stmt->execute([$details['first_name'], $details['last_name'], $details['email'], $details['phone'], $_POST['password'], $municipality, $barangay]);
+            $stmt->execute([$details['first_name'], $details['last_name'], $details['email'], $details['phone'], $passwordHash, $municipality, $barangay]);
         });
         respond(201, ['message' => 'Account created. You can now log in.']);
     } catch (InvalidArgumentException $e) {
@@ -84,9 +86,7 @@ if (
 }
 try {
     $user = with_database_role('guest', function (PDO $db) use ($identifier, $password) {
-        $stmt = $db->prepare('SELECT * FROM casanect.fn_authenticate(?, ?)');
-        $stmt->execute([$identifier, $password]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        return authenticate_account($db, 'guest', $identifier, $password);
     });
     if (
         !$user || !in_array($user['role_name'], ['guest', 'staff', 'manager', 'owner', 'super_admin'], true) ||

@@ -16,6 +16,12 @@
   const backButton = document.querySelector('#back-step');
   let step = 1;
   let currentQuote = null;
+  let selectedNights = 1;
+  let dateFeedbackState = 'idle';
+  let dateRequestId = 0;
+  let chargeRequestId = 0;
+  let chargeTimer;
+  const calendarCache = new Map();
 
   function bookingParameters() {
     const parameters = new URLSearchParams({
@@ -23,7 +29,8 @@
       package: document.querySelector('input[name="package"]:checked')?.value || '',
       date: dateField.value,
       nights: document.querySelector('input[name="package"]:checked')?.value === 'overnight' ? String(nightCount()) : '1',
-      adults: adultsField.value
+      adults: adultsField.value,
+      receipt_type: document.querySelector('#physical-receipt').checked ? 'physical' : 'digital'
     });
     agesContainer.querySelectorAll('select').forEach((field) => parameters.append('ages[]', String(Math.floor(Number(field.value) / 12))));
     document.querySelectorAll('[data-booking-addon]:checked').forEach((field) => {
@@ -38,8 +45,12 @@
     const response = await fetch(`../../../backend/api/bookings.php?action=quote&${parameters}`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Could not check availability.');
-    if (!data.quote.is_available || !data.quote.fits_occupancy) throw new Error(data.quote.unavailable_reason || 'This room does not accommodate the selected guests.');
-    if (new Date(data.quote.starts_at) <= new Date()) throw new Error('Choose a future check-in time.');
+    if (!data.quote.is_available || new Date(data.quote.starts_at) <= new Date()) {
+      const problem = new Error(data.quote.unavailable_reason || 'Choose a future check-in time.');
+      problem.dateUnavailable = true;
+      throw problem;
+    }
+    if (!data.quote.fits_occupancy) throw new Error('This room does not accommodate the selected guests.');
     currentQuote = data.quote;
   }
 
@@ -47,13 +58,18 @@
   nextButton.addEventListener('click', async () => {
     if (!validateStep()) return;
     nextButton.disabled = true;
+    if (step === 2) dateRequestId++;
     try {
       if (step === 2 || step === 3) await getQuote();
       step++;
       showStep();
     } catch (problem) {
-      error.textContent = problem.message || 'Could not check availability.';
-      error.classList.remove('d-none');
+      if (step === 2 && problem.dateUnavailable) {
+        clearUnavailableSelection();
+      } else {
+        error.textContent = problem.message || 'Could not check availability.';
+        error.classList.remove('d-none');
+      }
     } finally { nextButton.disabled = false; }
   });
   backButton.addEventListener('click', () => { step--; showStep(); });
@@ -75,11 +91,105 @@
     return `${year}-${month}-${day}`;
   }
 
+  function calendarAvailability(month, redraw) {
+    const packageValue = document.querySelector('input[name="package"]:checked')?.value;
+    if (!packageValue) return null;
+    const monthKey = dateKey(month).slice(0, 7);
+    const nights = packageValue === 'overnight' ? selectedNights : 1;
+    const key = `${packageValue}:${nights}:${monthKey}`;
+    let entry = calendarCache.get(key);
+    if (entry && entry.finishedAt && Date.now() - entry.finishedAt > 30000) {
+      calendarCache.delete(key);
+      entry = null;
+    }
+    if (!entry) {
+      entry = { state: 'loading', days: new Map(), listeners: new Set(), finishedAt: 0 };
+      calendarCache.set(key, entry);
+      const params = new URLSearchParams({ action: 'calendar', room_id: booking.dataset.roomId, package: packageValue, month: monthKey, nights: String(nights) });
+      fetch(`../../../backend/api/bookings.php?${params}`).then(async response => {
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.days)) throw new Error('Calendar unavailable');
+        entry.days = new Map(result.days.map(day => [day.date, day]));
+        entry.state = 'ready';
+      }).catch(() => { entry.state = 'error'; }).finally(() => {
+        entry.finishedAt = Date.now();
+        entry.listeners.forEach(listener => listener());
+        entry.listeners.clear();
+      });
+    }
+    if (entry.state === 'loading') entry.listeners.add(redraw);
+    return entry;
+  }
+
   function validateDate() {
     dateField.setCustomValidity('');
   }
 
+  function setDateFeedback(state, message) {
+    dateFeedbackState = state;
+    const pill = document.querySelector('#calendar-availability-status');
+    pill.dataset.state = state;
+    document.querySelector('#calendar-status-icon').textContent = state === 'success' ? '✓' : state === 'unavailable' || state === 'error' ? '!' : 'i';
+    const text = document.querySelector('#calendar-status-text');
+    if (text.textContent !== message) text.textContent = message;
+  }
+
+  function clearUnavailableSelection() {
+    dateRequestId++;
+    currentQuote = null;
+    dateField.value = '';
+    checkoutField.value = '';
+    selectedNights = 1;
+    updateCheckout(true);
+    validateDate();
+    error.classList.add('d-none');
+    calendarError.classList.add('d-none');
+    setDateFeedback('unavailable', 'Your chosen dates or times are unavailable. Please choose your dates again.');
+    calendarCache.clear();
+    updateCalendarInstruction();
+    renderCalendar();
+  }
+
+  async function checkSelectedDates() {
+    const requestId = ++dateRequestId;
+    currentQuote = null;
+    const packageValue = document.querySelector('input[name="package"]:checked')?.value;
+    if (!packageValue || !dateField.value || (packageValue === 'overnight' && !checkoutField.value)) {
+      setDateFeedback('idle', packageValue === 'overnight' && dateField.value ? 'Choose your checkout date to check your complete stay.' : 'Choose your dates to check availability.');
+      return;
+    }
+    const nights = packageValue === 'overnight' ? nightCount() : 1;
+    if (!dateField.checkValidity() || (packageValue === 'overnight' && (!checkoutField.checkValidity() || !Number.isInteger(nights) || nights < 1 || nights > 60))) {
+      setDateFeedback('error', 'Please choose a valid arrival and checkout date.');
+      return;
+    }
+    setDateFeedback('loading', 'Checking availability for your chosen dates…');
+    const params = new URLSearchParams({ action: 'quote', room_id: booking.dataset.roomId, package: packageValue, date: dateField.value, nights: String(nights), adults: '1' });
+    try {
+      const response = await fetch(`../../../backend/api/bookings.php?${params}`);
+      const result = await response.json();
+      if (requestId !== dateRequestId) return;
+      if (!response.ok || !result.quote) throw new Error('Availability could not be checked.');
+      if (!result.quote.is_available || new Date(result.quote.starts_at) <= new Date()) {
+        clearUnavailableSelection();
+        return;
+      }
+      setDateFeedback('success', packageValue === 'overnight'
+        ? 'Your chosen dates are available! Continue to add your guest details and complete your booking.'
+        : 'Your chosen date and time are available! Continue to add your guest details and complete your booking.');
+    } catch (problem) {
+      if (requestId !== dateRequestId) return;
+      setDateFeedback('error', 'Availability could not be checked. Please try choosing your dates again.');
+    }
+  }
+
   function renderCalendar() {
+    const availability = calendarAvailability(displayedMonth, renderCalendar);
+    const selectingCheckout = document.querySelector('input[name="package"]:checked')?.value === 'overnight' && Boolean(dateField.value) && !checkoutField.value;
+    if (dateFeedbackState === 'idle') {
+      const hasHeldDates = availability?.state === 'ready' && [...availability.days.values()].some(day => day.is_future && day.is_unavailable && !day.is_booked);
+      setDateFeedback('idle', selectingCheckout ? 'Choose your checkout date to check your complete stay.' : availability?.state === 'error' ? 'Calendar availability could not be loaded. Your selected dates will still be checked.' : hasHeldDates ? 'Choose your dates. Some dates are temporarily held while another guest completes payment.' : 'Choose your dates to check availability.');
+    }
     [dateField, checkoutField].forEach((input) => {
       const display = input.parentElement.querySelector('span');
       const parts = input.value.split('-');
@@ -96,16 +206,30 @@
       const date = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), day, 12);
       const key = dateKey(date);
       const past = key < dateField.min;
+      const dayAvailability = availability?.days.get(key);
+      const isCheckoutDate = Boolean(checkoutField.value && key === checkoutField.value);
+      const unavailableForArrival = !selectingCheckout && Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_booked);
+      const unavailable = unavailableForArrival && !isCheckoutDate;
+      const held = !selectingCheckout && !isCheckoutDate && Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_unavailable && !dayAvailability.is_booked);
+      const expired = !selectingCheckout && Boolean(dayAvailability && !dayAvailability.is_future);
+      const outsideCheckoutRange = selectingCheckout && (key < checkoutField.min || key > checkoutField.max);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'calendar-day';
       button.textContent = day;
-      button.disabled = past;
-      button.classList.toggle('is-selected', key === dateField.value || key === checkoutField.value);
-      button.classList.toggle('in-range', Boolean(dateField.value && checkoutField.value && key > dateField.value && key < checkoutField.value));
-      button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${past ? ', past date' : ''}`);
-      if (key === dateField.value || key === checkoutField.value) button.setAttribute('aria-pressed', 'true');
+      button.disabled = past || expired || outsideCheckoutRange || held;
+      button.classList.toggle('is-booked', unavailable);
+      button.classList.toggle('is-selected', !unavailable && (key === dateField.value || key === checkoutField.value));
+      button.classList.toggle('in-range', !unavailable && Boolean(dateField.value && checkoutField.value && key > dateField.value && key < checkoutField.value));
+      button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${isCheckoutDate ? ', selected checkout date' : past || expired ? ', past date' : held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
+      if (held) button.title = 'Temporarily held while payment is being completed';
+      if (!unavailable && (key === dateField.value || key === checkoutField.value)) button.setAttribute('aria-pressed', 'true');
       button.addEventListener('click', () => {
+        if (selectingCheckout) {
+          checkoutField.value = key;
+          checkoutField.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
         dateField.value = key;
         updateCheckout(true);
         validateDate();
@@ -113,6 +237,7 @@
         calendarError.classList.add('d-none');
         updateCalendarInstruction();
         renderCalendar();
+        checkSelectedDates();
       });
       calendarGrid.append(button);
     }
@@ -136,8 +261,10 @@
     }
     updateCalendarInstruction();
     renderCalendar();
+    checkSelectedDates();
   });
   function updateCheckout(reset = false) {
+    if (reset) selectedNights = 1;
     if (!dateField.value || document.querySelector('input[name="package"]:checked')?.value !== 'overnight') {
       checkoutField.value = '';
       checkoutField.removeAttribute('min');
@@ -151,8 +278,9 @@
     const last = new Date(`${dateField.value}T12:00:00`);
     last.setDate(last.getDate() + 60);
     checkoutField.max = dateKey(last);
-    if (reset || !checkoutField.value || checkoutField.value < checkoutField.min || checkoutField.value > checkoutField.max) {
-      checkoutField.value = checkoutField.min;
+    if (reset || (checkoutField.value && (checkoutField.value < checkoutField.min || checkoutField.value > checkoutField.max))) {
+      checkoutField.value = '';
+      selectedNights = 1;
     }
     updateNightCount();
   }
@@ -171,15 +299,17 @@
 
   function updateCalendarInstruction() {
     const overnight = document.querySelector('input[name="package"]:checked')?.value === 'overnight';
+    document.querySelector('#change-arrival-date').hidden = !overnight || !dateField.value;
     document.querySelector('#calendar-instruction').textContent = !dateField.value
       ? 'Choose your check-in date on the calendar to start planning your stay.'
       : overnight && !checkoutField.value
         ? 'Now choose your checkout date to complete your stay.'
-        : overnight ? 'Checkout defaults to the next day. Change the checkout date below for a longer stay (up to 60 nights).' : 'Your check-in date is selected. Choose another date if you wish to change it.';
+        : overnight ? 'Your stay dates are selected. Choose a new arrival date to start again.' : 'Your check-in date is selected. Choose another date if you wish to change it.';
   }
 
   function updatePackage() {
     const selected = document.querySelector('input[name="package"]:checked');
+    dateRequestId++;
     nextButton.setAttribute('aria-disabled', String(!selected && step === 1));
     document.querySelectorAll('input[name="package"]').forEach((input) => {
       document.getElementById(input.getAttribute('aria-describedby')).hidden = !input.checked;
@@ -195,14 +325,28 @@
     else checkoutField.value = '';
     updateCalendarInstruction();
     renderCalendar();
+    checkSelectedDates();
   }
 
   checkoutField.addEventListener('input', () => {
     checkoutField.setCustomValidity('');
+    const nights = nightCount();
+    if (Number.isInteger(nights) && nights >= 1 && nights <= 60) selectedNights = nights;
     calendarError.classList.add('d-none');
     updateNightCount();
     updateCalendarInstruction();
     renderCalendar();
+    checkSelectedDates();
+  });
+  document.querySelector('#change-arrival-date').addEventListener('click', () => {
+    dateField.value = '';
+    updateCheckout(true);
+    validateDate();
+    error.classList.add('d-none');
+    calendarError.classList.add('d-none');
+    updateCalendarInstruction();
+    renderCalendar();
+    checkSelectedDates();
   });
   function money(amount) {
     return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -324,44 +468,72 @@
   function guestDetails() {
     const adults = Number(adultsField.value);
     const ages = [...agesContainer.querySelectorAll('select')].map((input) => Number(input.value));
-    const guests = adults + ages.length;
-    const extras = Math.max(0, guests - 2);
-    const youngChildren = ages.filter((age) => age > 0 && age < 72).length;
-    const freeChild = extras > 0 && youngChildren > 0 ? 1 : 0;
-    return { adults, ages, guests, charge: (extras - freeChild) * 350 };
+    return { adults, ages };
   }
 
   function selectedExtras() {
     return [...document.querySelectorAll('[data-booking-addon]:checked')].map(field => {
       const quantity = document.querySelector(`[data-addon-quantity="${field.dataset.bookingAddon}"]`);
-      return [field.closest('label').querySelector('strong').textContent.trim(), Number(field.dataset.addonPrice) * (quantity ? Number(quantity.value) : 1)];
+      return { code: field.dataset.bookingAddon, name: field.dataset.addonName, quantity: quantity ? quantity.value : '1' };
     });
   }
 
-  function updateCharge() {
-    const incomplete = [...agesContainer.querySelectorAll('select')].some((input) => input.value === '' || !input.checkValidity());
-    const invalidQuantity = [...document.querySelectorAll('[data-addon-quantity]:not(:disabled)')].some(input => !input.checkValidity());
+  function renderCharge(guestAmount, items, total, reminder = false) {
     const summary = document.querySelector('#guest-charge');
     summary.replaceChildren();
-    const rows = [['Additional Guests', incomplete ? 'Enter all child ages' : 'Calculated when you continue'], ...selectedExtras().map(([name, amount]) => [name, money(amount)])];
-    if (invalidQuantity) rows.push(['Add-ons', 'Enter a valid quantity']);
-    rows.forEach(([label, value]) => {
+    const rows = [{ name: 'Additional Guests', value: guestAmount, reminder }, ...items];
+    rows.forEach(item => {
       const row = document.createElement('div');
+      row.className = 'guest-charge-row';
       const title = document.createElement('span');
       const amount = document.createElement('strong');
-      if (label === 'Additional Guests' && incomplete) amount.className = 'guest-charge-reminder';
-      const [name, quantity] = label.split(' × ');
-      title.textContent = name;
-      if (quantity) {
+      if (item.reminder) amount.className = 'guest-charge-reminder';
+      title.textContent = item.code === 'ADD_EXTRA_BED' ? 'Extra Bed' : item.name;
+      if (item.code && item.code !== 'ADD_EXTRA_BED' && item.quantity) {
         const badge = document.createElement('span');
         badge.className = 'guest-charge-quantity';
-        badge.textContent = `× ${quantity}`;
+        badge.textContent = `× ${item.quantity}`;
         title.append(' ', badge);
       }
-      amount.textContent = value;
+      amount.textContent = item.value;
       row.append(title, amount);
       summary.append(row);
     });
+    const totalRow = document.createElement('div'); totalRow.className = 'guest-charge-total';
+    const totalPill = document.createElement('span'); totalPill.className = 'guest-charge-total-pill';
+    const totalLabel = document.createElement('span'); totalLabel.textContent = 'Additional Charge Total:';
+    const totalAmount = document.createElement('strong'); totalAmount.textContent = total;
+    totalPill.append(totalLabel, totalAmount); totalRow.append(totalPill); summary.append(totalRow);
+  }
+
+  function updateCharge() {
+    const requestId = ++chargeRequestId;
+    clearTimeout(chargeTimer);
+    const incomplete = [...agesContainer.querySelectorAll('select')].some(input => input.value === '' || !input.checkValidity());
+    const invalidQuantity = [...document.querySelectorAll('[data-addon-quantity]:not(:disabled)')].some(input => !input.checkValidity());
+    const items = selectedExtras().map(item => ({ ...item, value: '—' }));
+    if (incomplete || invalidQuantity || !adultsField.checkValidity() || !childrenField.checkValidity()) {
+      renderCharge(incomplete ? 'Enter all child ages' : invalidQuantity ? 'Enter a valid quantity' : 'Check guest counts', items, '—', true);
+      return;
+    }
+    renderCharge('Calculating…', items, '—', true);
+    if (step !== 3) return;
+    chargeTimer = setTimeout(async () => {
+      try {
+        const response = await fetch(`../../../backend/api/bookings.php?action=quote&${bookingParameters()}`);
+        const result = await response.json();
+        if (requestId !== chargeRequestId || step !== 3) return;
+        if (!response.ok || !result.quote) throw new Error(result.message || 'Could not calculate charges.');
+        const quote = result.quote;
+        if (!quote.is_available || !quote.fits_occupancy || new Date(quote.starts_at) <= new Date()) throw new Error('Check the dates and guest count.');
+        if (!Array.isArray(quote.addon_items) || !Number.isFinite(Number(quote.extra_guest_charge)) || !Number.isFinite(Number(quote.additional_charge_total))) throw new Error('Could not calculate charges.');
+        const quoteItems = quote.addon_items.map(item => ({ code: item.add_on_code, name: item.add_on_name, quantity: String(item.quantity), value: money(Number(item.line_total)) }));
+        renderCharge(money(Number(quote.extra_guest_charge)), quoteItems, money(Number(quote.additional_charge_total)));
+      } catch (problem) {
+        if (requestId !== chargeRequestId || step !== 3) return;
+        renderCharge(problem.message || 'Could not calculate charges.', items, '—', true);
+      }
+    }, 180);
   }
 
   function showStep() {
@@ -380,7 +552,15 @@
     nextButton.setAttribute('aria-disabled', String((step === 1 && !document.querySelector('input[name="package"]:checked')) || (step === 4 && !document.querySelector('input[name="payment"]:checked'))));
     error.classList.add('d-none');
     calendarError.classList.add('d-none');
-    if (step === 5) updateSummary();
+    if (step === 2) { calendarCache.clear(); renderCalendar(); }
+    if (step === 3) updateCharge();
+    if (step === 5) { updateConfirmButton(); updateSummary(); }
+  }
+
+  function updateConfirmButton() {
+    const selected = document.querySelector('input[name="payment"]:checked');
+    const label = document.querySelector('#preview-confirm').firstChild;
+    label.nodeValue = selected?.value === 'Maya & GCash' ? 'Proceed to Online Payment ' : 'Confirm Booking ';
   }
 
   function updatePayment() {
@@ -389,7 +569,7 @@
     document.querySelectorAll('input[name="payment"]').forEach((input) => {
       document.getElementById(input.getAttribute('aria-describedby')).hidden = !input.checked;
     });
-    document.querySelector('#qr-payment').hidden = selected?.value !== 'Maya & GCash';
+    updateConfirmButton();
     error.classList.add('d-none');
   }
   document.querySelectorAll('input[name="payment"]').forEach((input) => input.addEventListener('change', updatePayment));
@@ -407,6 +587,10 @@
     if (step === 2 && document.querySelector('input[name="package"]:checked').value === 'overnight') {
       checkoutField.setCustomValidity('');
       if (!checkoutField.reportValidity()) return false;
+    }
+    if (step === 2 && dateFeedbackState !== 'success') {
+      if (dateFeedbackState !== 'loading') checkSelectedDates();
+      return false;
     }
     if (step === 3) {
       if (!adultsField.reportValidity() || !childrenField.reportValidity()) return false;
@@ -447,8 +631,9 @@
       ['Room', `Room ${booking.dataset.number} (${booking.dataset.type})`],
       ['Check-in', `${formatDate(date)} · ${selected[1]}`], ['Check-Out', `${formatDate(checkout)} · ${selected[2]}`],
       ['Package', selected[0]], ['Guests', `${guests.adults} ${guests.adults <= 1 ? 'adult' : 'adults'}, ${guests.ages.length} ${guests.ages.length <= 1 ? 'child' : 'children'}${guests.ages.length ? ` (ages: ${guests.ages.map((age) => age === 0 ? 'under 1 month' : age < 12 ? `${age} month${age === 1 ? '' : 's'}` : `${age / 12} year${age === 12 ? '' : 's'}`).join(', ')})` : ''}`],
-      ['Payment', payment], ['Payment status', payment === 'Maya & GCash' ? 'Awaiting QRPh payment' : 'Pay at hotel'], ['Room charge', money(Number(currentQuote.room_charge))], ['Additional guests', money(Number(currentQuote.extra_guest_charge))],
+      ['Payment', payment], ['Payment status', payment === 'Maya & GCash' ? 'Awaiting QR Code Payment' : 'Pay at hotel'], ['Room charge', money(Number(currentQuote.room_charge))], ['Additional guests', money(Number(currentQuote.extra_guest_charge))],
       ...currentQuote.addon_items.map(item => [`${item.add_on_name} × ${item.quantity}`, money(Number(item.line_total))]),
+      ...(document.querySelector('#physical-receipt').checked ? [['Physical receipt fee', money(Number(currentQuote.receipt_fee))]] : []),
       ['Discount', 'For verification at check-in']
     ];
     const summary = document.querySelector('#booking-summary');
@@ -496,7 +681,26 @@
     trigger.setAttribute('aria-expanded', 'false');
     trigger.focus();
   });
-  document.querySelector('#physical-receipt').addEventListener('change', updateSummary);
+  document.querySelector('#physical-receipt').addEventListener('change', async event => {
+    const receipt = event.currentTarget;
+    const confirmButton = document.querySelector('#preview-confirm');
+    receipt.disabled = true;
+    confirmButton.disabled = true;
+    backButton.disabled = true;
+    error.classList.add('d-none');
+    try {
+      await getQuote();
+      updateSummary();
+    } catch (problem) {
+      receipt.checked = !receipt.checked;
+      error.textContent = problem.message || 'Could not update the receipt fee.';
+      error.classList.remove('d-none');
+    } finally {
+      receipt.disabled = false;
+      confirmButton.disabled = false;
+      backButton.disabled = false;
+    }
+  });
   document.querySelector('#preview-confirm').addEventListener('click', async () => {
     if (booking.dataset.loggedIn !== 'true') {
       error.replaceChildren(document.createTextNode('Please '));
@@ -525,6 +729,8 @@
       button.disabled = false;
       return;
     }
+    currentQuote.receipt_fee = result.booking.details.bill.receipt_fee;
+    currentQuote.total = result.booking.details.bill.total;
     updateSummary();
     const confirmation = document.querySelector('#booking-confirmation');
     const summary = document.querySelector('#confirmation-summary');
@@ -537,14 +743,21 @@
     total.textContent = document.querySelector('#booking-total').textContent;
     totalRow.append(total);
     summary.append(totalRow);
-    const reference = document.createElement('p');
     const qr = result.booking.details.payment_option === 'qrph';
-    reference.textContent = qr ? `Booking reference: ${result.booking.p_booking_reference}. Complete payment and upload your proof before the hold expires.` : `Booking reference: ${result.booking.p_booking_reference}. Your reservation is pending; please pay at the hotel before check-in.`;
-    summary.prepend(reference);
+    const title = document.querySelector('#confirmation-title');
+    const confirmed = result.booking.details.status === 'Confirmed';
+    title.replaceChildren(document.createTextNode('Booking '), Object.assign(document.createElement('em'), { textContent: confirmed ? 'Confirmed!' : 'Received' }));
+    document.querySelector('#confirmation-reference').textContent = result.booking.p_booking_reference;
+    const notice = document.querySelector('#confirmation-notice');
+    notice.textContent = confirmed ? 'Your reservation is confirmed.' : qr ? 'Your reservation is pending. Complete payment and upload your proof before the hold expires.' : 'Your reservation is pending. Please pay at the hotel before check-in.';
     const payButton = document.querySelector('#confirmation-pay-qr');
     payButton.hidden = !qr;
-    if (qr) payButton.onclick = () => window.QrPayment.open(result.booking.details);
+    if (qr) payButton.onclick = () => {
+      if (window.QrPayment?.open) window.QrPayment.open(result.booking.details);
+      else notice.textContent = 'Online payment is temporarily unavailable. Open My Bookings to try again.';
+    };
     confirmation.showModal();
+    if (qr) payButton.click();
   });
 
   document.querySelectorAll('.booking-date-field').forEach((field) => {
@@ -558,8 +771,13 @@
       toggle.setAttribute('aria-expanded', 'false');
     }
 
+    function redrawPickerAvailability() {
+      if (!picker.hidden) drawPicker();
+    }
+
     function drawPicker() {
       picker.replaceChildren();
+      const availability = input === dateField ? calendarAvailability(month, redrawPickerAvailability) : null;
       const header = document.createElement('div');
       header.className = 'date-picker-header';
       const previous = document.createElement('button');
@@ -588,12 +806,18 @@
       for (let day = 1; day <= days; day++) {
         const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
         const key = dateKey(date);
+        const dayAvailability = availability?.days.get(key);
+        const unavailable = Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_booked);
+        const held = Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_unavailable && !dayAvailability.is_booked);
+        const expired = Boolean(dayAvailability && !dayAvailability.is_future);
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = day;
-        button.disabled = key < dateField.min || (input === checkoutField && (!dateField.value || key < checkoutField.min || key > checkoutField.max));
-        button.classList.toggle('is-selected', key === input.value);
-        button.setAttribute('aria-label', date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' }));
+        button.disabled = key < dateField.min || expired || held || (input === checkoutField && (!dateField.value || key < checkoutField.min || key > checkoutField.max));
+        button.classList.toggle('is-booked', unavailable);
+        button.classList.toggle('is-selected', !unavailable && key === input.value);
+        button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
+        if (held) button.title = 'Temporarily held while payment is being completed';
         button.addEventListener('click', () => {
           input.value = key;
           input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -616,8 +840,19 @@
       toggle.setAttribute('aria-expanded', 'true');
     });
     document.addEventListener('click', (event) => { if (!event.composedPath().includes(field)) closePicker(); });
+    document.addEventListener('booking-availability-refresh', redrawPickerAvailability);
     field.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !picker.hidden) { closePicker(); toggle.focus(); } });
   });
+
+  function refreshCalendarAvailability() {
+    if (step !== 2 || document.hidden) return;
+    calendarCache.clear();
+    renderCalendar();
+    if (!nextButton.disabled && dateField.value) checkSelectedDates();
+    document.dispatchEvent(new Event('booking-availability-refresh'));
+  }
+  setInterval(refreshCalendarAvailability, 30000);
+  document.addEventListener('visibilitychange', refreshCalendarAvailability);
 
   updateGuestCounts(adultsField);
   updatePackage();

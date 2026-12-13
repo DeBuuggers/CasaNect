@@ -17,6 +17,10 @@ try {
             $stmt = $db->prepare('SELECT * FROM casanect.fn_get_notifications(CAST(? AS bigint),50,CAST(? AS integer))');
             $stmt->execute([$actor['user_id'], $offset]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$row) {
+                if (($row['event_type'] ?? '') === 'payment_proof_uploaded') $row['message'] = preg_replace('/Reference: SCREENSHOT-[a-f0-9]{32}(?=\.)/', 'Payment reference: Not provided', $row['message']);
+            }
+            unset($row);
             return ['notifications' => $rows, 'unread_count' => $count, 'next_offset' => count($rows) === 50 ? $offset + 50 : null];
         });
         api_response(200, $data);

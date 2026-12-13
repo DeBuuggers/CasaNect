@@ -10,9 +10,9 @@
   <link href="../../assets/css/about.css" rel="stylesheet">
   <link href="../../assets/css/contact.css" rel="stylesheet">
   <link href="../../assets/css/booking.css?v=<?= filemtime(__DIR__ . '/../assets/css/booking.css') ?>" rel="stylesheet">
-  <link href="../../assets/css/modals.css" rel="stylesheet">
+  <link href="../../assets/css/modals.css?v=<?= filemtime(__DIR__ . '/../assets/css/modals.css') ?>" rel="stylesheet">
   <link href="../../assets/css/layout-interactions.css" rel="stylesheet">
-  <link href="../../assets/css/home-interactions.css" rel="stylesheet">
+  <link href="../../assets/css/home-interactions.css?v=<?= filemtime(__DIR__ . '/../assets/css/home-interactions.css') ?>" rel="stylesheet">
   <link href="../../assets/css/footer-contact.css" rel="stylesheet">
-  <link href="../../assets/css/announcements.css" rel="stylesheet">
+  <link href="../../assets/css/announcements.css?v=<?= filemtime(__DIR__ . '/../assets/css/announcements.css') ?>" rel="stylesheet">
   <link href="../../assets/css/footer.css" rel="stylesheet">

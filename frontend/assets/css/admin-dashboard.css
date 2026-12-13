@@ -121,6 +121,14 @@
 .admin-portal .dashboard-workspace .dash-more { display:inline-flex;align-items:center;width:fit-content;max-width:100%;min-height:26px;margin-top:2px;padding:4px 2px;border:0;border-radius:4px;background:transparent;font:500 11.5px/1.4 Switzer,Arial,sans-serif;color:#2E5C41; }
 .admin-portal .dashboard-workspace .dash-more:hover { padding-inline:6px; }
 .admin-portal .dashboard-workspace .dash-calendar-day.is-selected { box-shadow:inset 0 0 0 1px #5C836B;background:#F4F8F5; }
+.dashboard-workspace .dash-calendar-filters { display:flex;flex-wrap:wrap;gap:12px;margin-top:18px; }
+.dashboard-workspace .dash-calendar-filters label { display:flex;flex-direction:column;gap:5px;color:#475569;font-size:12px; }
+.dashboard-workspace .dash-calendar-filters select,
+.dashboard-workspace .dash-calendar-filters input { min-height:38px;min-width:130px;padding:7px 10px;border:1px solid #c9d8cd;border-radius:8px;background:#fff;color:#1f3b2c; }
+.dashboard-workspace .dash-calendar-filters input { width:130px; }
+.admin-portal .dashboard-workspace .dash-calendar-day .dash-day-number.is-unavailable { background:#f7e7e4;color:#9b302b; }
+.admin-portal .dashboard-workspace .dash-calendar-day .dash-day-number.is-unavailable:hover,
+.admin-portal .dashboard-workspace .dash-calendar-day .dash-day-number.is-unavailable:focus-visible { background:#e8c4bf;color:#78251f; }
 .admin-portal .dashboard-workspace .dash-calendar-pill:hover { filter:none; }
 
 

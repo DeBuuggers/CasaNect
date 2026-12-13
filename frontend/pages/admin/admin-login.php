@@ -7,8 +7,8 @@
   <title>Admin Login</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="../../assets/css/fonts.css?v=<?= filemtime(__DIR__ . '/../../assets/css/fonts.css') ?>" rel="stylesheet">
-  <link href="../../assets/css/auth.css" rel="stylesheet">
-  <script src="../../assets/js/auth.js" defer></script>
+  <link href="../../assets/css/auth.css?v=<?= filemtime(__DIR__ . '/../../assets/css/auth.css') ?>" rel="stylesheet">
+  <script src="../../assets/js/auth.js?v=<?= filemtime(__DIR__ . '/../../assets/js/auth.js') ?>" defer></script>
 </head>
 <body class="auth-body user-auth admin-auth">
   <header class="auth-header d-flex align-items-center justify-content-end gap-3">
@@ -29,7 +29,7 @@
             <form id="admin-login-form" class="auth-form" novalidate>
               <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
               <div class="auth-field">
-                <label for="admin-username">Email or phone number</label>
+                <label for="admin-username">Email or Phone Number</label>
                 <input id="admin-username" name="identifier" class="form-control" autocomplete="username" placeholder="Your email or 11-digit phone number" required>
                 <div class="auth-error" id="admin-username-error"></div>
               </div>

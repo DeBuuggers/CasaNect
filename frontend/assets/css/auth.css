@@ -1,5 +1,8 @@
 .auth-body {
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: #f6f8f4;
   color: #111311;
   font-family: Switzer, sans-serif;
@@ -45,7 +48,19 @@
 
 .auth-main {
   max-width: 1190px;
-  padding: 16px clamp(16px, 3vw, 32px) 32px;
+  margin: auto;
+  padding: 32px clamp(16px, 3vw, 32px);
+}
+
+.admin-auth .auth-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.admin-auth .auth-main {
+  padding-block: 100px;
 }
 
 .auth-shell {

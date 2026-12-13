@@ -12,23 +12,48 @@
       const indicators = carousel.querySelector('.carousel-indicators');
       inner.replaceChildren(); indicators.replaceChildren();
       if (!result.content.length) { status.textContent = 'No announcements at this time.'; return; }
+      const photos = ['imgImageFamilyRoom.png', 'imgImageStandardQueen.png', 'imgImageDeluxeTwin.png'];
       result.content.forEach((item, index) => {
         const slide = document.createElement('div'); slide.className = `carousel-item${index === 0 ? ' active' : ''}`;
         const article = document.createElement('article'); article.className = 'announcement-slide row g-0 align-items-stretch';
-        const copy = document.createElement('div'); copy.className = 'col-md-7 announcement-slide-copy';
+        const copy = document.createElement('div'); copy.className = 'col-12 col-lg-7 announcement-slide-copy';
+        const badge = document.createElement('div'); badge.className = 'd-flex align-items-center gap-2';
+        const icon = document.createElement('img'); icon.className = 'announcement-icon'; icon.src = '../../assets/img/icons/announcement.svg'; icon.alt = '';
+        const label = document.createElement('span'); label.className = 'promo-label'; label.textContent = 'Announcement';
+        badge.append(icon, label);
+        const eyebrow = document.createElement('p'); eyebrow.className = 'announcement-label'; eyebrow.textContent = 'News from Casa Eskenita';
         const title = document.createElement('h3'); title.textContent = item.title;
-        const body = document.createElement('p'); body.textContent = item.body;
-        copy.append(title, body);
+        const body = document.createElement('p'); body.className = 'announcement-body'; body.textContent = item.body;
+        const link = document.createElement('a'); link.className = 'pill pill-light'; link.href = 'rooms.php';
+        link.append(document.createTextNode('Book a Room '));
+        const arrowWrap = document.createElement('span'); const arrow = document.createElement('img'); arrow.src = '../../assets/img/icons/arrow.svg'; arrow.alt = ''; arrowWrap.append(arrow); link.append(arrowWrap);
+        copy.append(badge, eyebrow, title, body, link);
         const photo = document.createElement('div'); photo.className = 'col-md-5 announcement-slide-photo';
-        const img = document.createElement('img'); img.src = '../../assets/img/rooms/imgImageStandardQueen.png'; img.alt = 'Guest room'; photo.append(img);
+        const img = document.createElement('img'); img.src = `../../assets/img/rooms/${photos[index % photos.length]}`; img.alt = ''; photo.append(img);
         article.append(copy, photo); slide.append(article); inner.append(slide);
         const indicator = document.createElement('button'); indicator.type = 'button'; indicator.dataset.bsTarget = '#announcements-carousel'; indicator.dataset.bsSlideTo = index; indicator.setAttribute('aria-label', `Announcement ${index + 1}`); if (!index) { indicator.className = 'active'; indicator.setAttribute('aria-current', 'true'); } indicators.append(indicator);
       });
       carousel.querySelectorAll('.carousel-control-prev,.carousel-control-next,.carousel-indicators').forEach(element => { element.hidden = result.content.length < 2; });
       carousel.hidden = false; status.hidden = true;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const updateMotion = () => carousel.classList.toggle('reduce-motion', motion.matches);
+      motion.addEventListener('change', updateMotion); updateMotion();
+      if (window.bootstrap?.Carousel) window.bootstrap.Carousel.getOrCreateInstance(carousel, { interval: false, wrap: true, touch: true });
     } else if (result.content.length) {
       about.replaceChildren();
-      result.content.forEach(item => { const title = document.createElement('h2'); title.textContent = item.title; const body = document.createElement('p'); body.className = 'section-copy'; body.style.whiteSpace = 'pre-line'; body.textContent = item.body; about.append(title, body); });
+      result.content.forEach(item => {
+        const title = document.createElement('h2');
+        if (item.title === 'A warm welcome, every stay') {
+          title.append('A warm welcome, ');
+          const emphasis = document.createElement('em'); emphasis.textContent = 'every stay'; title.append(emphasis);
+        } else {
+          title.textContent = item.title;
+        }
+        about.append(title);
+        item.body.split(/\r?\n\s*\r?\n/).forEach(paragraph => {
+          const body = document.createElement('p'); body.className = 'section-copy'; body.style.whiteSpace = 'pre-line'; body.textContent = paragraph; about.append(body);
+        });
+      });
     }
   }).catch(() => { if (carousel) document.getElementById('announcements-status').textContent = 'Announcements are temporarily unavailable.'; });
 })();

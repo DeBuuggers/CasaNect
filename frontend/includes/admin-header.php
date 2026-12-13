@@ -85,7 +85,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
   <?php endforeach; ?>
   <script src="../../assets/js/admin-account.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-account.js') ?>" defer></script>
   <script src="../../assets/js/logout.js?v=<?= filemtime(__DIR__ . '/../assets/js/logout.js') ?>" defer></script>
-  <script src="../../assets/js/account.js" defer></script>
+  <script src="../../assets/js/account.js?v=<?= filemtime(__DIR__ . '/../assets/js/account.js') ?>" defer></script>
   <script src="../../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/js/notifications.js') ?>" defer></script>
 </head>
 

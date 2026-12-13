@@ -74,7 +74,10 @@ foreach ($catalog as $item) {
                   <h3>Room <?= htmlspecialchars($number, ENT_QUOTES, 'UTF-8') ?></h3>
                   <div class="tags">
                     <span>Up to <?= (int) $item['max_occupancy'] ?> guests</span>
-                    <?php foreach ($item['amenities'] as $amenity): ?><span><?= public_room_escape($amenity) ?></span><?php endforeach; ?>
+                    <?php if ($item['amenities']): ?><span>Free Amenities</span><?php endif; ?>
+                    <?php foreach ($item['amenities'] as $amenity): ?>
+                      <?php if (stripos($amenity, 'comfort room') !== false): ?><span><?= public_room_escape($amenity) ?></span><?php endif; ?>
+                    <?php endforeach; ?>
                   </div>
                   <?php if (!empty($item['type_description'])): ?><p><?= public_room_escape($item['type_description']) ?></p><?php endif; ?>
                   <?php if (!empty($item['description'])): ?><p><?= public_room_escape($item['description']) ?></p><?php endif; ?>
@@ -93,7 +96,7 @@ foreach ($catalog as $item) {
       <div class="comfort-info-content">
         <p class="eyebrow">Guest facilities</p>
         <h2>Shared comfort <em>rooms</em></h2>
-        <p class="section-copy">Guests in all rooms have access to separate shared comfort rooms for male and female guests. Our shared comfort rooms are also LGBTQ+ friendly, so guests may use whichever comfort room they feel most comfortable with.</p>
+        <p class="section-copy">Guests staying in rooms with shared facilities have access to separate comfort rooms for male and female guests. Our shared comfort rooms are also LGBTQ+ friendly, so guests may use whichever comfort room they feel most comfortable with. Please see each room's details for its facilities.</p>
         <div class="d-flex flex-wrap gap-2 mt-4"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 3h5v5"></path>
               <path d="m21 3-6.75 6.75"></path>

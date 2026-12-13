@@ -81,3 +81,28 @@
   box-shadow: 0 0 0 2px white;
 }
 
+.site-navbar .navbar-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #1f3b2c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .2s ease, background-color .2s ease;
+}
+
+.site-navbar .navbar-login:hover,
+.site-navbar .navbar-login:focus-visible {
+  background: #315e43;
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.site-header.reduce-motion .navbar-login { transition: none; }
+

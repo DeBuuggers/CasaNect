@@ -1,5 +1,9 @@
 const siteHeader = document.querySelector('#site-header');
 const topbar = siteHeader.querySelector('.topbar');
+const navigationMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const updateNavigationMotion = () => siteHeader.classList.toggle('reduce-motion', navigationMotion.matches);
+navigationMotion.addEventListener('change', updateNavigationMotion);
+updateNavigationMotion();
 
 function updateNavigation() {
   siteHeader.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`);

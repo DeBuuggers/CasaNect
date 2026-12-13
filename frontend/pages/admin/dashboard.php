@@ -53,7 +53,14 @@ $pageTitle = $adminContext['pageTitle'];
       <details class="dash-panel dash-agenda-disclosure"><summary>Daily agenda <span>Stays and room tasks</span></summary><div id="dash-calendar-details" class="dash-day-details" tabindex="-1"></div></details>
       <details class="dash-panel dash-calendar-card dash-calendar-disclosure">
         <summary>Booking calendar <span>Plan upcoming stays</span></summary>
-        <div class="dash-calendar-content"><div class="dash-panel-header"><h2 id="calendar-title">Calendar</h2><div class="analytics-periods" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="monthly" class="is-active" aria-pressed="true">Month</button><button type="button" data-calendar-view="weekly" aria-pressed="false">Week</button></div></div><div class="dash-calendar-toolbar"><div><button type="button" data-calendar-nav="previous" class="dash-button secondary" aria-label="Previous calendar period">Previous</button><button type="button" data-calendar-nav="today" class="dash-button secondary">Today</button><button type="button" data-calendar-nav="next" class="dash-button secondary" aria-label="Next calendar period">Next</button></div><h3 id="dash-calendar-range" aria-live="polite"></h3></div><div class="dash-calendar-scroll"><div class="dash-calendar" id="dash-calendar" aria-label="Bookings calendar"></div></div></div>
+        <div class="dash-calendar-content"><div class="dash-panel-header"><h2 id="calendar-title">Calendar</h2><div class="analytics-periods" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="monthly" class="is-active" aria-pressed="true">Month</button><button type="button" data-calendar-view="weekly" aria-pressed="false">Week</button></div></div>
+          <div class="dash-calendar-filters">
+            <label>Room<select id="dash-calendar-room"><option value="">All rooms</option></select></label>
+            <label>Package<select id="dash-calendar-package"><option value="overnight">Overnight</option><option value="day">10-Hour Day Promo</option><option value="night">10-Hour Night Promo</option></select></label>
+            <label>Number of nights<input id="dash-calendar-nights" type="number" min="1" max="60" step="1" value="1"></label>
+          </div>
+          <p class="dash-section-note" id="dash-calendar-availability" role="status">Select a room to see booked dates.</p>
+          <div class="dash-calendar-toolbar"><div><button type="button" data-calendar-nav="previous" class="dash-button secondary" aria-label="Previous calendar period">Previous</button><button type="button" data-calendar-nav="today" class="dash-button secondary">Today</button><button type="button" data-calendar-nav="next" class="dash-button secondary" aria-label="Next calendar period">Next</button></div><h3 id="dash-calendar-range" aria-live="polite"></h3></div><div class="dash-calendar-scroll"><div class="dash-calendar" id="dash-calendar" aria-label="Bookings calendar"></div></div></div>
       </details>
     </div>
     <aside class="dash-insights-column" aria-label="Property insights">

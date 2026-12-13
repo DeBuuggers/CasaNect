@@ -186,6 +186,7 @@
 }
 
 .featured-room-card .tags span,
+.featured-room-card .room-body > p,
 .featured-room-card .room-price,
 .featured-room-card .room-price strong,
 .featured-room-card .room-price a {
@@ -205,6 +206,23 @@
 .featured-room-card:focus-within .tags span {
   background: rgba(255, 255, 255, .14);
   color: white;
+}
+
+.featured-room-card .room-body > p {
+  color: #526458;
+}
+
+.listing-card .room-body > p:last-of-type {
+  padding-bottom: 16px;
+}
+
+.listing-card .room-price {
+  border-top-style: dashed;
+}
+
+.featured-room-card:hover .room-body > p,
+.featured-room-card:focus-within .room-body > p {
+  color: rgba(255, 255, 255, .9);
 }
 
 .featured-room-card:hover .room-price,

@@ -13,7 +13,22 @@ try {
         $guests = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $search, $archived) {
             $stmt = $db->prepare('SELECT * FROM casanect.fn_get_guests(CAST(? AS bigint), CAST(? AS text), CAST(? AS boolean), 200, 0)');
             $stmt->execute([$actor['user_id'], $search, $archived ? 'true' : 'false']);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $guests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if (!$guests) return $guests;
+            $ids = array_column($guests, 'guest_id');
+            $db->exec('RESET ROLE');
+            $stmt = $db->prepare('SELECT guest_id, barangay, municipality FROM casanect.guest_profiles WHERE guest_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+            $stmt->execute($ids);
+            $addresses = [];
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $address) $addresses[(string) $address['guest_id']] = $address;
+            $db->exec('SET LOCAL ROLE casanect_' . $actor['role_name']);
+            foreach ($guests as &$guest) {
+                $address = $addresses[(string) $guest['guest_id']] ?? [];
+                $guest['barangay'] = $address['barangay'] ?? null;
+                $guest['municipality'] = $address['municipality'] ?? null;
+            }
+            unset($guest);
+            return $guests;
         });
         api_response(200, ['guests' => $guests, 'can_archive' => in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true)]);
     }

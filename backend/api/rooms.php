@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
+require_once __DIR__ . '/../helpers/public_rooms.php';
 api_start();
 $actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 try {
@@ -25,7 +26,8 @@ try {
             unset($room);
             foreach ($types as &$type) $type['amenities'] = json_decode($type['amenities'], true);
             unset($type);
-            return ['rooms' => $rooms, 'types' => $types];
+            $featuredRoomIds = array_map(static fn(array $room) => (int) $room['room_id'], public_featured_rooms(public_room_catalog($db)));
+            return ['rooms' => $rooms, 'types' => $types, 'featured_room_ids' => $featuredRoomIds];
         });
         $data['can_manage'] = in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true);
         api_response(200, $data);
