@@ -15,7 +15,7 @@
   <main class="page-width contact-page">
     <section class="contact-banner">
       <p class="eyebrow">Get in touch</p>
-      <h1>We'd love to <br><em>hear from you</em></h1></br></h1>
+      <h1>We'd love to <br><em>hear from you</em></h1>
       <p>Whether you have a question or need assistance, our team is ready to help make your stay more comfortable.</p>
       <a class="pill pill-light contact-banner-button" href="#contact-details">See Contact Details <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
     </section>

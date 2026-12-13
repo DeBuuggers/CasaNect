@@ -17,7 +17,6 @@ const backButton = document.querySelector('#back-step');
 const qrTimer = document.querySelector('#qr-timer');
 const qrReminder = document.querySelector('#qr-reminder');
 const paymentExpired = document.querySelector('#payment-expired');
-const qrReference = document.querySelector('#qr-reference');
 const qrProof = document.querySelector('#qr-proof');
 let qrDeadline = null;
 let qrInterval = null;
@@ -331,7 +330,7 @@ function guestDetails() {
 
 function selectedExtras() {
   const extras = [];
-  if (document.querySelector('#extra-bed').checked) extras.push(['Extra bed', 350]);
+  if (document.querySelector('#extra-bed').checked) extras.push(['Extra Bed', 350]);
   for (const [id, name] of [['toiletries', 'Toothbrush and Toothpaste'], ['slippers', 'Slippers']]) {
     const checkbox = document.querySelector(`#${id}`);
     const quantity = document.querySelector(`#${id}-quantity`);
@@ -379,7 +378,7 @@ function showStep() {
   });
   backButton.hidden = step === 1;
   nextButton.hidden = step === 5;
-  nextButton.setAttribute('aria-disabled', String(step === 1 && !document.querySelector('input[name="package"]:checked')));
+  nextButton.setAttribute('aria-disabled', String((step === 1 && !document.querySelector('input[name="package"]:checked')) || (step === 4 && !document.querySelector('input[name="payment"]:checked'))));
   error.classList.add('d-none');
   calendarError.classList.add('d-none');
   if (step === 5) updateSummary();
@@ -387,12 +386,13 @@ function showStep() {
 
 function updatePayment() {
   const selected = document.querySelector('input[name="payment"]:checked');
+  if (step === 4) nextButton.setAttribute('aria-disabled', String(!selected));
   document.querySelectorAll('input[name="payment"]').forEach((input) => {
     document.getElementById(input.getAttribute('aria-describedby')).hidden = !input.checked;
   });
-  document.querySelector('#qr-payment').hidden = selected?.value !== 'QRPh';
+  document.querySelector('#qr-payment').hidden = selected?.value !== 'Maya & GCash';
   if (selected) paymentExpired.hidden = true;
-  if (selected?.value === 'QRPh') {
+  if (selected?.value === 'Maya & GCash') {
     if (qrDeadline === null) {
       qrDeadline = Date.now() + 15 * 60 * 1000;
       qrInterval = setInterval(updateQrTimer, 1000);
@@ -412,10 +412,11 @@ function updateQrTimer() {
   if (remaining === 0) {
     clearInterval(qrInterval);
     qrInterval = null;
-    const wasSelected = document.querySelector('input[name="payment"]:checked')?.value === 'QRPh';
+    const wasSelected = document.querySelector('input[name="payment"]:checked')?.value === 'Maya & GCash';
     qrDeadline = null;
-    qrReference.value = '';
     qrProof.value = '';
+    document.querySelectorAll('input[name="wallet"]').forEach((input) => { input.checked = false; });
+    document.querySelector('#wallet-placeholder-text').textContent = 'Select Maya or GCash to view payment details.';
     if (wasSelected) {
       document.querySelectorAll('input[name="payment"]').forEach((input) => { input.checked = false; });
       step = 4;
@@ -428,7 +429,12 @@ function updateQrTimer() {
   return false;
 }
 
-qrReference.addEventListener('input', () => { qrReference.value = qrReference.value.replace(/[^a-zA-Z0-9-]/g, ''); });
+document.querySelectorAll('input[name="wallet"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    document.querySelector('#wallet-placeholder-text').textContent = `${input.value} payment image is not yet available. Please do not send payment.`;
+    error.classList.add('d-none');
+  });
+});
 document.querySelectorAll('input[name="payment"]').forEach((input) => input.addEventListener('change', updatePayment));
 
 function validateStep() {
@@ -474,17 +480,16 @@ function validateStep() {
     error.classList.remove('d-none');
     return false;
   }
-  if (step === 4 && document.querySelector('input[name="payment"]:checked').value === 'QRPh') {
+  if (step === 4 && document.querySelector('input[name="payment"]:checked').value === 'Maya & GCash') {
     if (updateQrTimer()) return false;
     if (qrDeadline === null) {
-      error.textContent = 'Please select QRPh again to start the payment window.';
+      error.textContent = 'Please select Maya & GCash again to start the payment window.';
       error.classList.remove('d-none');
       return false;
     }
-    if (!/[a-zA-Z0-9]/.test(qrReference.value)) {
-      error.textContent = 'Please enter a reference number.';
+    if (!document.querySelector('input[name="wallet"]:checked')) {
+      error.textContent = 'Please select Maya or GCash.';
       error.classList.remove('d-none');
-      qrReference.focus();
       return false;
     }
     if (!qrProof.files.length || !qrProof.files[0].type.startsWith('image/')) {
@@ -516,7 +521,7 @@ function updateSummary() {
     ['Room', `${booking.dataset.type} · ${booking.dataset.number}`],
     ['Check-in', `${formatDate(date)} · ${selected[1]}`], ['Checkout', `${formatDate(checkout)} · ${selected[2]}`],
     ['Package', selected[0]], ['Guests', `${guests.adults} adult(s), ${guests.ages.length} child(ren)${guests.ages.length ? ` (ages: ${guests.ages.map((age) => age < 12 ? `${age} month${age === 1 ? '' : 's'}` : `${age / 12} year${age === 12 ? '' : 's'}`).join(', ')})` : ''}`],
-    ['Payment', document.querySelector('input[name="payment"]:checked').value], [packageValue === 'overnight' ? `Room rate (${nights} night${nights === 1 ? '' : 's'} x ${money(rate)})` : '10-hour promo rate', money(roomCharge)], ['Additional guests', money(guests.charge)],
+    ['Payment', document.querySelector('input[name="wallet"]:checked')?.value && document.querySelector('input[name="payment"]:checked').value === 'Maya & GCash' ? document.querySelector('input[name="wallet"]:checked').value : document.querySelector('input[name="payment"]:checked').value], [packageValue === 'overnight' ? `Room rate (${nights} night${nights === 1 ? '' : 's'} x ${money(rate)})` : '10-hour promo rate', money(roomCharge)], ['Additional guests', money(guests.charge)],
     ...extras.map(([name, price]) => [name, money(price)]), ['Discount applied', money(0)], ['Subtotal', money(subtotal)], ['Physical receipt fee', money(fee)]
   ];
   const summary = document.querySelector('#booking-summary');
@@ -567,7 +572,7 @@ agesContainer.addEventListener('keydown', (event) => {
 });
 document.querySelector('#physical-receipt').addEventListener('change', updateSummary);
 document.querySelector('#preview-confirm').addEventListener('click', () => {
-  if (document.querySelector('input[name="payment"]:checked').value === 'QRPh' && (qrDeadline === null || Date.now() >= qrDeadline)) {
+  if (document.querySelector('input[name="payment"]:checked').value === 'Maya & GCash' && (qrDeadline === null || Date.now() >= qrDeadline)) {
     updateQrTimer();
     return;
   }

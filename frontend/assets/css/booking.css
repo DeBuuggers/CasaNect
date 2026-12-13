@@ -758,12 +758,17 @@
 
 .qr-payment { margin-top: 18px; padding: clamp(16px, 3vw, 24px); border: 1px solid #cbd9cd; border-radius: 18px; background: #f4f7f2; }
 .qr-payment-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.qr-kicker { color: #527864; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .qr-payment-heading h3 { margin: 5px 0 0; color: #1f3b2c; font-size: 23px; }
 .qr-payment-heading h3 em { color: #527864; }
 .qr-timer { padding: 8px 14px; border-radius: 999px; background: #1f3b2c; color: white; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .qr-timer.is-low { background: #f8e3df; color: #a34d43; }
 .qr-copy, .qr-details p { margin: 14px 0; color: #53695a; font-size: 13px; line-height: 1.6; }
+.wallet-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.wallet-options label { cursor: pointer; }
+.wallet-options input { position: absolute; opacity: 0; }
+.wallet-options span { display: inline-flex; justify-content: center; min-width: 100px; padding: 9px 18px; border: 1px solid #b8cabc; border-radius: 999px; background: white; color: #1f3b2c; font-size: 13px; font-weight: 600; transition: background-color .2s, color .2s; }
+.wallet-options input:checked + span, .wallet-options label:hover span { background: #1f3b2c; color: white; }
+.wallet-options input:focus-visible + span { outline: 2px solid #527864; outline-offset: 2px; }
 .qr-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: min(100%, 240px); min-height: 180px; margin: 18px auto; padding: 20px; border: 1px dashed #a9c1ae; border-radius: 16px; background: white; color: #64766a; font-size: 12px; text-align: center; }
 .qr-placeholder svg { width: 50px; height: 50px; color: #789681; }
 .qr-details { display: grid; gap: 8px; margin-top: 18px; }
@@ -948,7 +953,6 @@
 .discount-heading h3 em { color: #527864; }
 .discount-card p { margin: 12px 0; color: #53695a; font-size: 13px; line-height: 1.6; }
 .discount-card .discount-note { margin-bottom: 0; font-size: 12px; font-style: italic; }
-.guest-amenities-note { max-width: none; font-size: 13px; font-style: italic; }
 .booking-charge { margin-bottom: 0; border: 1px solid #cbd9cd; border-radius: 14px; background: white; }
 .guest-charge-title { display: inline-flex; padding: 7px 12px; border-radius: 999px; background: #1f3b2c; color: white; font-size: 12px; font-weight: 600; }
 #guest-charge { display: grid; gap: 10px; margin-top: 16px; }
