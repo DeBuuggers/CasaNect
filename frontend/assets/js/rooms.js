@@ -90,7 +90,7 @@
     const root=document.querySelector('[data-rooms-app]');if(!root||root.dataset.initialized)return;root.dataset.initialized='true';
     const S=window.RoomsService,$=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const peso=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',maximumFractionDigits:0}).format(n);
+    const peso=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
     const fmt=v=>new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(v));
     const slug=v=>v.toLowerCase().replaceAll(' ','-'),badge=status=>`<span class="room-status ${slug(status)}">${esc(status)}</span>`;
     const btn=(action,label,number,kind='secondary')=>`<button type="button" class="room-button ${kind}" data-room-action="${action}" data-room-number="${number}">${label}</button>`;

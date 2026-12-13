@@ -6,8 +6,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 
 <div class="inventory-app" data-inventory-app>
-<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; STOCK &amp; SUPPLIES</p><h1>Inventory &amp; <em>Stock Ledger</em></h1><p class="admin-page-intro">Monitor housekeeping supplies, process restocks and manual issues, and audit stock movements.</p></div><button class="inv-button" data-action="create">+ Add Inventory Item</button></section>
-<p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p><p id="inv-notice" role="status" aria-live="polite"></p>
+<section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; STOCK &amp; SUPPLIES</p><h1>Inventory &amp; <em>Stock Ledger</em></h1><p class="admin-page-intro">Monitor housekeeping supplies, process restocks and manual issues, and audit stock movements.</p></div><button class="inv-button" data-action="create">+ Add Inventory Item</button></section><p id="inv-notice" role="status" aria-live="polite"></p>
 <section id="inv-kpis" class="inv-kpis" aria-label="Inventory summary"></section>
 <section class="inv-card" id="stock-records"><div class="inv-heading"><div><p class="admin-card-kicker">HOUSEKEEPING ESSENTIALS</p><h2>Stock level monitor</h2></div><span id="inv-count"></span></div><div id="inv-priority" class="inv-priority"></div>
 <form id="inv-filters" class="inv-toolbar"><div id="inv-categories" class="inv-segments d-flex flex-wrap" role="group" aria-label="Category"></div><label>Stock status<select name="stock"><option value="all">All Stock</option><option value="low">Low Stock Only</option><option value="healthy">Healthy Stock</option></select></label><label>Search catalog<input type="search" name="search" placeholder="Item name or unit"></label></form>

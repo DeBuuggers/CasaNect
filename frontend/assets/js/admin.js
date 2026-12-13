@@ -62,7 +62,7 @@ document.addEventListener('close',()=>{if(api.stale&&!document.querySelector('di
   const root=document.querySelector('[data-dashboard]');if(!root)return;
   const S=window.DashboardService,$=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const peso=v=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',maximumFractionDigits:0}).format(v);
+  const peso=v=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
   const fmt=(key,options={})=>new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',...options}).format(new Date(key.length===10?`${key}T12:00:00Z`:key));
   const slug=value=>value.toLowerCase().replaceAll(' ','-');
   const badge=status=>`<span class="dash-status ${slug(status)}">${esc(status)}</span>`;
@@ -120,7 +120,7 @@ document.addEventListener('close',()=>{if(api.stale&&!document.querySelector('di
   function calendarDetails(focusEvent){
     if(!$('#dash-calendar-details'))return;
     const data=S.getCalendar({date_from:selectedDate,date_to:selectedDate});
-    $('#dash-calendar-details').innerHTML=`<div class="dash-day-heading"><div><p class="admin-card-kicker">SELECTED DAY</p><h3 id="dash-day-title">${fmt(selectedDate,{weekday:'long'})}</h3></div><span>${data.length} property events</span></div>${data.length?data.map(e=>`<article class="dash-detail-row ${focusEvent===e.event_id?'is-focused':''}" id="detail-${esc(e.event_id)}"><div><strong>${esc(e.guest_name)}</strong><small>Room ${e.room_number}${e.reservation_id?' ? '+esc(e.reservation_id):''}</small><small>${fmt(e.start,{hour:'numeric',minute:'2-digit'})} to ${fmt(e.end,{hour:'numeric',minute:'2-digit'})}</small></div>${badge(e.status)}<div class="dash-detail-actions">${e.status==='For Cleaning'&&selectedDate===S.today?`<a class="dash-button" href="rooms.php?room_number=${e.room_number}">Open Turnover Checklist</a>`:e.status==='Pending'?`<a class="dash-button" href="${bookingLink(e,'verify')}">Review Pending</a>`:e.status==='Confirmed'?`<a class="dash-button" href="${bookingLink(e,'checkin')}">Check-In</a>`:''}<a class="dash-button secondary" href="${bookingLink(e)}">Open in Reservations</a></div></article>`).join(''):'<p class="dash-empty">No reservations or turnover events on this date.</p>'}`;
+    $('#dash-calendar-details').innerHTML=`<div class="dash-day-heading"><div><p class="admin-card-kicker">SELECTED DAY</p><h3 id="dash-day-title">${fmt(selectedDate,{weekday:'long'})}</h3></div><span>${data.length} property events</span></div>${data.length?data.map(e=>`<article class="dash-detail-row ${focusEvent===e.event_id?'is-focused':''}" id="detail-${esc(e.event_id)}"><div><strong>${esc(e.guest_name)}</strong><small>Room ${e.room_number}${e.reservation_id?' &mdash; '+esc(e.reservation_id):''}</small><small>${fmt(e.start,{hour:'numeric',minute:'2-digit'})} to ${fmt(e.end,{hour:'numeric',minute:'2-digit'})}</small></div>${badge(e.status)}<div class="dash-detail-actions">${e.status==='For Cleaning'&&selectedDate===S.today?`<a class="dash-button" href="rooms.php?room_number=${e.room_number}">Open Turnover Checklist</a>`:e.status==='Pending'?`<a class="dash-button" href="${bookingLink(e,'verify')}">Review Pending</a>`:e.status==='Confirmed'?`<a class="dash-button" href="${bookingLink(e,'checkin')}">Check-In</a>`:''}<a class="dash-button secondary" href="${bookingLink(e)}">Open in Reservations</a></div></article>`).join(''):'<p class="dash-empty">No reservations or turnover events on this date.</p>'}`;
   }
   root.addEventListener('click',async e=>{
     try{
@@ -141,4 +141,74 @@ document.addEventListener('close',()=>{if(api.stale&&!document.querySelector('di
   };
   if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',initializeAdmin,{once:true});
   else initializeAdmin();
+})();
+/* Shared usability helpers. Domain rules and data contracts remain in each service. */
+(() => {
+'use strict';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={super_admin:'Super Admin',about_us:'About Us',day_lock:'End-of-Day Lock',receipt_photo_url:'Receipt Photo',qrph:'QRPh',old_data:'Previous Details',new_data:'Updated Details',cash_movements:'Cash Movements',cash_shifts:'Cash Shifts',folios:'Guest Bills',users:'Personnel',inventory_movements:'Stock Movements',add_ons:'Add-Ons',is_active:'Active Account',is_flagged:'Caution Flag',room_number:'Room Number',actual_closing_cash:'Counted Closing Cash',expected_closing_cash:'Expected Closing Cash'};
+const label=value=>labels[value]||String(value??'').replaceAll('_',' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+function record(value,field=''){
+ if(value===null||value===undefined)return '<span class="admin-record-empty">Not recorded</span>';
+ if(Array.isArray(value))return value.length?value.map(v=>record(v,field)).join(''):'<span>None recorded</span>';
+ if(typeof value==='object')return `<dl class="admin-record-details">${Object.entries(value).map(([key,v])=>`<div><dt>${esc(label(key))}</dt><dd>${record(v,key)}</dd></div>`).join('')}</dl>`;
+ if(typeof value==='number'&&/(?:amount|revenue|balance|price|float|closing_cash|receipt_fees|expenses)$/.test(field))return esc(new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(value));
+ if(typeof value==='boolean')return value?'Yes':'No';
+ if(typeof value==='string'&&/^\d{4}-\d\d-\d\dT/.test(value)&&!isNaN(Date.parse(value)))return esc(new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)));
+ if(typeof value==='string'&&/^data:image\//.test(value))return 'Receipt photo attached';
+ return esc(typeof value==='string'&&/^[a-z]+(?:_[a-z]+)+$/i.test(value)?label(value):value);
+}
+function toast(message){let stack=document.getElementById('admin-toast-stack');const dialog=document.querySelector('dialog[open]');if(dialog){stack=dialog.querySelector('.admin-toast-stack');if(!stack){stack=document.createElement('div');stack.className='admin-toast-stack';stack.setAttribute('aria-live','polite');dialog.append(stack);}}if(!stack||!message)return;const item=document.createElement('div');item.className='admin-toast';const text=document.createElement('span');text.textContent=message;const close=document.createElement('button');close.type='button';close.textContent='Close';close.setAttribute('aria-label','Dismiss message');close.addEventListener('click',()=>item.remove());item.append(text,close);stack.append(item);while(stack.children.length>3)stack.firstElementChild.remove();let timer;const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>item.remove(),8000);};item.addEventListener('mouseenter',()=>clearTimeout(timer));item.addEventListener('mouseleave',schedule);item.addEventListener('focusin',()=>clearTimeout(timer));item.addEventListener('focusout',schedule);schedule();}
+window.AdminUX={label,record,toast};
+function init(){
+ const app=document.querySelector('[data-admin-app]');if(!app)return;
+ // Share the page's existing confirmation and error messages without replacing them.
+ const noticeIds=['dash-notice','rb-notice','rooms-notice','guests-notice','guest-notice','inv-notice','ca-notice','sa-notice'];
+ for(const id of noticeIds){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(el.textContent.trim())toast(el.textContent.trim());}).observe(el,{childList:true,subtree:true,characterData:true});}
+ // Native validation remains the source of truth; explain failures inline instead of tooltips.
+ let sequence=0;
+ function clearField(field){const id=field.dataset.uxError;if(!id)return;document.getElementById(id)?.remove();field.removeAttribute('aria-invalid');const refs=(field.getAttribute('aria-describedby')||'').split(' ').filter(v=>v&&v!==id);if(refs.length)field.setAttribute('aria-describedby',refs.join(' '));else field.removeAttribute('aria-describedby');delete field.dataset.uxError;}
+ function explain(field){clearField(field);if(!field.willValidate||field.validity.valid)return;const v=field.validity,caption=field.labels?.[0]?.childNodes[0]?.textContent?.trim()||label(field.name)||'This field';let message=field.validationMessage;
+ if(v.valueMissing)message=`${caption.replace(/\s*\(.*?\)/g,'')} is required. Enter or select a value to continue.`;
+ else if(field.name==='phone')message='Enter a valid 11-digit Philippine mobile number starting with 09.';
+ else if(v.typeMismatch&&field.type==='email')message='Enter a valid email address, such as name@casaeskenita.ph.';
+ else if(v.rangeUnderflow)message=`Enter a value of at least ${field.min}.`;
+ else if(v.rangeOverflow)message=`Enter a value no greater than ${field.max}.`;
+ else if(v.stepMismatch)message='Enter a value using the allowed increment shown in this field.';
+ const error=document.createElement('small');error.id='admin-field-error-'+(++sequence);error.className='admin-field-error';error.textContent=message;field.dataset.uxError=error.id;field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',((field.getAttribute('aria-describedby')||'')+' '+error.id).trim());field.insertAdjacentElement('afterend',error);
+ }
+ app.addEventListener('invalid',e=>{e.preventDefault();explain(e.target);queueMicrotask(()=>{const form=e.target.form,first=form?.querySelector('[aria-invalid="true"]');if(first===e.target)first.focus();});},true);
+ app.addEventListener('input',e=>{if(e.target.dataset.uxError)explain(e.target);});app.addEventListener('change',e=>{if(e.target.dataset.uxError)explain(e.target);});
+ app.addEventListener('reset',e=>{e.target.querySelectorAll('[data-ux-error]').forEach(clearField);});
+ // Backdrop dismissal follows the dialog's existing cancel handler, including busy guards.
+ document.addEventListener('click',e=>{const d=e.target;if(d.tagName!=='DIALOG'||!d.open||d.id==='admin-notifications'||['guest-drawer','guest-workflow','room-inspector','room-workflow'].includes(d.id))return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;const cancel=new Event('cancel',{cancelable:true});if(d.dispatchEvent(cancel))d.close();});
+ // Show a processing label only after a controller starts a validated submission.
+ const pending=new Map();
+ app.addEventListener('submit',e=>{const form=e.target;queueMicrotask(()=>{if(!form.isConnected)return;const button=e.submitter||form.querySelector('button[type="submit"],button:not([type])');if(!button?.disabled||pending.has(button))return;pending.set(button,{text:button.textContent,form});button.textContent='Processing…';form.setAttribute('aria-busy','true');});},true);
+ const finish=()=>{for(const [button,state] of pending){if(!button.disabled||!button.isConnected||state.form.closest('dialog')?.open===false||state.form.querySelector('[role="alert"]')?.textContent.trim()){button.textContent=state.text;state.form.removeAttribute('aria-busy');pending.delete(button);}}};
+ new MutationObserver(finish).observe(app,{subtree:true,attributes:true,attributeFilter:['disabled','open'],childList:true,characterData:true});
+ // Add repeatable notes beside fields that do not already provide presets.
+ const presets={transfer_reason:['Guest requested a quieter room','Air conditioning needs attention','Room upgrade requested'],missing_items_notes:['Room key not returned','Towel not accounted for','Amenities checked with guest'],flag_reason:['Review a previous payment discrepancy','Follow up on a previous room inspection','Confirm identity details before arrival']};
+ function enhance(){
+  for(const form of app.querySelectorAll('form[id$="filters"]')){if(!form.querySelector('[type="reset"]')){const reset=document.createElement('button');reset.type='reset';reset.className='admin-ux-secondary';reset.textContent='Clear Filters';form.append(reset);form.addEventListener('reset',()=>setTimeout(()=>form.dispatchEvent(new Event('input',{bubbles:true})),0));}}
+  for(const field of app.querySelectorAll('dialog textarea:not([data-ux-presets])')){let values=presets[field.name];if(field.name==='reason'&&field.closest('#room-workflow'))values=['Air conditioning repair','Plumbing maintenance','Electrical inspection'];if(field.name==='override_reason')values=['Correct a verified payment record','Correct a documented expense error'];if(!values)continue;field.dataset.uxPresets='true';const group=document.createElement('div');group.className='admin-note-presets';group.setAttribute('role','group');group.setAttribute('aria-label',label(field.name)+' suggestions');for(const value of values){const button=document.createElement('button');button.type='button';button.textContent=value;button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>{field.value=value;field.setCustomValidity('');field.dispatchEvent(new Event('input',{bubbles:true}));});group.append(button);}field.closest('label').insertAdjacentElement('afterend',group);field.addEventListener('input',()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.textContent===field.value));});}
+  const status=app.querySelector('#sa-form [name="is_active"]');if(status&&!status.dataset.uxConfirm){status.dataset.uxConfirm='true';const confirmation=document.createElement('label');confirmation.className='admin-confirmation';const check=document.createElement('input');check.type='checkbox';check.name='confirm_deactivation';confirmation.append(check,document.createTextNode('I confirm this account should lose access.'));status.closest('label').insertAdjacentElement('afterend',confirmation);const update=()=>{confirmation.hidden=status.value!=='false';check.required=status.value==='false';if(confirmation.hidden)check.checked=false;};status.addEventListener('change',update);update();}
+ }
+ let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;enhance();});}).observe(app,{childList:true,subtree:true});enhance();
+ // Global search: keyboard access plus record-aware destinations across the portal.
+ const search=app.querySelector('.admin-global-search input');if(search){const form=search.form,results=document.createElement('div');results.className='admin-search-results';results.hidden=true;results.id='admin-search-results';results.setAttribute('aria-label','Search results');form.append(results);search.setAttribute('aria-controls',results.id);search.setAttribute('aria-expanded','false');search.setAttribute('autocomplete','off');search.setAttribute('aria-keyshortcuts','Control+k Meta+k');
+ const close=()=>{results.hidden=true;search.setAttribute('aria-expanded','false');};
+ function find(){const query=search.value.trim().toLowerCase();results.replaceChildren();if(!query){close();return;}const d=window.AdminData.modules,links=[],matches=value=>String(value).toLowerCase().includes(query),add=(text,href)=>links.push({text,href});
+ for(const [text,href] of [['Dashboard','dashboard.php'],['Reservations and Billing','reservations-billing.php'],['Rooms','rooms.php'],['Guests','guests.php'],['Inventory','inventory.php'],['Cash and Audit','cash-audit.php'],['Staff and Access','staff-access.php']])if(matches(text))add(text,href);
+ for(const r of d.reservations?.reservations||[]){const guest=d.reservations.guests.find(g=>g.guest_id===r.guest_id)?.full_name||'';if(matches(`${r.reservation_id} ${r.room_number} ${guest}`))add(`${guest} · Room ${r.room_number} · ${r.reservation_id}`,'reservations-billing.php?reservation_id='+encodeURIComponent(r.reservation_id));}
+ for(const r of d.reservations?.rooms||[])if(matches(`${r.number} ${r.type}`))add(`Room ${r.number} · ${r.type}`,'rooms.php?room_number='+encodeURIComponent(r.number));
+ for(const g of d.guests?.guests||[])if(matches(`${g.first_name} ${g.last_name} ${g.phone} ${g.email}`))add(`${g.first_name} ${g.last_name} · Guest profile`,'guests.php?guest_id='+encodeURIComponent(g.guest_id));
+ for(const item of d.inventory?.items||[])if(matches(item.item_name))add(item.item_name+' · Inventory','inventory.php?search='+encodeURIComponent(item.item_name));
+ for(const entry of links.slice(0,10)){const a=document.createElement('a');a.href=entry.href;a.textContent=entry.text;results.append(a);}if(!links.length){const empty=document.createElement('p');empty.textContent='No matching records. Try a guest name, room number or booking reference.';results.append(empty);}results.hidden=false;search.setAttribute('aria-expanded','true');}
+ search.addEventListener('input',find);search.addEventListener('focus',()=>{if(search.value)find();});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){if(document.querySelector('dialog[open]'))return;e.preventDefault();form.classList.remove('d-none','d-lg-flex');form.classList.add('d-flex');search.focus();search.select();}if(e.key==='Escape')close();});
+ form.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(results.hidden)find();const links=[...results.querySelectorAll('a')],index=links.indexOf(document.activeElement);links[(index+(e.key==='ArrowDown'?1:-1)+links.length)%links.length]?.focus();}});
+ document.addEventListener('click',e=>{if(!form.contains(e.target))close();});form.addEventListener('focusout',()=>queueMicrotask(()=>{if(!form.contains(document.activeElement))close();}));}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

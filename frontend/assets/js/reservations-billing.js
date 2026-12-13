@@ -338,6 +338,7 @@
     }else if(action==='expire'){
       setDialog('Expire booking holds',`<p>Release Pending reservations whose booking holds have expired.</p><p class="rb-form-help">Active holds and confirmed bookings remain in the queue.</p>`,'Expire Holds');
     }
+    if(action!=='walkin'&&!$('#rb-dialog-body .admin-action-context'))$('#rb-dialog-body').insertAdjacentHTML('afterbegin',`<p class="admin-action-context">${esc(g.full_name)} &mdash; Room ${esc(r.room_number)} &mdash; ${esc(r.reservation_id)}</p>`);
     if(!dialog.open)dialog.showModal();live();
   }
   function addOnCards(items){

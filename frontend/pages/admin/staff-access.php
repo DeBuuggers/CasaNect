@@ -6,7 +6,6 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="staff-app" data-staff-access>
 <section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; ACCESS GOVERNANCE</p><h1>Staff &amp; <em>Access Control</em></h1><p class="admin-page-intro">Manage internal personnel accounts, role assignments, active access status, and credential security.</p></div><label class="sa-role-session">Session Role<select id="sa-session-role"><option value="staff">Front Desk Staff</option><option value="manager">Manager</option><option value="owner" selected>Owner</option><option value="super_admin">Super Admin</option></select></label></section>
-<p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p>
 <div class="sa-heading d-flex flex-wrap gap-3"><p id="sa-identity" class="sa-muted"></p><button type="button" class="sa-button primary" id="sa-create" data-action="create">+ Create Staff Account</button></div><p id="sa-permission-note" class="sa-muted"></p><p id="sa-notice" class="sa-banner" role="status" aria-live="polite"></p>
 <section id="sa-kpis" class="sa-kpis" aria-label="Personnel summary"></section>
 <section class="sa-card"><div class="sa-heading d-flex flex-wrap gap-3"><div><p class="admin-card-kicker">THE PEOPLE BEHIND EVERY STAY</p><h2>Internal personnel directory</h2></div><span id="sa-count" class="sa-muted" aria-live="polite"></span></div>

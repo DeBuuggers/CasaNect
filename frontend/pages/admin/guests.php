@@ -6,7 +6,6 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="guests-operations" data-guests-app>
   <section class="admin-page-heading d-flex flex-wrap gap-3"><div><p class="admin-eyebrow">CASA ESKENITA &mdash; GUEST RECORDS</p><h1>Guests &amp; <em>Directory</em></h1><p class="admin-page-intro">Search guest profiles, verify identification, review stay history, and manage archive status.</p></div><span class="admin-property-label">Front Desk Desk-01</span></section>
-  <p class="admin-operations-note">Daily property operations &mdash; Front Desk Desk-01</p>
   <div id="guest-notice" class="guest-notice" role="status" aria-live="polite"></div>
   <section id="guest-kpis" class="guest-kpis" aria-label="Guest directory summary" aria-live="polite"></section>
   <section class="guest-directory-card" aria-labelledby="guest-directory-title"><div class="guest-directory-heading d-flex flex-wrap gap-3"><div><p class="admin-card-kicker">THE GUEST BOOK</p><h2 id="guest-directory-title">Guest directory</h2></div><span id="guest-result-count" aria-live="polite"></span></div>

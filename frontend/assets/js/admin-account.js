@@ -24,7 +24,7 @@ function init(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close(true);}});
   menu.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;const items=[...menu.querySelectorAll('button:not(:disabled),a[href]')],index=items.indexOf(document.activeElement);e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();});
   menu.addEventListener('focusout',()=>{queueMicrotask(()=>{if(!menu.contains(document.activeElement)&&document.activeElement!==trigger)close();});});
-  staff.addEventListener('click',e=>{const button=e.target.closest('[data-staff-session]');if(!button||button.disabled)return;try{S.setSession(button.dataset.staffSession);close(true);}catch(error){const node=document.getElementById('admin-account-error');node.hidden=false;node.textContent=error.message;}});
+  staff.addEventListener('click',e=>{const button=e.target.closest('[data-staff-session]');if(!button||button.disabled)return;if(document.querySelector('form[aria-busy="true"]')){window.AdminUX?.toast('Wait for the current operation to finish before switching staff.');return;}try{S.setSession(button.dataset.staffSession);close(true);}catch(error){const node=document.getElementById('admin-account-error');node.hidden=false;node.textContent=error.message;}});
   function logout(){
     const suffix=location.pathname.split('/')[1];
     try{sessionStorage.removeItem('casa-operations-v3:'+suffix+':role');sessionStorage.removeItem('casa-active-staff:'+suffix);}catch(e){}
