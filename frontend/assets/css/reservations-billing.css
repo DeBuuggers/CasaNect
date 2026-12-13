@@ -84,9 +84,10 @@
 .rb-kpi p{font-size:11px;font-weight:400;color:#52635A;margin:10px 0 0;line-height:1.5}
 #reservations-app .rb-filters{display:flex;flex-direction:column;align-items:stretch;gap:18px;margin:24px 0}
 .rb-filter-primary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
-.rb-segments{display:flex;align-items:center;flex-wrap:wrap;gap:7px;flex:2 1 450px;min-width:0}
-.rb-segment{display:inline-flex;gap:7px;align-items:center;border:1px solid rgba(27,59,43,.12);border-radius:999px;padding:8px 12px;background:#F7F8F5;color:#52635A;font:500 12px Switzer,Arial,sans-serif;cursor:pointer;transition:background-color .18s,color .18s}
-.rb-segment span{font-size:10px;opacity:.85}.rb-segment:hover{background:#E8EFEA;color:#1B3B2B;border-color:#5C836B}
+.rb-segments{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:8px;padding-right:6px;overflow:visible;flex:2 1 450px;min-width:0}
+.rb-segment{position:relative;overflow:visible;display:inline-flex;gap:7px;align-items:center;border:1px solid rgba(27,59,43,.14);border-radius:999px;padding:8px 12px;background:#F7F8F5;color:#1B3B2B;font:500 12px Switzer,Arial,sans-serif;cursor:pointer;transition:background-color .18s,color .18s}
+.rb-segment .rb-segment-count{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;line-height:1;border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(27,59,43,.16);pointer-events:none;box-sizing:border-box;background:#1B3B2B;color:#FFFFFF}
+.rb-segment.is-active .rb-segment-count{background:#DCE8DF;color:#1B3B2B;border-color:#FFFFFF}.rb-segment:hover{background:#E8EFEA;color:#1B3B2B;border-color:#5C836B}
 .rb-segment.is-active,.rb-segment.is-active:hover{background:#1B3B2B;border-color:#1B3B2B;color:#FFFFFF}
 #reservations-app .rb-search{min-width:min(100%,280px);flex:1 1 280px;max-width:420px}
 #reservations-app .rb-search input{padding:12px 14px;font-size:12px}

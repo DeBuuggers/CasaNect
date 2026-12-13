@@ -314,7 +314,7 @@
   function summary(){
     const records=S.getReservations();
     $('#rb-kpis').innerHTML=[['Arrivals Today',records.filter(isArrival).length,'Expected from 2:00 PM'],['In-House Stays',records.filter(r=>r.status==='Checked-In').length,'Currently occupied rooms'],['Departures Today',records.filter(r=>['Checked-In','To Be Reviewed'].includes(r.status)&&r.end.slice(0,10)===S.today).length,'12:00 PM standard checkout'],['Pending Payment Verification',records.filter(pendingProof).length,'Requires front desk review']].map(([label,count,caption],i)=>`<div class="col-12 col-sm-6 col-xl-3"><article class="bento-card rb-kpi ${i===0?'is-highlighted':''}"><h2>${label}</h2><strong>${count}</strong><p>${caption}</p></article></div>`).join('');
-    $('#rb-segments').innerHTML=segments.map(([key,label,predicate])=>`<button type="button" data-segment="${key}" class="rb-segment ${segment===key?'is-active':''}" aria-pressed="${segment===key}">${label}<span>${records.filter(predicate).length}</span></button>`).join('');
+    $('#rb-segments').innerHTML=segments.map(([key,label,predicate])=>`<button type="button" data-segment="${key}" class="rb-segment ${segment===key?'is-active':''}" aria-pressed="${segment===key}">${label}<span class="rb-segment-count">${records.filter(predicate).length}</span></button>`).join('');
   }
   function render(){
     spotlight();summary();let rows;
