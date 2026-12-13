@@ -31,6 +31,6 @@
         </section>
       </div>
     </div>
-    <script src="../../assets/js/profile.js" defer></script>
+    <script src="../../assets/js/profile.js?v=<?= filemtime(__DIR__ . '/../../assets/js/profile.js') ?>" defer></script>
     <script src="../../assets/js/account.js" defer></script>
     <script src="../../assets/js/qr-payment.js?v=<?= filemtime(__DIR__ . '/../../assets/js/qr-payment.js') ?>" defer></script>

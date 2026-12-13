@@ -36,6 +36,7 @@ $clientUser = is_array($clientUser) && ($clientUser['role_name'] ?? '') === 'gue
           <div class="dropdown notification-dropdown">
             <button class="icon-button notification" id="notification-bell" type="button" aria-label="Notifications" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="notification-panel">
               <img src="../../assets/img/icons/bell.svg" alt="">
+              <span id="client-notification-badge" class="notification-badge" hidden></span>
             </button>
             <?php include __DIR__ . '/../modals/shared/notification-panel.php'; ?>
           </div>

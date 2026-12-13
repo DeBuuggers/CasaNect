@@ -6,6 +6,11 @@
   const paymentSection = document.querySelector('[data-qr-payments]');
   const paymentRows = document.getElementById('qr-payments-rows');
   const paymentStatus = document.getElementById('qr-payments-status');
+  const paymentMore = document.getElementById('qr-payments-more');
+  let paymentCursor = null;
+  const initialParams = new URLSearchParams(location.search);
+  let targetPayment = /^\d+$/.test(initialParams.get('payment_id') || '') ? initialParams.get('payment_id') : null;
+  const targetReservation = /^\d+$/.test(initialParams.get('reservation_id') || '') ? initialParams.get('reservation_id') : null;
   const walkin = document.getElementById('live-walkin-form');
   const walkinStatus = document.getElementById('live-walkin-status');
   const walkinDialog = document.getElementById('live-walkin-dialog');
@@ -187,29 +192,52 @@
     }
     const close = actionButton('Close', () => dialog.close()); dialog.append(close); dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
   }
-  async function loadPayments() {
+  async function loadPayments(append = false) {
+    if (append && !paymentCursor) return;
+    paymentMore.disabled = true;
     paymentStatus.textContent = 'Loading payments…';
     try {
-      const response = await fetch('../../../backend/api/payments.php?action=list');
+      const params = new URLSearchParams({ action:'list' }); if (append && paymentCursor) params.set('before_id', paymentCursor);
+      if (targetPayment) params.set('payment_id', targetPayment);
+      const response = await fetch(`../../../backend/api/payments.php?${params}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load payments.');
       const payments = result.payments;
-      paymentRows.replaceChildren();
+      if (!append) paymentRows.replaceChildren();
+      paymentCursor = result.next_before_id; paymentMore.hidden = !paymentCursor;
       payments.forEach(payment => {
         const row = document.createElement('tr');
-        [payment.booking_reference, payment.guest_name, payment.method.toUpperCase(), money(payment.amount), payment.reference_number, payment.status].forEach(value => {
+        row.dataset.paymentId = payment.payment_id;
+        row.tabIndex = -1;
+        const expiredProof = payment.method === 'qrph' && payment.status === 'cancelled' && payment.status_reason === 'Payment hold expired' && payment.reservation_status === 'Cancelled' && payment.has_proof;
+        const state = payment.status === 'refunded' && payment.refund_reference ? `Refunded · reference ${payment.refund_reference}` : expiredProof && payment.refund_authorized_at ? 'Refund authorized; not yet recorded' : expiredProof && payment.late_reviewed_at ? 'Funds confirmed; booking cancelled' : payment.status;
+        [payment.booking_reference, payment.guest_name, payment.method.toUpperCase(), money(payment.amount), payment.reference_number, state].forEach(value => {
           const cell = document.createElement('td'); cell.textContent = value || '—'; row.append(cell);
         });
+        if (payment.late_reviewed_at) {
+          const details = document.createElement('small');
+          details.textContent = `Confirmed by ${payment.late_reviewer_name || 'staff'} · ${date(payment.late_reviewed_at)} · ${payment.late_review_note}`;
+          row.lastElementChild.append(document.createElement('br'), details);
+        }
+        if (payment.refund_authorized_at) {
+          const details = document.createElement('small');
+          details.textContent = `Authorized by ${payment.refund_authorizer_name || 'manager'} · ${date(payment.refund_authorized_at)} · ${payment.refund_authorization_reason}`;
+          row.lastElementChild.append(document.createElement('br'), details);
+        }
+        if (payment.refunded_at && payment.refund_reference) {
+          const details = document.createElement('small');
+          details.textContent = `Recorded by ${payment.refunder_name || 'manager'} · ${date(payment.refunded_at)} · ${payment.refund_reason}`;
+          row.lastElementChild.append(document.createElement('br'), details);
+        }
         const actions = document.createElement('td');
-        if (payment.method === 'qrph') {
+        if (payment.method === 'qrph' && payment.has_proof) {
           const proof = document.createElement('a');
           proof.href = `../../../backend/api/payments.php?action=proof&reservation_id=${encodeURIComponent(payment.reservation_id)}&payment_id=${encodeURIComponent(payment.payment_id)}`;
           proof.target = '_blank'; proof.rel = 'noopener'; proof.textContent = 'View proof'; actions.append(proof);
         }
-        const expiredProof = payment.method === 'qrph' && payment.status === 'cancelled' && payment.status_reason === 'Payment hold expired' && payment.reservation_status === 'Cancelled';
-        if (payment.status === 'pending' || expiredProof) {
+        if (payment.status === 'pending' || (expiredProof && !payment.refund_authorized_at)) {
           const verify = document.createElement('button');
-          verify.type = 'button'; verify.className = 'rb-button secondary ms-2'; verify.textContent = expiredProof ? 'Review late proof' : 'Approve';
+          verify.type = 'button'; verify.className = 'rb-button secondary ms-2'; verify.textContent = expiredProof ? 'Restore booking' : 'Approve';
           verify.addEventListener('click', async () => {
             if (!window.confirm(expiredProof ? 'Verify this payment and restore the booking if the original room and reserved add-ons are available?' : 'Confirm that you checked this payment?')) return;
             verify.disabled = true;
@@ -223,18 +251,58 @@
             } catch (error) { paymentStatus.textContent = error.message || 'Could not verify payment.'; verify.disabled = false; }
           });
           actions.append(verify);
-          actions.append(actionButton('Reject', async () => {
+          if (!payment.late_reviewed_at) actions.append(actionButton('Reject', async () => {
             const reason = prompt('Reason for rejecting this payment:'); if (!reason?.trim()) return;
             const body = new URLSearchParams({ action:'verify', decision:'reject', reason, csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, reservation_id:payment.reservation_id });
             const response = await fetch('../../../backend/api/payments.php',{method:'POST',body}); const result = await response.json();
             if (!response.ok) throw new Error(result.message || 'Could not reject payment.');
             await Promise.all([loadPayments(),load()]); paymentStatus.textContent = result.message;
           }, paymentStatus));
+          if (expiredProof && !payment.late_reviewed_at) actions.append(actionButton('Confirm funds received', async () => {
+            if (!confirm('Have you confirmed that the hotel received this payment? This does not record a refund.')) return;
+            const note = prompt('How did you confirm the payment was received?'); if (!note?.trim()) return;
+            const body = new URLSearchParams({ action:'review_expired_qrph', csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, note });
+            const response = await fetch('../../../backend/api/payments.php',{method:'POST',body}); const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Could not save the review.');
+            await loadPayments(); paymentStatus.textContent = result.message;
+          }, paymentStatus));
+        }
+        if (expiredProof && payment.late_reviewed_at && result.can_manage_refunds) {
+          const refundAction = async (action, reason, refundReference = '') => {
+            const body = new URLSearchParams({ action, csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, reason, refund_reference:refundReference });
+            const response = await fetch('../../../backend/api/payments.php',{method:'POST',body}); const reply = await response.json();
+            if (!response.ok) throw new Error(reply.message || 'Could not update the refund.');
+            await Promise.all([loadPayments(),load()]); paymentStatus.textContent = reply.message;
+          };
+          if (!payment.refund_authorized_at) actions.append(actionButton('Authorize full refund', async () => {
+            const reason = prompt('Why is the original room or reserved add-on unavailable?'); if (!reason?.trim()) return;
+            if (!confirm(`Authorize a full refund of ${money(payment.amount)}? The booking cannot be restored while this authorization is active. No refund is recorded yet.`)) return;
+            await refundAction('authorize_refund', reason);
+          }, paymentStatus));
+          else {
+            actions.append(actionButton('Record completed refund', async () => {
+              const reference = prompt('Completed refund transaction reference:'); if (!reference?.trim()) return;
+              const reason = prompt('Refund reason:'); if (!reason?.trim()) return;
+              if (!confirm(`Confirm that the full ${money(payment.amount)} has actually been returned to the guest?`)) return;
+              await refundAction('record_refund', reason, reference);
+            }, paymentStatus));
+            actions.append(actionButton('Cancel refund authorization', async () => {
+              if (!confirm('Cancel authorization only if no refund has been sent. Continue?')) return;
+              const reason = prompt('Reason for cancelling the authorization:'); if (!reason?.trim()) return;
+              await refundAction('cancel_refund_authorization', reason);
+            }, paymentStatus));
+          }
         }
         row.append(actions); paymentRows.append(row);
       });
-      paymentStatus.textContent = payments.length ? `${payments.length} recent payments` : 'No payments yet.';
+      paymentStatus.textContent = paymentRows.children.length ? `${paymentRows.children.length} payments shown` : 'No payments yet.';
+      if (targetPayment) {
+        const target = paymentRows.querySelector('[data-payment-id]');
+        if (target) { target.scrollIntoView({ block:'center' }); target.focus({ preventScroll:true }); }
+        else paymentStatus.textContent = 'This payment is no longer available.';
+      }
     } catch (error) { paymentStatus.textContent = error.message || 'Could not load payments.'; }
+    finally { paymentMore.disabled = false; }
   }
   async function load() {
     status.textContent = 'Loading reservations…';
@@ -304,9 +372,11 @@
     } catch (error) { status.textContent = error.message || 'Could not load reservations.'; }
   }
   document.getElementById('live-reservations-refresh').addEventListener('click', load);
-  document.getElementById('qr-payments-refresh').addEventListener('click', loadPayments);
+  document.getElementById('qr-payments-refresh').addEventListener('click', () => { targetPayment = null; loadPayments(); });
+  paymentMore.addEventListener('click', () => loadPayments(true));
   load();
   loadPayments();
+  if (targetReservation && !targetPayment) showDetails({ reservation_id:targetReservation }).catch(error => { status.textContent = error.message; });
   updateWalkinFields();
   loadWalkinOptions();
 })();

@@ -28,10 +28,10 @@ function payment_amount($value, string $label): string
     return $value;
 }
 
-function staff_payments(PDO $db, int $actor, ?int $reservation): array
+function staff_payments(PDO $db, int $actor, ?int $reservation, ?int $payment = null, ?int $before = null): array
 {
-    $stmt = $db->prepare('SELECT p.*, r.reviewed_at AS late_reviewed_at, r.reviewer_name AS late_reviewer_name, r.review_note AS late_review_note FROM casanect.fn_get_payments(CAST(? AS bigint), NULL::text, CAST(? AS bigint), 200) p LEFT JOIN casanect.fn_get_late_qrph_reviews(CAST(? AS bigint), CAST(? AS bigint)) r ON r.payment_id=p.payment_id ORDER BY p.recorded_at DESC,p.payment_id DESC');
-    $stmt->execute([$actor, $reservation, $actor, $reservation]);
+    $stmt = $db->prepare('SELECT * FROM casanect.fn_get_payments_page(CAST(? AS bigint),CAST(? AS bigint),51,CAST(? AS bigint),CAST(? AS bigint))');
+    $stmt->execute([$actor, $before, $reservation, $payment]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -42,18 +42,23 @@ $staff = in_array($user['role_name'], ['staff', 'manager', 'owner', 'super_admin
 $storedPath = null;
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list' && $staff) {
-        $rows = with_database_role($user['role_name'], fn(PDO $db) => staff_payments($db, (int) $user['user_id'], null));
+        $before = ($_GET['before_id'] ?? '') === '' ? null : payment_id($_GET['before_id']);
+        $payment = ($_GET['payment_id'] ?? '') === '' ? null : payment_id($_GET['payment_id']);
+        if ($payment !== null && $before !== null) throw new InvalidArgumentException('Choose a payment or a page, not both.');
+        $rows = with_database_role($user['role_name'], fn(PDO $db) => staff_payments($db, (int) $user['user_id'], null, $payment, $before));
+        $hasMore = count($rows) > 50;
+        if ($hasMore) array_pop($rows);
         foreach ($rows as &$row) {
             $row['has_proof'] = !empty($row['proof_url']);
             unset($row['proof_url']);
         }
         unset($row);
-        payment_response(200, ['payments' => $rows]);
+        payment_response(200, ['payments' => $rows, 'next_before_id' => $hasMore ? end($rows)['payment_id'] : null, 'can_manage_refunds' => in_array($user['role_name'], ['manager','owner','super_admin'], true)]);
     }
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'proof' && $staff) {
         $reservation = payment_id($_GET['reservation_id'] ?? null);
         $payment = payment_id($_GET['payment_id'] ?? null);
-        $rows = with_database_role($user['role_name'], fn(PDO $db) => staff_payments($db, (int) $user['user_id'], $reservation));
+        $rows = with_database_role($user['role_name'], fn(PDO $db) => staff_payments($db, (int) $user['user_id'], $reservation, $payment));
         $filename = null;
         foreach ($rows as $row) if ((int) $row['payment_id'] === $payment) $filename = $row['proof_url'];
         if (!is_string($filename) || !preg_match('/^[A-Za-z0-9_-]+-[a-f0-9]{32}\.(jpg|png|webp)$/D', $filename, $matches)) payment_response(404, ['message' => 'Proof not found.']);
@@ -92,6 +97,26 @@ try {
         });
         payment_response(200, ['message' => 'Funds confirmed. The booking remains cancelled and no refund has been recorded.']);
     }
+    if (in_array($action, ['authorize_refund','cancel_refund_authorization','record_refund'], true) && $staff) {
+        if (!in_array($user['role_name'], ['manager','owner','super_admin'], true)) payment_response(403, ['message' => 'Manager access is required.']);
+        $payment = payment_id($_POST['payment_id'] ?? null);
+        $reason = $_POST['reason'] ?? '';
+        if (!is_string($reason) || trim($reason) === '' || mb_strlen(trim($reason)) > 500) throw new InvalidArgumentException('Enter a reason of up to 500 characters.');
+        $reference = $_POST['refund_reference'] ?? '';
+        if ($action === 'record_refund' && (!is_string($reference) || trim($reference) === '' || mb_strlen(trim($reference)) > 100)) throw new InvalidArgumentException('Enter the completed refund reference.');
+        with_database_role($user['role_name'], function (PDO $db) use ($user, $action, $payment, $reason, $reference): void {
+            if ($action === 'record_refund') {
+                $stmt = $db->prepare('CALL casanect.sp_refund_expired_qrph_payment(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS text))');
+                $stmt->execute([$user['user_id'], $payment, trim($reference), trim($reason)]);
+            } else {
+                $sql = $action === 'authorize_refund' ? 'CALL casanect.sp_authorize_expired_qrph_refund(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text))' : 'CALL casanect.sp_cancel_qrph_refund_authorization(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text))';
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$user['user_id'], $payment, trim($reason)]);
+            }
+        });
+        $messages = ['authorize_refund' => 'Refund authorized. Record it only after the money has been returned.', 'cancel_refund_authorization' => 'Refund authorization cancelled.', 'record_refund' => 'Completed refund recorded.'];
+        payment_response(200, ['message' => $messages[$action]]);
+    }
     if ($action === 'verify' && $staff) {
         $payment = payment_id($_POST['payment_id'] ?? null);
         $reservation = payment_id($_POST['reservation_id'] ?? null);
@@ -101,7 +126,7 @@ try {
         if (!is_string($reason) || mb_strlen(trim($reason)) > 500 || ($decision === 'reject' && trim($reason) === '')) throw new InvalidArgumentException('Enter a reason for rejecting the payment.');
         with_database_role($user['role_name'], function (PDO $db) use ($user, $payment, $reservation, $decision, $reason): void {
             $eligible = false;
-            foreach (staff_payments($db, (int) $user['user_id'], $reservation) as $row) {
+            foreach (staff_payments($db, (int) $user['user_id'], $reservation, $payment) as $row) {
                 $expiredProof = $row['method'] === 'qrph' && $row['status'] === 'cancelled'
                     && $row['status_reason'] === 'Payment hold expired' && $row['reservation_status'] === 'Cancelled'
                     && !empty($row['proof_url']);

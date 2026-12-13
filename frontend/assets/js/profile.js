@@ -2,6 +2,8 @@ const profilePanel = document.querySelector('#profile-panel');
 const profileViews = profilePanel.querySelectorAll('[data-profile-view]');
 const profileTitle = document.querySelector('#profile-panel-title');
 const titles = { menu: 'Your account', profile: 'My Profile', bookings: 'My Bookings', password: 'Change Password' };
+const requestedReservation = new URLSearchParams(window.location.search).get('reservation_id');
+let targetReservation = /^\d+$/.test(requestedReservation || '') ? requestedReservation : null;
 
 async function loadBookings() {
   const list = document.querySelector('#profile-bookings');
@@ -17,6 +19,8 @@ async function loadBookings() {
     result.reservations.forEach((booking) => {
       const card = document.createElement('article');
       card.className = 'profile-booking-card';
+      card.dataset.reservationId = booking.reservation_id;
+      card.tabIndex = -1;
       const heading = document.createElement('div');
       heading.className = 'profile-booking-heading';
       const title = document.createElement('h4');
@@ -111,6 +115,10 @@ async function loadBookings() {
         card.append(early);
       }
       list.append(card);
+      if (targetReservation === String(booking.reservation_id)) {
+        targetReservation = null;
+        requestAnimationFrame(() => { card.scrollIntoView({ block:'center' }); card.focus({ preventScroll:true }); bill.click(); });
+      }
     });
   } catch (error) { list.textContent = error.message || 'Could not load your bookings.'; }
 }

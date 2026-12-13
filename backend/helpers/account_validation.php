@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-function account_details(array $input): array
+function account_details(array $input, bool $emailRequired = true): array
 {
     $values = [];
     foreach (['first_name', 'last_name', 'email', 'phone'] as $field) {
@@ -17,12 +17,13 @@ function account_details(array $input): array
     ) {
         throw new InvalidArgumentException('Enter a first and last name (up to 100 characters each).');
     }
-    if (
+    if (($emailRequired || $values['email'] !== '') && (
         strlen($values['email']) > 254 || !filter_var($values['email'], FILTER_VALIDATE_EMAIL) ||
         !preg_match('/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/iD', $values['email'])
-    ) {
+    )) {
         throw new InvalidArgumentException('Enter a valid email address.');
     }
+    if (!$emailRequired && $values['email'] === '') $values['email'] = null;
     if (!preg_match('/^[0-9]{11}$/D', $values['phone'])) {
         throw new InvalidArgumentException('Enter an 11-digit phone number.');
     }

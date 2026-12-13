@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
+require_once __DIR__ . '/../helpers/account_validation.php';
 api_start();
 $actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 try {
@@ -28,6 +29,16 @@ try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response(405, ['message' => 'Method not allowed.']);
     api_csrf();
     $guestId = api_id($_POST['guest_id'] ?? null);
+    if ($action === 'update_contact') {
+        $input = $_POST;
+        $input['email'] = $input['email'] ?? '';
+        $contact = account_details($input, false);
+        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $guestId, $contact): void {
+            $stmt = $db->prepare('CALL casanect.sp_update_guest_contact(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS text), CAST(? AS text), CAST(? AS text), CAST(? AS text))');
+            $stmt->execute([$actor['user_id'], $guestId, $contact['first_name'], $contact['last_name'], $contact['email'], $contact['phone']]);
+        });
+        api_response(200, ['message' => 'Guest contact updated.']);
+    }
     if ($action === 'flag') {
         $flag = api_bool($_POST['is_flagged'] ?? null);
         $reason = api_string($_POST['reason'] ?? '', 'flag reason', 1000, $flag);

@@ -8,6 +8,21 @@ $actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 $storedPath = null;
 try {
     $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'payment_events') {
+        $from = api_date($_GET['from'] ?? null);
+        $to = api_date($_GET['to'] ?? null);
+        $start = new DateTimeImmutable($from);
+        $end = new DateTimeImmutable($to);
+        if ($start > $end || $start->diff($end)->days > 365) throw new InvalidArgumentException('Choose a date range of up to 366 days.');
+        $report = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $from, $to) {
+            $stmt = $db->prepare("WITH events AS MATERIALIZED (SELECT * FROM casanect.fn_get_payment_events(CAST(? AS bigint),CAST(? AS date),CAST(? AS date))) SELECT COALESCE(json_agg(events ORDER BY occurred_at DESC,payment_id DESC,event_type),'[]'::json) AS events,COALESCE(sum(amount) FILTER (WHERE event_type='payment'),0) AS payments_total,COALESCE(sum(amount) FILTER (WHERE event_type='refund'),0) AS refunds_total,COALESCE(sum(CASE WHEN event_type='payment' THEN amount ELSE -amount END),0) AS net_received FROM events");
+            $stmt->execute([$actor['user_id'], $from, $to]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $row['events'] = json_decode($row['events'], true);
+            return $row;
+        });
+        api_response(200, $report);
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'hourly_extensions') {
         $before = ($_GET['before_id'] ?? '') === '' ? null : api_id($_GET['before_id']);
         $rows = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $before) {

@@ -1,4 +1,4 @@
-    <div class="dropdown-menu dropdown-menu-lg-end notification-panel" id="notification-panel" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="notification-title">
+    <div class="dropdown-menu dropdown-menu-lg-end notification-panel" id="notification-panel" data-authenticated="<?= $clientUser ? 'true' : 'false' ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="notification-title">
       <div class="notification-header">
         <div class="d-flex justify-content-between align-items-start gap-3">
           <div>
@@ -11,5 +11,5 @@
       <div class="notification-scroll" id="notification-list" aria-label="Notification list"></div>
     </div>
     <script src="../../assets/js/navbar.js" defer></script>
-    <script src="../../assets/js/notifications.js" defer></script>
+    <script src="../../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../../assets/js/notifications.js') ?>" defer></script>
 

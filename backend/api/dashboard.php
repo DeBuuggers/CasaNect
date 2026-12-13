@@ -19,8 +19,8 @@ try {
         $stmt = $db->prepare('SELECT * FROM casanect.fn_get_rooms(CAST(? AS bigint),false)');
         $stmt->execute([$actor['user_id']]);
         $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $stmt = $db->prepare("SELECT r.* FROM generate_series(casanect.fn_business_date() - 29, casanect.fn_business_date(), interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_get_daily_revenue(CAST(? AS bigint), d.day::date) r ORDER BY d.day");
-        $stmt->execute([$actor['user_id']]);
+        $stmt = $db->prepare("SELECT r.*,f.refunds FROM generate_series(casanect.fn_business_date() - 29, casanect.fn_business_date(), interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_get_daily_revenue(CAST(? AS bigint), d.day::date) r CROSS JOIN LATERAL (SELECT COALESCE(sum(e.amount),0) AS refunds FROM casanect.fn_get_payment_events(CAST(? AS bigint),d.day::date,d.day::date) e WHERE e.event_type='refund') f ORDER BY d.day");
+        $stmt->execute([$actor['user_id'], $actor['user_id']]);
         return ['occupancy' => $occupancy, 'revenue' => $revenue, 'revenue_history' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'reservations' => $reservations, 'rooms' => $rooms];
     });
     api_response(200, $data);

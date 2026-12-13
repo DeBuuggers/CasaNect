@@ -4,6 +4,7 @@
   const shifts=document.getElementById('cash-shifts'),movements=document.getElementById('cash-movements'),auditRows=document.getElementById('cash-audit-rows');
   const endpoint='../../../backend/api/cash.php',money=value=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(value||0));
   let data=null,auditCursor=null,extensionCursors=[null],extensionNext=null;
+  const reportForm=document.getElementById('cash-payment-report-form'),reportStatus=document.getElementById('cash-payment-report-status');
   async function request(url,options){const response=await fetch(url,options);const result=await response.json();if(!response.ok)throw new Error(result.message||'Cash request failed.');return result;}
   async function send(action,values){const body=values instanceof FormData?values:new FormData();if(!(values instanceof FormData))Object.entries(values||{}).forEach(([key,value])=>body.set(key,value));body.set('action',action);body.set('csrf',root.dataset.csrf);return request(endpoint,{method:'POST',body});}
   function cell(row,value){const td=document.createElement('td');td.textContent=String(value??'—');row.append(td);return td;}
@@ -29,6 +30,14 @@
     document.getElementById('cash-extensions-page').textContent=`Page ${extensionCursors.length}`;
     document.getElementById('cash-extensions-previous').disabled=extensionCursors.length===1;document.getElementById('cash-extensions-next').disabled=!extensionNext;
   }
+  async function loadPaymentEvents(){
+    reportStatus.textContent='Loading payment activity…';
+    const params=new URLSearchParams({action:'payment_events',from:reportForm.elements.from.value,to:reportForm.elements.to.value});
+    const result=await request(`${endpoint}?${params}`),rows=document.getElementById('cash-payment-report-rows');rows.replaceChildren();
+    result.events.forEach(item=>{const row=document.createElement('tr');[new Date(item.occurred_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}),item.booking_reference,item.event_type==='payment'?'Confirmed payment':'Completed refund',item.method.toUpperCase(),money(item.amount),item.actor_name,item.reference].forEach(value=>cell(row,value));rows.append(row);});
+    document.getElementById('cash-payment-report-totals').textContent=`Confirmed payments: ${money(result.payments_total)} · Completed refunds: ${money(result.refunds_total)} · Net received: ${money(result.net_received)}`;
+    reportStatus.textContent=result.events.length?`${result.events.length} entries`:'No confirmed payments or refunds in this date range.';
+  }
   async function load(){
     status.textContent='Loading cash records…';
     try{
@@ -39,6 +48,7 @@
       document.getElementById('cash-audit-tab').hidden=!data.can_audit;
       const date=document.getElementById('cash-lock-form').elements.business_date;date.max=data.business_date;if(!date.value)date.value=data.business_date;
       const overrideDate=document.getElementById('cash-override-form').elements.business_date;overrideDate.max=data.business_date;if(!overrideDate.value)overrideDate.value=data.business_date;
+      if(!reportForm.elements.from.value)reportForm.elements.from.value=data.business_date;if(!reportForm.elements.to.value)reportForm.elements.to.value=data.business_date;
       shifts.replaceChildren();data.shifts.forEach(item=>{
         const row=document.createElement('tr');[item.cashier_name,item.business_date,money(item.opening_cash),item.status==='open'?'Open':`${money(item.expected_closing_cash)} / ${money(item.closing_cash)}`,item.discrepancy_amount==null?'—':money(item.discrepancy_amount),item.status].forEach(value=>cell(row,value));
         const actions=cell(row,'');if(data.can_manage&&item.status==='closed')actions.append(button('Review',async()=>{const notes=prompt('Review notes (optional):','');if(notes!==null)await execute('review_shift',{shift_id:item.shift_id,notes});}));shifts.append(row);
@@ -54,11 +64,12 @@
   }
   function handleForm(form,action){form.addEventListener('submit',async event=>{event.preventDefault();const submit=form.querySelector('[type="submit"]');submit.disabled=true;try{const result=await send(action,new FormData(form));form.reset();await load();status.textContent=result.message;}catch(error){status.textContent=error.message;}finally{submit.disabled=false;}});}
   handleForm(openForm,'open');handleForm(closeForm,'close');handleForm(expenseForm,'expense');
+  reportForm.addEventListener('submit',event=>{event.preventDefault();loadPaymentEvents().catch(error=>{reportStatus.textContent=error.message;});});
   document.getElementById('cash-lock-form').addEventListener('submit',async event=>{event.preventDefault();if(!confirm('Lock records for this business date?'))return;try{await execute('lock',{business_date:event.currentTarget.elements.business_date.value});}catch(error){status.textContent=error.message;}});
   document.getElementById('cash-override-form').addEventListener('submit',async event=>{event.preventDefault();if(!confirm('Unlock this day for corrections? Lock it again when finished.'))return;const form=event.currentTarget;try{await execute('override',{business_date:form.elements.business_date.value,reason:form.elements.reason.value});form.elements.reason.value='';}catch(error){status.textContent=error.message;}});
   async function loadAudit(reset){if(reset){auditCursor=null;auditRows.replaceChildren();}const params=new URLSearchParams({action:'audit',table:document.getElementById('cash-audit-filter').elements.table.value});if(auditCursor)params.set('before_id',auditCursor);const result=await request(`${endpoint}?${params}`);result.logs.forEach(item=>{const row=document.createElement('tr');[new Date(item.occurred_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}),item.table_name,item.action,item.record_id,JSON.stringify({old:item.old_data,new:item.new_data})].forEach(value=>cell(row,value));auditRows.append(row);});auditCursor=result.next_before_id;document.getElementById('audit-more').hidden=!auditCursor;}
   document.getElementById('cash-audit-filter').addEventListener('submit',event=>{event.preventDefault();loadAudit(true).catch(error=>{status.textContent=error.message;});});
-  document.querySelectorAll('#cash-live-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-cash-panel]').forEach(panel=>{panel.hidden=panel.dataset.cashPanel!==tab.dataset.panel;});document.querySelectorAll('#cash-live-tabs [data-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button===tab)));if(tab.dataset.panel==='audit'&&data?.can_audit)loadAudit(true).catch(error=>{status.textContent=error.message;});}));
+  document.querySelectorAll('#cash-live-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-cash-panel]').forEach(panel=>{panel.hidden=panel.dataset.cashPanel!==tab.dataset.panel;});document.querySelectorAll('#cash-live-tabs [data-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button===tab)));if(tab.dataset.panel==='audit'&&data?.can_audit)loadAudit(true).catch(error=>{status.textContent=error.message;});if(tab.dataset.panel==='reports'&&data)loadPaymentEvents().catch(error=>{reportStatus.textContent=error.message;});}));
   document.getElementById('audit-more').addEventListener('click',()=>loadAudit(false).catch(error=>{status.textContent=error.message;}));
   document.getElementById('cash-extensions-previous').addEventListener('click',()=>{if(extensionCursors.length>1){extensionCursors.pop();loadExtensions().catch(error=>{document.getElementById('cash-extensions-status').textContent=error.message;});}});
   document.getElementById('cash-extensions-next').addEventListener('click',()=>{if(extensionNext){extensionCursors.push(extensionNext);loadExtensions().catch(error=>{document.getElementById('cash-extensions-status').textContent=error.message;});}});

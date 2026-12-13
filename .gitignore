@@ -4,6 +4,7 @@ vendor/
 backend/config/
 backend/database/*
 !backend/database/1.*_*.sql
+!backend/database/2.*_*.sql
 !backend/database/child_guest_pricing.sql
 !backend/database/folio_checked_operations.sql
 !backend/database/folio_options.sql

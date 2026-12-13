@@ -29,7 +29,7 @@
     get('dash-departure-count').textContent = `${departures} departures today`;
     get('dash-date').textContent = new Intl.DateTimeFormat('en-PH', { dateStyle: 'full', timeZone: 'Asia/Manila' }).format(new Date(`${today}T12:00:00+08:00`));
     const target = get('dash-kpis'); target.replaceChildren();
-    [['Active bookings', recent.filter(active).length, 'Among the latest 200 bookings'], ['Room occupancy', `${Number(data.occupancy.occupancy_percent).toFixed(1)}%`, `${data.occupancy.occupied_rooms} of ${data.occupancy.sellable_rooms} rooms`], ['Verified revenue', money(data.revenue.total), 'Payments received today']].forEach(([label, value, note]) => {
+    [['Active bookings', recent.filter(active).length, 'Among the latest 200 bookings'], ['Room occupancy', `${Number(data.occupancy.occupancy_percent).toFixed(1)}%`, `${data.occupancy.occupied_rooms} of ${data.occupancy.sellable_rooms} rooms`], ['Confirmed payments', money(data.revenue.total), 'Payments confirmed today']].forEach(([label, value, note]) => {
       const card = element('article', 'dash-summary-item'); card.append(element('h2', '', label), element('small', '', note), element('strong', '', String(value))); target.append(card);
     });
     const rooms = data.rooms.filter(room => room.is_active), available = rooms.filter(room => room.status === 'Available').length;
@@ -50,6 +50,7 @@
     const max = Math.max(1, ...records.map(record => Number(record.total)));
     records.forEach((record, index) => { const bar = document.createElementNS(svg.namespaceURI, 'rect'), slot = 540 / Math.max(records.length, 1), width = Math.min(28, Math.max(2, slot - 3)); const height = Number(record.total) / max * 170; bar.setAttribute('x', 30 + index * slot + (slot - width) / 2); bar.setAttribute('y', 190 - height); bar.setAttribute('width', width); bar.setAttribute('height', height); bar.setAttribute('fill', '#5C836B'); const title = document.createElementNS(svg.namespaceURI, 'title'); title.textContent = `${record.business_date}: ${money(record.total)}`; bar.append(title); svg.append(bar); });
     chart.append(svg, element('p', 'dash-chart-caption', `Verified payments · ${records[0]?.business_date || '—'}${records.length > 1 ? ` to ${records.at(-1).business_date}` : ''}`));
+    chart.append(element('p', 'dash-chart-caption', `Completed refunds: ${money(records.reduce((sum, record) => sum + Number(record.refunds), 0))}`));
     const breakdown = get('dash-breakdown'); breakdown.replaceChildren();
     [['Cash', 'cash'], ['Credit card', 'card'], ['Debit card', 'debit'], ['QRPh', 'qrph']].forEach(([label, key]) => breakdown.append(element('p', '', `${label}: ${money(records.reduce((sum, record) => sum + Number(record[key]), 0))}`)));
     root.querySelectorAll('[data-dash-period]').forEach(button => { const selectedPeriod = button.dataset.dashPeriod === period; button.classList.toggle('is-active', selectedPeriod); button.setAttribute('aria-pressed', String(selectedPeriod)); });

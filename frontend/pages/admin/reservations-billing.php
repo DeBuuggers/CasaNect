@@ -57,6 +57,7 @@ require __DIR__ . '/../../includes/header.php';
         <tbody id="qr-payments-rows"></tbody>
       </table>
     </div>
+    <button type="button" class="rb-button secondary" id="qr-payments-more" hidden>Load older payments</button>
   </section>
   <dialog id="live-walkin-dialog" aria-labelledby="live-walkin-title">
     <header class="rb-dialog-header"><div><p class="admin-card-kicker">FRONT DESK</p><h2 id="live-walkin-title">New Reservation</h2></div><button type="button" class="rb-close" id="walkin-close" aria-label="Close">&times;</button></header>
