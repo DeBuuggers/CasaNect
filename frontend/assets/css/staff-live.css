@@ -1,0 +1,71 @@
+.admin-portal #staff-database { box-sizing: border-box; max-width: 100%; min-width: 0; color: #1f3b2c; }
+.admin-portal #staff-database [hidden] { display: none !important; }
+.admin-portal #staff-database #staff-status:not(:empty) { margin: 14px 0; color: #597461; font-size: 13px; }
+.admin-portal #staff-database .sa-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 20px 0; }
+.admin-portal #staff-database .sa-kpi { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; min-height: 135px; padding: 22px; border: 1px solid #dce9dd; border-radius: 22px; background: #fff; }
+.admin-portal #staff-database .sa-kpi:first-child { border-color: #1f3b2c; background: #1f3b2c; color: #fff; }
+.admin-portal #staff-database .sa-kpi-info { display: grid; gap: 10px; min-width: 0; }
+.admin-portal #staff-database .sa-kpi-info span { width: fit-content; padding: 6px 11px; border-radius: 999px; background: #eef5ed; color: #355b42; font-size: 12px; font-weight: 600; }
+.admin-portal #staff-database .sa-kpi-info small { color: #718676; font-size: 12px; }
+.admin-portal #staff-database .sa-kpi:first-child .sa-kpi-info span { background: #ffffff26; color: #fff; }
+.admin-portal #staff-database .sa-kpi:first-child .sa-kpi-info small { color: #d1e1d3; }
+.admin-portal #staff-database .sa-kpi-ring { display: grid; flex: 0 0 76px; width: 76px; height: 76px; place-items: center; border-radius: 50%; background: conic-gradient(#56866a var(--progress), #eaf2e9 0); }
+.admin-portal #staff-database .sa-kpi-ring strong { display: grid; width: 62px; height: 62px; place-items: center; border-radius: 50%; background: #fff; color: #1f3b2c; font: 400 27px/1 Gambetta, Georgia, serif; }
+.admin-portal #staff-database .sa-kpi:first-child .sa-kpi-ring { background: conic-gradient(#aad1ab var(--progress), #ffffff2b 0); }
+.admin-portal #staff-database .sa-kpi:first-child .sa-kpi-ring strong { background: #1f3b2c; color: #fff; }
+.admin-portal #staff-database .sa-card { box-sizing: border-box; max-width: 100%; min-width: 0; padding: clamp(18px, 3vw, 30px); border: 1px solid #dce9dd; border-radius: 24px; background: #fff; box-shadow: 0 10px 35px #1f3b2c0a; }
+.admin-portal #staff-database .sa-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.admin-portal #staff-database .sa-card h2, .admin-portal #staff-database .sa-dialog-header h2 { margin: 8px 0 0; color: #1f3b2c; font: 400 clamp(26px, 3vw, 34px)/1.2 Gambetta, Georgia, serif; }
+.admin-portal #staff-database .sa-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 15px; border: 1px solid #d7e7d9; border-radius: 999px; background: #f8fbf7; color: #315b41; font-size: 12px; font-weight: 600; cursor: pointer; }
+.admin-portal #staff-database #staff-create-open { min-height: 48px; max-width: 100%; padding: 12px 22px; font-size: 13px; }
+.admin-portal #staff-database .sa-button:hover:not(:disabled) { border-color: #91b298; background: #eaf3e9; color: #1f3b2c; }
+.admin-portal #staff-database .sa-button.primary { border-color: #1f3b2c; background: #1f3b2c; color: #fff; }
+.admin-portal #staff-database .sa-button.primary:hover:not(:disabled) { background: #315b41; color: #fff; }
+.admin-portal #staff-database .sa-button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-portal #staff-database .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid #e1ebe1; border-radius: 16px; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #staff-database .table-responsive::-webkit-scrollbar { height: 8px; }
+.admin-portal #staff-database .table-responsive::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #staff-database table { width: 100%; min-width: 950px; border-collapse: collapse; }
+.admin-portal #staff-database th { padding: 14px; background: #f1f6ef; color: #57705e; font-size: 11px; letter-spacing: .04em; text-align: center; white-space: nowrap; }
+.admin-portal #staff-database td { padding: 15px 13px; border-bottom: 1px solid #edf2ec; color: #31533d; font-size: 13px; text-align: center; vertical-align: middle; }
+.admin-portal #staff-database tbody tr:last-child td { border-bottom: 0; }
+.admin-portal #staff-database tbody tr:hover td { background: #f9fbf8; }
+.admin-portal #staff-database .sa-person { display: flex; align-items: center; gap: 10px; min-width: 190px; text-align: left; }
+.admin-portal #staff-database .sa-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border: 1px solid #d5e5d6; border-radius: 50%; background: #edf5eb; color: #315b41; font: 400 15px/1 Gambetta, Georgia, serif; }
+.admin-portal #staff-database .sa-person strong { min-width: 0; overflow-wrap: anywhere; }
+.admin-portal #staff-database .sa-contact { min-width: 175px; text-align: left; overflow-wrap: anywhere; }
+.admin-portal #staff-database .sa-contact span { display: block; }
+.admin-portal #staff-database .sa-contact span + span { margin-top: 4px; color: #718676; }
+.admin-portal #staff-database .sa-pill { display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px; border-radius: 999px; background: #eaf4e9; color: #315b41; font-size: 12px; white-space: nowrap; }
+.admin-portal #staff-database .sa-pill.inactive { background: #fbe6e5; color: #a83832; }
+.admin-portal #staff-database .sa-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; min-width: 160px; }
+.admin-portal #staff-database .sa-actions .sa-button { min-height: 34px; padding: 7px 12px; }
+.admin-portal #staff-database #staff-rows .sa-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 220px; margin-inline: auto; }
+.admin-portal #staff-database #staff-rows .sa-actions .sa-button { width: 100%; min-width: 0; white-space: nowrap; }
+.admin-portal #staff-database .sa-empty { margin: 18px 0 0; padding: 24px 16px; border: 1px dashed #c9ddca; border-radius: 16px; background: #f8fbf7; color: #6b8070; text-align: center; }
+.admin-portal #staff-database .sa-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: end; gap: 15px; margin-top: 20px; }
+.admin-portal #staff-database .sa-form-grid label { display: flex; min-width: 0; flex-direction: column; gap: 8px; color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #staff-database .sa-form-grid :is(input:not([type=hidden]), select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid #cbdccd; border-radius: 14px; background: #fff; color: #1f3b2c; }
+.admin-portal #staff-database :is(#staff-create-dialog, .sa-confirm-dialog) { box-sizing: border-box; width: min(680px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid #dce9dc; border-radius: 24px; background: #fff; }
+.admin-portal #staff-database .sa-confirm-dialog { width: min(500px, calc(100vw - 24px)); }
+.admin-portal #staff-database :is(#staff-create-dialog, .sa-confirm-dialog)::backdrop { background: #142f2355; backdrop-filter: blur(4px); }
+.admin-portal #staff-database .sa-dialog-scroll { box-sizing: border-box; max-height: calc(100dvh - 40px); margin: 7px; padding: clamp(16px, 3vw, 28px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #staff-database .sa-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px dashed #d3e2d4; }
+.admin-portal #staff-database .sa-dialog-close { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border: 1px solid #dce9dc; border-radius: 50%; background: #f2f7f0; color: #315b41; font-size: 22px; cursor: pointer; }
+.admin-portal #staff-database .sa-password-help { grid-column: 1 / -1; width: fit-content; max-width: 100%; margin: 0; padding: 10px 13px; border: 1px solid #dce9dd; border-radius: 14px; background: #f1f7ef; color: #53705a; font-size: 12px; line-height: 1.5; }
+.admin-portal #staff-database .sa-error:empty { display: none; }
+.admin-portal #staff-database .sa-dialog-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; padding-top: 18px; border-top: 1px dashed #d3e2d4; }
+.admin-portal #staff-database .sa-confirm-message { margin: 20px 0; color: #617a67; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-portal #staff-database .sa-select { width: 100%; min-width: 0; }
+.admin-portal #staff-database td .sa-select { min-width: 150px; }
+.admin-portal #staff-database .sa-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #cbdccd; border-radius: 14px; background: #fff; color: #1f3b2c; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-portal #staff-database .sa-select-trigger:is(:hover,[aria-expanded=true]) { border-color: #739a7d; background: #fff; color: #1f3b2c; }
+.admin-portal #staff-database .sa-select-arrow { flex: 0 0 8px; width: 8px; height: 8px; margin: 0 3px 4px 0; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.admin-portal #staff-database .sa-select-trigger[aria-expanded=true] .sa-select-arrow { margin-top: 5px; transform: rotate(225deg); }
+.admin-portal #staff-database .sa-select-menu { position: fixed; z-index: 1100; box-sizing: border-box; padding: 6px; overflow-y: auto; border: 1px solid #d7e5d8; border-radius: 15px; background: #fff; box-shadow: 0 12px 30px #1f3b2c1f; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #staff-database .sa-select-menu::-webkit-scrollbar, .admin-portal #staff-database .sa-dialog-scroll::-webkit-scrollbar { width: 7px; }
+.admin-portal #staff-database .sa-select-menu::-webkit-scrollbar-thumb, .admin-portal #staff-database .sa-dialog-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #staff-database .sa-select-menu button { display: block; width: 100%; padding: 9px 11px; border: 0; border-radius: 10px; background: transparent; color: #31533d; font-size: 12px; text-align: left; cursor: pointer; }
+.admin-portal #staff-database .sa-select-menu button:is(:hover,:focus-visible) { background: #eef5ed; color: #1f3b2c; }
+.admin-portal #staff-database .sa-select-menu button[aria-selected=true] { background: #1f3b2c; color: #fff; }
+.admin-portal #staff-database :is(button,input,select,textarea):focus-visible { outline: 2px solid #84a98c; outline-offset: 2px; }

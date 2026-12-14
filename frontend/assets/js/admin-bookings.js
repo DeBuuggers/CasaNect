@@ -385,6 +385,19 @@
     });
     cell.append(group);
   }
+  function setupFolioAddonDropdown(select, dialog) {
+    const wrapper = document.createElement('div'); wrapper.className = 'rb-folio-dropdown';
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'rb-folio-dropdown-trigger'; trigger.disabled = select.disabled; trigger.setAttribute('aria-label', 'Choose Add-On'); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+    const value = document.createElement('span'), arrow = document.createElement('span'); arrow.className = 'rb-folio-dropdown-arrow'; arrow.setAttribute('aria-hidden', 'true'); trigger.append(value, arrow); wrapper.append(trigger); select.after(wrapper); select.hidden = true;
+    const menu = document.createElement('div'); menu.className = 'rb-folio-dropdown-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true; dialog.append(menu);
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const render = () => { value.textContent = select.selectedOptions[0]?.textContent || 'Select an Add-On'; menu.replaceChildren(); [...select.options].forEach(option => { const item = document.createElement('button'); item.type = 'button'; item.textContent = option.textContent; item.disabled = option.disabled; item.setAttribute('role', 'option'); item.setAttribute('aria-selected', String(option.selected)); item.addEventListener('click', () => { select.value = option.value; select.dispatchEvent(new Event('change', { bubbles: true })); close(); trigger.focus(); }); menu.append(item); }); };
+    const show = () => { render(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); const rect = trigger.getBoundingClientRect(), bounds = dialog.getBoundingClientRect(), width = Math.min(Math.max(rect.width, 240), bounds.width - 24); menu.style.width = `${width}px`; menu.style.left = `${Math.max(bounds.left + 12, Math.min(rect.left, bounds.right - width - 12))}px`; const below = bounds.bottom - rect.bottom, above = rect.top - bounds.top, up = below < Math.min(menu.scrollHeight, 240) + 8 && above > below; menu.style.maxHeight = `${Math.max(70, Math.min(240, (up ? above : below) - 12))}px`; menu.style.top = up ? 'auto' : `${rect.bottom + 6}px`; menu.style.bottom = up ? `${window.innerHeight - rect.top + 6}px` : 'auto'; };
+    trigger.addEventListener('click', () => menu.hidden ? show() : close());
+    const keyboard = event => { if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); event.stopPropagation(); close(); trigger.focus(); } else if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); if (menu.hidden) show(); const options = [...menu.querySelectorAll('button:not(:disabled)')], index = options.indexOf(document.activeElement); if (options.length) options[index < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1) : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length].focus(); } else if (event.key === 'Tab') close(); };
+    wrapper.addEventListener('keydown', keyboard); menu.addEventListener('keydown', keyboard); select.addEventListener('change', render);
+    dialog.addEventListener('click', event => { if (!wrapper.contains(event.target) && !menu.contains(event.target)) close(); }); dialog.addEventListener('scroll', event => { if (!menu.contains(event.target)) close(); }, true); render();
+  }
   async function showDetails(booking, extraActions = null) {
     const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
     const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load booking.');
@@ -394,9 +407,19 @@
     const eyebrow = document.createElement('p'); eyebrow.className = 'rb-live-folio-eyebrow'; eyebrow.textContent = 'RESERVATION DETAILS';
     const title = document.createElement('h2'); title.id = 'live-folio-title'; title.textContent = `Booking ${details.booking_reference}`;
     const summary = document.createElement('div'); summary.className = 'rb-live-folio-summary';
-    [details.guest_name, `Room ${details.room_number}`, details.display_status].forEach(value => { const pill = document.createElement('span'); pill.textContent = value; summary.append(pill); });
+    [['Name:', details.guest_name || 'Not Provided'], ['Room:', details.room_number ? `Room ${details.room_number}` : 'Not Provided'], ['Status:', details.display_status || details.status || 'Not Provided']].forEach(([label, value]) => { const row = document.createElement('div'), pill = document.createElement('span'), text = document.createElement('strong'); row.className = 'rb-live-folio-summary-row'; pill.textContent = label; text.textContent = value; row.append(pill, text); summary.append(row); });
     const closeTop = document.createElement('button'); closeTop.type = 'button'; closeTop.className = 'rb-live-folio-close'; closeTop.setAttribute('aria-label', 'Close booking details'); closeTop.textContent = '×'; closeTop.addEventListener('click', () => dialog.close());
     header.append(eyebrow, title, summary, closeTop); dialog.append(header);
+    if (details.scheduled_start || details.scheduled_end) {
+      const stay = document.createElement('section'); stay.className = 'rb-live-folio-stay';
+      [['Check-In', details.scheduled_start], ['Check-Out', details.scheduled_end]].forEach(([label, value]) => {
+        const block = document.createElement('div'), caption = document.createElement('span'), date = document.createElement('strong');
+        caption.textContent = label; const parsed = value ? new Date(value) : null;
+        date.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }) : 'Not Provided';
+        block.append(caption, date); stay.append(block);
+      });
+      dialog.append(stay);
+    }
     if (extraActions?.children.length) {
       const actionsSection = document.createElement('section'); actionsSection.className = 'rb-live-reservation-actions';
       const actionsTitle = document.createElement('h3'); actionsTitle.textContent = 'Reservation Actions';
@@ -456,60 +479,89 @@
       if (canChange && !hourlyExtension) line.append(actionButton('Void', async () => { const reason = await askInput('Reason for voiding this line:'); if (reason?.trim()) await changeFolio({ action: 'void', folio_item_id: item.folio_item_id, reason }); }, dialogError));
       items.append(line);
     });
+    if (!items.children.length) { const empty = document.createElement('p'); empty.className = 'rb-live-folio-empty'; empty.textContent = 'No active bill items.'; items.append(empty); }
     const bill = details.bill;
+    let totals = null;
     if (bill) {
-      const totals = document.createElement('div'); totals.className = 'rb-live-folio-totals';
+      totals = document.createElement('div'); totals.className = 'rb-live-folio-totals';
       [['Subtotal', bill.subtotal], ['Discount', bill.discount], ['Receipt Fee', bill.receipt_fee], ['Total', bill.total], ['Verified Payments', details.paid], ['Balance Due', details.balance]].forEach(([label, value]) => {
         const row = document.createElement('div'); if (label === 'Balance Due') row.className = 'rb-live-folio-balance';
         const name = document.createElement('span'); name.textContent = label;
         const amount = document.createElement('strong'); amount.textContent = money(value); row.append(name, amount); totals.append(row);
       });
-      dialog.append(totals);
     }
     if (Number(details.pending_amount) > 0) { const pending = document.createElement('p'); pending.className = 'rb-live-folio-notice'; pending.textContent = `Pending verification: ${money(details.pending_amount)}. Approve the payment in the Payments section to apply it to the balance.`; dialog.append(pending); }
+    const savedDiscount = details.bill?.discount_type_id != null || Number(details.bill?.discount || 0) > 0;
+    const discountNames = { SENIOR_20: 'Senior Citizen — 20%', PWD_20: 'PWD — 20%', SC_PWD_20: 'PWD / Senior Citizen — 20%' };
+    const savedDiscountName = discountNames[details.bill?.discount_code] || details.bill?.discount_name || 'Previously Applied Discount';
     let catalog = null;
     if (canChange) {
       const catalogResponse = await fetch('../../../backend/api/folio.php'); catalog = await catalogResponse.json();
       if (!catalogResponse.ok) throw new Error(catalog.message || 'Could not load bill options.');
+      const optionsHeading = document.createElement('h3'); optionsHeading.className = 'rb-live-folio-section-title'; optionsHeading.textContent = 'Bill Options'; dialog.append(optionsHeading);
       const options = document.createElement('div'); options.className = 'rb-live-folio-options';
       const receipt = document.createElement('select'); receipt.setAttribute('aria-label', 'Receipt type');
       const physicalFee = catalog.physical_receipt_fee_percent;
-      const physicalLabel = physicalFee === null ? 'Physical receipt (fee unavailable)' : `Physical receipt (+${Number(physicalFee)}%)`;
-      [['digital','Digital receipt'],['physical',physicalLabel]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; if (value === 'physical' && physicalFee === null) option.disabled = true; receipt.append(option); });
+      const physicalLabel = physicalFee === null ? 'Physical Receipt (Fee Unavailable)' : `Physical Receipt (+${Number(physicalFee)}%)`;
+      [['digital','Digital Receipt'],['physical',physicalLabel]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; if (value === 'physical' && physicalFee === null) option.disabled = true; receipt.append(option); });
       const receiptGroup = document.createElement('div'); receiptGroup.className = 'rb-live-folio-option';
-      const receiptLabel = document.createElement('label'); receiptLabel.textContent = 'Receipt type'; receiptLabel.append(receipt);
-      receiptGroup.append(receiptLabel, actionButton('Save receipt option', () => changeFolio({ action: 'receipt', receipt_type: receipt.value }), dialogError)); options.append(receiptGroup);
-      if (Number(details.bill?.discount) === 0) {
+      const receiptLabel = document.createElement('label'); receiptLabel.textContent = 'Receipt Type'; receiptLabel.append(receipt);
+      receiptGroup.append(receiptLabel, actionButton('Save Receipt Option', () => changeFolio({ action: 'receipt', receipt_type: receipt.value }), dialogError)); options.append(receiptGroup);
+      if (!savedDiscount) {
         const discount = document.createElement('select'); discount.setAttribute('aria-label','Discount');
-        catalog.discounts.filter(item => item.is_active).forEach(item => { const option = document.createElement('option'); option.value = item.discount_type_id; option.textContent = item.discount_name; discount.append(option); });
-        if (discount.options.length) {
-          const discountGroup = document.createElement('div'); discountGroup.className = 'rb-live-folio-option';
-          const discountLabel = document.createElement('label'); discountLabel.textContent = 'Discount'; discountLabel.append(discount);
-          discountGroup.append(discountLabel, actionButton('Apply verified discount', async () => { if (await askConfirm('Apply this verified discount? One discount is allowed per bill.')) return changeFolio({ action: 'discount', discount_id: discount.value }); }, dialogError)); options.append(discountGroup);
-        }
+        const none = document.createElement('option'); none.value = ''; none.textContent = 'None'; discount.append(none);
+        catalog.discounts.filter(item => item.is_active).forEach(item => { const option = document.createElement('option'); option.value = item.discount_type_id; option.textContent = discountNames[item.discount_code] || 'PWD / Senior Citizen — 20%'; discount.append(option); });
+        const discountGroup = document.createElement('div'); discountGroup.className = 'rb-live-folio-option';
+        const discountLabel = document.createElement('label'); discountLabel.textContent = 'Verified Discount'; discountLabel.append(discount);
+        const applyDiscount = actionButton('Apply Discount', async () => { if (discount.value && await askConfirm('Apply the verified 20% PWD or Senior Citizen discount? One discount is allowed per bill.')) return changeFolio({ action: 'discount', discount_id: discount.value }); }, dialogError);
+        applyDiscount.disabled = true; discount.addEventListener('change', () => { applyDiscount.disabled = !discount.value; });
+        discountGroup.append(discountLabel, applyDiscount); options.append(discountGroup);
+      } else {
+        const discountGroup = document.createElement('div'); discountGroup.className = 'rb-live-folio-option';
+        const discountLabel = document.createElement('label'); discountLabel.textContent = 'Verified Discount';
+        const saved = document.createElement('select'); saved.setAttribute('aria-label', 'Saved verified discount'); saved.disabled = true;
+        const option = document.createElement('option'); option.value = String(details.bill?.discount_type_id || ''); option.textContent = savedDiscountName; saved.append(option); discountLabel.append(saved);
+        const applied = document.createElement('span'); applied.className = 'rb-live-folio-saved'; applied.textContent = 'Applied'; discountGroup.append(discountLabel, applied); options.append(discountGroup);
       }
       dialog.append(options);
+    } else if (details.bill) {
+      const optionsHeading = document.createElement('h3'); optionsHeading.className = 'rb-live-folio-section-title'; optionsHeading.textContent = 'Bill Options'; dialog.append(optionsHeading);
+      const options = document.createElement('div'); options.className = 'rb-live-folio-options';
+      [['Receipt Type', details.bill.receipt_type === 'physical' ? 'Physical Receipt' : details.bill.receipt_type === 'digital' ? 'Digital Receipt' : 'Not Provided'], ['Verified Discount', savedDiscount ? savedDiscountName : 'None']].forEach(([label, value]) => { const group = document.createElement('div'); group.className = 'rb-live-folio-option rb-live-folio-readonly'; const caption = document.createElement('span'); caption.textContent = label; const text = document.createElement('strong'); text.textContent = value; group.append(caption, text); options.append(group); });
+      dialog.append(options);
     }
-    if (['Confirmed','Checked-In','To Be Reviewed'].includes(details.status)) {
-      const form = document.createElement('form'), label = document.createElement('label'), select = document.createElement('select');
-      label.textContent = 'Add-on '; select.name = 'add_on_id'; select.required = true;
-      catalog.add_ons.forEach(item => { const option = document.createElement('option'); option.value = item.add_on_id; option.textContent = `${item.add_on_name} · ${money(item.amount)}${item.linked_inventory_item_id ? ` · stock: ${item.current_stock ?? 'unavailable'}` : ''}`; if (item.linked_inventory_item_id && Number(item.current_stock) < 1) option.disabled = true; select.append(option); });
+    if (canChange) {
+      const pendingBooking = details.status === 'Pending';
+      const pendingPayment = details.payments?.some(payment => payment.status === 'pending') || false;
+      const addOnBlocked = pendingBooking || pendingPayment;
+      const form = document.createElement('form'), label = document.createElement('label'), select = document.createElement('select'); form.className = 'rb-live-folio-addons';
+      const formTitle = document.createElement('h3'); formTitle.textContent = 'Add-On Charges'; form.append(formTitle);
+      label.textContent = 'Add-On'; select.name = 'add_on_id'; select.disabled = addOnBlocked;
+      const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Select an Add-On'; select.append(placeholder);
+      catalog.add_ons.forEach(item => { const option = document.createElement('option'); option.value = item.add_on_id; const units = Math.max(1, Number(item.inventory_qty_per_unit) || 1), available = item.linked_inventory_item_id ? (item.current_stock == null ? 0 : Math.floor(Number(item.current_stock) / units)) : null; option.textContent = `${item.add_on_name} · ${money(item.amount)}${available === null ? '' : available > 0 ? ` · ${available} available` : ' · Out of Stock'}`; if (available !== null && available < 1) option.disabled = true; select.append(option); });
       label.append(select); form.append(label);
-      const quantity = document.createElement('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '100'; quantity.value = '1'; quantity.required = true; quantity.setAttribute('aria-label', 'Quantity'); form.append(quantity);
-      const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button secondary'; submit.textContent = 'Add to bill'; form.append(submit);
+      const quantity = document.createElement('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '100'; quantity.value = '1'; quantity.required = true; quantity.disabled = true; quantity.setAttribute('aria-label', 'Quantity'); const quantityLabel = document.createElement('label'); quantityLabel.textContent = 'Quantity'; quantityLabel.append(quantity); form.append(quantityLabel);
+      const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button rb-live-folio-primary'; submit.textContent = 'Add to Bill'; submit.disabled = true; form.append(submit);
+      const info = document.createElement('p'); info.className = 'rb-folio-addon-info'; info.setAttribute('aria-live', 'polite'); info.textContent = pendingBooking ? 'Add-ons can be added after this reservation is confirmed.' : pendingPayment ? 'Resolve the pending payment before adding an add-on.' : 'Select an add-on to see its price and availability.'; form.append(info);
       const error = document.createElement('p'); error.setAttribute('role','alert'); form.append(error);
+      select.addEventListener('change', () => { const item = catalog.add_ons.find(entry => String(entry.add_on_id) === select.value); quantity.disabled = !item; submit.disabled = !item; error.textContent = ''; if (!item) { info.textContent = 'Select an add-on to see its price and availability.'; return; } const available = item.linked_inventory_item_id ? Math.floor(Number(item.current_stock) / Math.max(1, Number(item.inventory_qty_per_unit) || 1)) : null; quantity.max = String(available === null ? 100 : Math.min(100, available)); if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max; info.textContent = `${money(item.amount)} each${available === null ? '' : ` · ${available} available`}`; });
       const operationKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-      form.addEventListener('submit', async event => { event.preventDefault(); submit.disabled = true; try { await changeFolio({ action: 'add', add_on_id: select.value, quantity: quantity.value, operation_key: operationKey }); } catch (problem) { error.textContent = problem.message; } finally { submit.disabled = false; } });
-      dialog.append(form);
+      form.addEventListener('submit', async event => { event.preventDefault(); if (!select.value || !quantity.reportValidity()) return; submit.disabled = true; try { await changeFolio({ action: 'add', add_on_id: select.value, quantity: quantity.value, operation_key: operationKey }); } catch (problem) { error.textContent = problem.message; } finally { submit.disabled = !select.value; } });
+      dialog.append(form); setupFolioAddonDropdown(select, dialog);
+    } else {
+      const section = document.createElement('section'); section.className = 'rb-live-folio-addons';
+      const title = document.createElement('h3'); title.textContent = 'Add-On Charges';
+      const notice = document.createElement('p'); notice.className = 'rb-folio-addon-info'; notice.textContent = 'Add-ons cannot be added to this reservation because its bill can no longer be changed.';
+      section.append(title, notice); dialog.append(section);
     }
     if (canChange && Number(details.balance) > 0 && Number(details.pending_amount) === 0) {
       const form = document.createElement('form'); form.className = 'rb-live-folio-payment';
-      const heading = document.createElement('h3'); heading.textContent = 'Record desk payment'; form.append(heading);
+      const heading = document.createElement('h3'); heading.textContent = 'Record Desk Payment'; form.append(heading);
       const method = document.createElement('select'); method.setAttribute('aria-label','Payment method');
       const field = (label, control) => { const wrapper = document.createElement('label'); wrapper.textContent = label; wrapper.append(control); form.append(wrapper); return wrapper; };
-      [['cash','Cash'],['card','Credit Card'],['debit','Debit Card']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; method.append(option); }); field('Payment method', method);
+      [['cash','Cash'],['card','Credit Card'],['debit','Debit Card']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; method.append(option); }); field('Payment Method', method);
       const amount = document.createElement('input'); amount.type = 'number'; amount.min = '0.01'; amount.max = String(details.balance); amount.step = '0.01'; amount.value = String(details.balance); amount.required = true; amount.setAttribute('aria-label','Payment amount'); field('Amount', amount);
-      const tendered = document.createElement('input'); tendered.type = 'number'; tendered.min = '0.01'; tendered.step = '0.01'; tendered.placeholder = 'Enter cash received'; tendered.setAttribute('aria-label','Cash received'); tendered.required = true; const tenderedField = field('Cash received', tendered);
+      const tendered = document.createElement('input'); tendered.type = 'number'; tendered.min = '0.01'; tendered.step = '0.01'; tendered.placeholder = 'Enter cash received'; tendered.setAttribute('aria-label','Cash received'); tendered.required = true; const tenderedField = field('Cash Received', tendered);
       const reference = document.createElement('input'); reference.type = 'text'; reference.maxLength = 100; reference.placeholder = 'Optional'; reference.setAttribute('aria-label','Payment reference'); field('Reference', reference);
       const change = document.createElement('p'); change.className = 'rb-live-folio-notice'; change.setAttribute('aria-live', 'polite'); form.append(change);
       const updatePaymentPreview = () => {
@@ -521,7 +573,7 @@
         change.textContent = receivedCents < dueCents ? `Cash is short by ${money((dueCents - receivedCents) / 100)}.` : `Change to return: ${money((receivedCents - dueCents) / 100)}. Payment is applied after verification.`;
       };
       method.addEventListener('change', updatePaymentPreview); amount.addEventListener('input', updatePaymentPreview); tendered.addEventListener('input', updatePaymentPreview); updatePaymentPreview();
-      const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button rb-live-folio-primary'; submit.textContent = 'Record payment'; form.append(submit);
+      const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button rb-live-folio-primary'; submit.textContent = 'Record Payment'; form.append(submit);
       const error = document.createElement('p'); error.setAttribute('role','alert'); form.append(error);
       form.addEventListener('submit', async event => {
         event.preventDefault(); submit.disabled = true;
@@ -563,8 +615,10 @@
       const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load receipt.');
       const receipt = document.createElement('p'); receipt.textContent = `Receipt ${result.receipt.receipt_number} · Final total ${money(result.receipt.final_total)}`; dialog.append(receipt);
     }
+    if (totals) dialog.append(totals);
     const scroll = document.createElement('div'); scroll.className = 'rb-live-folio-scroll';
-    scroll.append(...dialog.childNodes); dialog.append(scroll);
+    const dropdownMenus = [...dialog.querySelectorAll(':scope > .rb-folio-dropdown-menu')]; dropdownMenus.forEach(menu => menu.remove());
+    scroll.append(...dialog.childNodes); dialog.append(scroll, ...dropdownMenus);
     dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
   }
   function showPaymentActions(payment, method, state, actionGroup) {

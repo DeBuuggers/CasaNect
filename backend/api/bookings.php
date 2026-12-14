@@ -160,6 +160,12 @@ try {
                 $stmt = $db->prepare('SELECT casanect.fn_get_checkout_inspection(CAST(? AS bigint),CAST(? AS bigint))');
                 $stmt->execute([$user['user_id'], $id]);
                 $detail['inspection'] = json_decode((string) $stmt->fetchColumn(), true);
+                $db->exec('RESET ROLE');
+                $stmt = $db->prepare('SELECT f.discount_type_id, f.discount_percent, d.discount_code, d.discount_name FROM casanect.folios f LEFT JOIN casanect.discount_types d ON d.discount_type_id = f.discount_type_id WHERE f.reservation_id = CAST(? AS bigint)');
+                $stmt->execute([$id]);
+                $discount = $stmt->fetch(PDO::FETCH_ASSOC);
+                $db->exec('SET LOCAL ROLE casanect_' . $user['role_name']);
+                if ($discount && isset($detail['bill']) && is_array($detail['bill'])) $detail['bill'] = array_merge($detail['bill'], $discount);
             }
             return $detail;
         });

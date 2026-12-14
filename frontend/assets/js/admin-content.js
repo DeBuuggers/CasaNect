@@ -26,11 +26,11 @@
         const entry = document.createElement('article'); entry.className = 'sa-card mt-3';
         const title = document.createElement('h3'); title.textContent = item.title;
         const body = document.createElement('p'); body.textContent = item.body;
-        const meta = document.createElement('p'); meta.textContent = `${item.announcement_type === 'about_us' ? 'About Us' : 'Announcement'} · ${item.is_archived ? 'Archived' : 'Active or scheduled'}`;
+        const meta = document.createElement('div'); meta.className='sa-content-meta';const type=document.createElement('span');type.className='sa-pill';type.textContent=item.announcement_type==='about_us'?'About Us':'Announcement';const state=document.createElement('span');state.className=`sa-pill${item.is_archived?' inactive':''}`;state.textContent=item.is_archived?'Archived':'Active or Scheduled';meta.append(type,state);
         entry.append(title, body, meta);
         if (!item.is_archived) {
           const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'sa-button'; edit.textContent = 'Edit';
-          edit.addEventListener('click', () => { form.elements.announcement_id.value = item.announcement_id; form.elements.type.value = item.announcement_type; form.elements.title.value = item.title; form.elements.body.value = item.body; form.elements.display_order.value = item.display_order; form.elements.publish_at.value = manilaInput(item.publish_at); form.elements.expires_at.value = manilaInput(item.expires_at); form.elements.title.focus(); });
+          edit.addEventListener('click', () => { form.elements.announcement_id.value = item.announcement_id; form.elements.type.value = item.announcement_type; form.elements.type.dispatchEvent(new Event('change',{bubbles:true})); form.elements.title.value = item.title; form.elements.body.value = item.body; form.elements.display_order.value = item.display_order; form.elements.publish_at.value = manilaInput(item.publish_at); form.elements.expires_at.value = manilaInput(item.expires_at); form.elements.title.focus(); });
           const archive = document.createElement('button'); archive.type = 'button'; archive.className = 'sa-button sa-action-danger'; archive.textContent = 'Archive';
           archive.addEventListener('click', async () => {
             if (!confirm('Archive this content?')) return;

@@ -651,6 +651,55 @@
 .admin-portal .rb-live-folio .rb-live-folio-totals { gap: 12px; padding: 18px; border: 1px solid #e1ece0; border-radius: 17px; }
 .admin-portal .rb-live-folio .rb-live-folio-totals > div { min-width: 0; padding: 9px 11px; border-radius: 12px; background: #fff; }
 .admin-portal .rb-live-folio .rb-live-folio-totals .rb-live-folio-balance { margin: 0; background: #dcecdf; }
+.admin-portal .rb-live-folio { border: 1px solid #dce9dc; border-radius: 24px; background: #fff; color: #1f3b2c; box-shadow: 0 24px 70px #10291b35; }
+.admin-portal .rb-live-folio::backdrop { background: #142f2355; backdrop-filter: blur(4px); }
+.admin-portal .rb-live-folio .rb-live-folio-summary span { max-width: 100%; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px 16px; }
+.admin-portal .rb-live-folio .rb-live-folio-summary-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.admin-portal .rb-live-folio .rb-live-folio-summary-row span { flex: 0 0 auto; border-color: #dcebdd; background: #e8f3e7; color: #315b41; font-weight: 600; }
+.admin-portal .rb-live-folio .rb-live-folio-summary-row strong { min-width: 0; color: #1f3b2c; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-stay { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin-top: 20px; }
+.admin-portal .rb-live-folio .rb-live-folio-stay > div { display: grid; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid #dfeadf; border-radius: 16px; background: #f7faf6; }
+.admin-portal .rb-live-folio .rb-live-folio-stay span { width: fit-content; padding: 5px 10px; border-radius: 999px; background: #e8f3e7; color: #426b4d; font-size: 11px; font-weight: 600; }
+.admin-portal .rb-live-folio .rb-live-folio-stay strong { color: #1f3b2c; font-size: 13px; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-items { border-color: #dce9dd; border-radius: 17px; background: #fff; }
+.admin-portal .rb-live-folio .rb-live-folio-item { gap: 10px 14px; }
+.admin-portal .rb-live-folio .rb-live-folio-item:hover { background: #f9fbf8; }
+.admin-portal .rb-live-folio .rb-live-folio-empty { margin: 0; padding: 20px; color: #718676; text-align: center; }
+.admin-portal .rb-live-folio .rb-live-folio-totals { background: #f4f8f2; }
+.admin-portal .rb-live-folio .rb-live-folio-totals .rb-live-folio-balance { background: #1f3b2c; color: #dcebdd; }
+.admin-portal .rb-live-folio .rb-live-folio-balance strong { color: #fff; }
+.admin-portal .rb-live-folio .rb-live-folio-options { margin: 0 0 20px; }
+.admin-portal .rb-live-folio .rb-live-folio-option { align-items: stretch; gap: 12px; padding: 16px; border-color: #dce9dd; border-radius: 17px; background: #f8fbf7; }
+.admin-portal .rb-live-folio .rb-live-folio-option label { flex: 1 1 100%; }
+.admin-portal .rb-live-folio .rb-live-folio-option .rb-button { align-self: flex-start; }
+.admin-portal .rb-live-folio .rb-live-folio-saved { width: fit-content; padding: 6px 11px; border: 1px solid #d6e8d8; border-radius: 999px; background: #e9f5e8; color: #346b43; font-size: 12px; font-weight: 600; }
+.admin-portal .rb-live-folio .rb-live-folio-readonly { display: grid; gap: 7px; }
+.admin-portal .rb-live-folio .rb-live-folio-readonly span { color: #5d7263; font-size: 12px; font-weight: 600; }
+.admin-portal .rb-live-folio .rb-live-folio-readonly strong { color: #1f3b2c; font-size: 13px; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-addons, .admin-portal .rb-live-folio .rb-live-folio-payment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); align-items: end; gap: 12px; margin: 18px 0 0; padding: 18px; border: 1px solid #dce9dd; border-radius: 17px; background: #f8fbf7; }
+.admin-portal .rb-live-folio .rb-live-folio-addons label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #5d7263; font-size: 12px; font-weight: 600; }
+.admin-portal .rb-live-folio .rb-live-folio-addons h3 { grid-column: 1 / -1; margin: 0; font: 400 22px/1.3 Gambetta, Georgia, serif; }
+.admin-portal .rb-live-folio .rb-live-folio-addons [role=alert] { grid-column: 1 / -1; }
+.admin-portal .rb-live-folio .rb-folio-addon-info { grid-column: 1 / -1; width: fit-content; max-width: 100%; margin: 0; padding: 8px 11px; border: 1px solid #dce9dd; border-radius: 14px; background: #fff; color: #5d7864; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-addons :is(input,button):disabled { opacity: .5; cursor: not-allowed; }
+.admin-portal .rb-live-folio .rb-live-folio-addons select[hidden], .admin-portal .rb-live-folio .rb-folio-dropdown-menu[hidden] { display: none; }
+.admin-portal .rb-live-folio .rb-folio-dropdown { min-width: 0; width: 100%; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 10px 13px; border: 1px solid #cbdccd; border-radius: 13px; background: #fff; color: #1f3b2c; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-trigger > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-trigger:is(:hover,[aria-expanded=true]) { border-color: #84a98c; background: #f2f7f0; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-arrow { flex: 0 0 8px; width: 8px; height: 8px; margin: 0 3px 4px 0; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-trigger[aria-expanded=true] .rb-folio-dropdown-arrow { margin-top: 5px; transform: rotate(225deg); }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu { position: fixed; z-index: 5; box-sizing: border-box; padding: 6px; overflow-y: auto; border: 1px solid #d7e5d8; border-radius: 15px; background: #fff; box-shadow: 0 12px 30px #1f3b2c26; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu::-webkit-scrollbar { width: 7px; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: #31533d; font-size: 12px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu button:is(:hover,:focus-visible) { background: #eef5ed; color: #1f3b2c; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu button[aria-selected=true] { background: #1f3b2c; color: #fff; }
+.admin-portal .rb-live-folio .rb-folio-dropdown-menu button:disabled { color: #9baaa0; cursor: not-allowed; }
+.admin-portal .rb-live-folio :is(input,select,textarea) { min-width: 0; padding: 10px 13px; border: 1px solid #cbdccd; border-radius: 13px; background-color: #fff; color: #1f3b2c; }
+.admin-portal .rb-live-folio select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23315b41' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 13px center; background-repeat: no-repeat; }
+.admin-portal .rb-live-folio :is(input,select,textarea,button):focus-visible { outline: 2px solid #84a98c; outline-offset: 2px; }
 .admin-portal #rooms-database #room-db-dialog[data-mode=affected] #room-db-fields > * { grid-column: 1 / -1; }
 .admin-portal #rooms-database .room-affected-intro { margin: 0; color: #607769; font-size: 13px; line-height: 1.6; }
 .admin-portal #rooms-database .room-affected-list { display: grid; gap: 10px; min-width: 0; }
@@ -772,6 +821,7 @@
 .admin-portal #inventory-database .inventory-page-heading { align-items: center; margin-bottom: 26px; }
 .admin-portal #inventory-database .inventory-page-heading .admin-page-intro { max-width: 55ch; margin-top: 10px; }
 .admin-portal #inventory-database .inv-button { min-height: 42px; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.admin-portal #inventory-database #inventory-create { min-height: 48px; max-width: 100%; padding: 12px 22px; font-size: 13px; }
 .admin-portal #inventory-database #inventory-status:empty { display: none; }
 .admin-portal #inventory-database #inventory-status:not(:empty) { padding: 12px 16px; border: 1px solid #dce9de; border-radius: 12px; background: #f0f6f0; color: #315c3e; }
 .admin-portal #inventory-database .inv-kpi { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; height: 100%; min-height: 150px; padding: 22px; border: 1px solid #dce8dd; border-radius: 22px; background: #fff; }
