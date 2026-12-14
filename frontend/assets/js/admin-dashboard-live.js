@@ -13,7 +13,8 @@
   const statusClass = item => ({ 'Pending': 'pending', 'Confirmed': 'confirmed', 'Checked-In': 'checked-in', 'To Be Reviewed': 'review', 'Completed': 'completed' })[item.status] || 'other';
   function renderBookings() {
     const view = get('dash-booking-view').value, today = data.revenue.business_date;
-    const items = data.reservations.filter(item => view === 'all' || (view === 'active' ? active(item) : active(item) && dateKey(item.scheduled_start) === today));
+    const activeRooms = new Set(data.rooms.filter(room => room.is_active).map(room => String(room.room_number)));
+    const items = data.reservations.filter(item => activeRooms.has(String(item.room_number)) && (view === 'all' || (view === 'active' ? active(item) : active(item) && dateKey(item.scheduled_start) === today)));
     const rows = get('dash-booking-rows'); rows.replaceChildren();
     items.slice(0, 8).forEach(item => {
       const row = element('tr');
@@ -22,7 +23,7 @@
       const cell = element('td'), link = element('a', 'dash-quiet-link', 'Manage'); link.href = 'reservations-billing.php'; cell.append(link); row.append(cell); rows.append(row);
     });
     if (!items.length) { const row = element('tr'), cell = element('td', '', 'No bookings found.'); cell.colSpan = 7; row.append(cell); rows.append(row); }
-    get('dash-booking-count').textContent = `Showing ${Math.min(items.length, 8)} of ${items.length} recent bookings`;
+    get('dash-booking-count').textContent = `Showing ${Math.min(items.length, 8)} of ${items.length} bookings`;
   }
   function renderSummary() {
     const today = data.revenue.business_date, recent = data.reservations;
@@ -32,7 +33,7 @@
     get('dash-departure-count').textContent = String(departures);
     get('dash-date').textContent = new Intl.DateTimeFormat('en-PH', { dateStyle: 'full', timeZone: 'Asia/Manila' }).format(new Date(`${today}T12:00:00+08:00`));
     const target = get('dash-kpis'); target.replaceChildren();
-    [['Active Bookings', recent.filter(active).length, 'Among the latest 200 bookings'], ['Room Occupancy', `${Number(data.occupancy.occupancy_percent).toFixed(1)}%`, `${data.occupancy.occupied_rooms} of ${data.occupancy.sellable_rooms} rooms`], ['Confirmed Payments', money(data.revenue.total), 'Payments confirmed today']].forEach(([label, value, note]) => {
+    [['Active Bookings', recent.filter(active).length, 'All Bookings'], ['Room Occupancy', `${Number(data.occupancy.occupancy_percent).toFixed(1)}%`, `${data.occupancy.occupied_rooms} of ${data.occupancy.sellable_rooms} rooms`], ['Confirmed Payments', money(data.revenue.total), 'Payments confirmed today']].forEach(([label, value, note]) => {
       const card = element('article', 'dash-summary-item'); card.append(element('h2', '', label), element('small', '', note), element('strong', '', String(value))); target.append(card);
     });
     const analytics = get('dash-booking-analytics'); analytics.replaceChildren();
@@ -43,12 +44,12 @@
     if (other) groups.push({ status: 'Other', style: 'other', color: '#949d96', count: other });
     let offset = 0;
     const stops = groups.filter(group => group.count).map(group => { const start = offset; offset += group.count / recent.length * 100; return `${group.color} ${start}% ${offset}%`; });
-    const chart = element('div', 'dash-analytics-chart'); chart.style.background = stops.length ? `conic-gradient(${stops.join(',')})` : '#e9f0e9'; chart.setAttribute('role', 'img'); chart.setAttribute('aria-label', recent.length ? `Recent bookings by status: ${groups.map(group => `${group.status}: ${group.count}`).join(', ')}` : 'No recent bookings');
+    const chart = element('div', 'dash-analytics-chart'); chart.style.background = stops.length ? `conic-gradient(${stops.join(',')})` : '#e9f0e9'; chart.setAttribute('role', 'img'); chart.setAttribute('aria-label', recent.length ? `Bookings by status: ${groups.map(group => `${group.status}: ${group.count}`).join(', ')}` : 'No bookings');
     const center = element('div', 'dash-analytics-center'); center.append(element('strong', '', String(recent.length)), element('small', '', 'Bookings')); chart.append(center);
     const cards = element('div', 'dash-analytics-grid');
     groups.forEach(({status, style, count}) => {
       const card = element('article', 'dash-analytics-item'); card.dataset.status = style;
-      card.append(element('span', 'dash-analytics-label', status), element('strong', '', String(count)), element('small', '', `${recent.length ? Math.round(count / recent.length * 100) : 0}% of recent bookings`));
+      card.append(element('span', 'dash-analytics-label', status), element('strong', '', String(count)), element('small', '', `${recent.length ? Math.round(count / recent.length * 100) : 0}% of all bookings`));
       cards.append(card);
     });
     analytics.append(chart, cards);
@@ -71,7 +72,7 @@
     });
   }
   function renderRoomStatus() {
-    const rooms = data.rooms.filter(room => room.is_active), available = rooms.filter(room => room.status === 'Available').length;
+    const rooms = data.rooms.filter(room => room.is_active && String(room.room_number) !== '405'), available = rooms.filter(room => room.status === 'Available').length;
     get('dash-readiness').textContent = `${available} available`;
     const list = get('dash-rooms'); list.replaceChildren();
     const roomStatusClass = { 'Available': 'available', 'Occupied': 'occupied', 'For Cleaning': 'cleaning', 'Out of Service': 'out-of-service' };
@@ -176,7 +177,8 @@
       : states.includes('loading') ? 'Checking room availability…'
       : 'Red dates overlap a submitted booking for the selected room and package. The full stay is checked before booking.';
     const selectedRoom = room ? data.rooms.find(item => String(item.room_id) === room) : null;
-    const visibleReservations = room ? data.reservations.filter(item => String(item.room_number) === String(selectedRoom?.room_number)) : data.reservations;
+    const activeRooms = new Set(data.rooms.filter(item => item.is_active).map(item => String(item.room_number)));
+    const visibleReservations = data.reservations.filter(item => activeRooms.has(String(item.room_number)) && (!room || String(item.room_number) === String(selectedRoom?.room_number)));
     calendar.classList.toggle('is-weekly', calendarView === 'weekly'); calendar.replaceChildren();
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => calendar.append(element('div', 'dash-weekday', day)));
     get('dash-calendar-range').textContent = calendarView === 'weekly' ? `${start} – ${shift(start, 6)}` : new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(reference);
@@ -198,7 +200,7 @@
     const heading = element('div', 'dash-agenda-heading');
     const selectedDate = element('div'); selectedDate.append(element('span', 'dash-agenda-label', 'SELECTED DATE'), element('h3', '', date(`${selected}T12:00:00+08:00`)));
     heading.append(selectedDate, element('span', 'dash-agenda-count', `${matches.length} ${matches.length === 1 ? 'stay' : 'stays'}`)); details.append(heading);
-    if (!matches.length) details.append(element('p', 'dash-agenda-empty', 'No stays found for this date among the latest 200 bookings.'));
+    if (!matches.length) details.append(element('p', 'dash-agenda-empty', 'No stays found for this date.'));
     matches.forEach(item => {
       const row = element('article', 'dash-agenda-item'); row.dataset.status = statusClass(item);
       const body = element('div', 'dash-agenda-item-copy'); body.append(element('strong', '', item.guest_name), element('p', '', `Room ${item.room_number} · ${item.booking_reference}`));
@@ -243,7 +245,20 @@
       menu.append(button);
     });
   }
-  fetch('../../../backend/api/dashboard.php').then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load dashboard.'); return result; }).then(result => { data = result; anchor = selected = data.revenue.business_date; data.rooms.filter(room => room.is_active).forEach(room => { const option = element('option', '', `Room ${room.room_number}`); option.value = String(room.room_id); get('dash-calendar-room').append(option); }); populateCalendarDropdown('room'); populateCalendarDropdown('package'); renderSummary(); renderBookings(); renderRevenue(); renderCalendar(); }).catch(error => { get('dash-notice').textContent = error.message || 'Could not load dashboard.'; });
+  function syncCalendarRooms() {
+    const select = get('dash-calendar-room'), current = select.value;
+    const rooms = data.rooms.filter(room => room.is_active);
+    const oldOptions = [...select.options].slice(1).map(option => `${option.value}:${option.textContent}`);
+    const newOptions = rooms.map(room => `${room.room_id}:Room ${room.room_number}`);
+    if (JSON.stringify(oldOptions) === JSON.stringify(newOptions)) return false;
+    select.replaceChildren(new Option('All rooms', ''));
+    rooms.forEach(room => { const option = element('option', '', `Room ${room.room_number}`); option.value = String(room.room_id); select.append(option); });
+    select.value = rooms.some(room => String(room.room_id) === current) ? current : '';
+    get('dash-calendar-room-value').textContent = select.selectedOptions[0].textContent;
+    populateCalendarDropdown('room');
+    return true;
+  }
+  fetch('../../../backend/api/dashboard.php').then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load dashboard.'); return result; }).then(result => { data = result; anchor = selected = data.revenue.business_date; syncCalendarRooms(); populateCalendarDropdown('room'); populateCalendarDropdown('package'); renderSummary(); renderBookings(); renderRevenue(); renderCalendar(); }).catch(error => { get('dash-notice').textContent = error.message || 'Could not load dashboard.'; });
   let refreshingRooms = false;
   async function refreshRooms() {
     if (!data || document.hidden || refreshingRooms) return;
@@ -254,6 +269,7 @@
       if (!response.ok) throw new Error(result.message || 'Could not refresh room status.');
       data.rooms = result.rooms;
       renderRoomStatus();
+      if (syncCalendarRooms()) { availabilityCache.clear(); renderBookings(); renderCalendar(); }
     } catch {
       get('dash-room-updated').textContent = 'Unable to refresh room status';
     } finally {

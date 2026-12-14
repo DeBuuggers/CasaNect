@@ -85,6 +85,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
     <script src="../../assets/js/<?= $module ?>.js?v=<?= filemtime(__DIR__ . '/../assets/js/' . $module . '.js') ?>" defer></script>
   <?php endforeach; ?>
   <script src="../../assets/js/admin-account.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-account.js') ?>" defer></script>
+  <script src="../../assets/js/admin-navbar.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-navbar.js') ?>" defer></script>
   <script src="../../assets/js/logout.js?v=<?= filemtime(__DIR__ . '/../assets/js/logout.js') ?>" defer></script>
   <script src="../../assets/js/account.js?v=<?= filemtime(__DIR__ . '/../assets/js/account.js') ?>" defer></script>
   <script src="../../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/js/notifications.js') ?>" defer></script>
@@ -95,14 +96,15 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
     <div class="admin-main-column">
       <header class="admin-topbar admin-horizontal-header">
         <a class="admin-horizontal-brand" href="dashboard.php" aria-label="CasaNect dashboard"><span class="admin-brand-mark"><img src="../../assets/img/logo/CasaNect.png" alt="CasaNect"></span></a>
-        <nav class="admin-nav admin-horizontal-nav collapse d-lg-flex order-3 order-lg-0" id="admin-navigation" aria-label="Admin sections">
+        <button class="admin-nav-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#admin-navigation" aria-controls="admin-navigation" aria-expanded="false" aria-label="Toggle navigation" hidden><span></span><span></span><span></span></button>
+        <nav class="admin-nav admin-horizontal-nav collapse d-lg-flex" id="admin-navigation" aria-label="Admin sections">
           <?php foreach ($adminTabs as $key => $label): ?>
             <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>" <?= $activeTab === $key ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>">
               <span><?= htmlspecialchars(['reservations' => 'Reservations', 'cash-audit' => 'Cash & Expenses', 'staff' => 'Staff Access'][$key] ?? $label, ENT_QUOTES, 'UTF-8') ?></span>
             </a>
           <?php endforeach; ?>
         </nav>
-        <div class="admin-topbar-actions order-2 order-lg-0">
+        <div class="admin-topbar-actions">
           <form class="admin-global-search" action="reservations-billing.php" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="10" cy="10" r="6" />
               <path d="m15 15 5 5" />
@@ -111,17 +113,16 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
           <div class="admin-account">
             <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account menu"><span class="admin-profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg></span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small data-admin-profile-role><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></small></span></button>
             <div class="admin-account-menu" id="admin-account-menu" aria-label="Account and staff handover" hidden>
-              <div class="admin-account-summary"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($adminUser['email'] ?? $adminUser['phone'], ENT_QUOTES, 'UTF-8') ?></small>
+              <div class="admin-account-summary"><span class="admin-account-avatar" aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr($adminName, 0, 1)), ENT_QUOTES, 'UTF-8') ?></span><div class="admin-account-summary-copy"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($adminUser['email'] ?? $adminUser['phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></small>
                 <div class="d-flex flex-wrap gap-2 mt-2"><span class="admin-account-pill"><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></span></div>
-              </div>
-              <div class="admin-account-links"><button type="button" data-account-open="profile">My Profile</button><button type="button" data-account-open="password">Change Password</button></div>
+              </div></div>
+              <div class="admin-account-links"><button type="button" data-account-open="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</button><button type="button" data-account-open="password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Change Password</button></div>
               <div class="admin-account-footer">
-                <form class="logout-form" method="post" action="../../../backend/api/auth.php"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"><button type="submit">Log Out</button></form>
+                <form class="logout-form" method="post" action="../../../backend/api/auth.php"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"><button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M14 16l4-4-4-4M18 12H8"/></svg>Log Out</button></form>
               </div>
               <p id="admin-account-error" role="alert" hidden></p>
             </div>
           </div>
-          <button class="admin-nav-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#admin-navigation" aria-controls="admin-navigation" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
         </div>
       </header>
 
@@ -155,13 +156,12 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
       <dialog class="admin-notifications" id="admin-notifications" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="admin-notifications-title">
         <div class="notification-drawer-heading">
           <div>
-            <p class="notification-eyebrow">PROPERTY UPDATES</p>
+            <p class="notification-eyebrow">STAY IN THE LOOP</p>
             <h2 id="admin-notifications-title">Notifications</h2>
-            <p id="admin-notification-summary" role="status"></p>
           </div><button type="button" data-notification-close aria-label="Close notifications">&times;</button>
         </div>
         <div class="notification-drawer-toolbar">
-          <div class="notification-segments" role="group" aria-label="Notification status"><button type="button" data-notification-view="unread" aria-pressed="true">Unread</button><button type="button" data-notification-view="all" aria-pressed="false">All</button></div><button type="button" data-notification-read-all>Mark shown read</button>
+          <span id="admin-notification-summary" role="status"></span><div class="admin-notification-toolbar-actions"><button type="button" data-notification-read-all>Mark All Read</button><button type="button" data-notification-delete-all>Delete All</button></div>
         </div>
         <div class="notification-categories" id="admin-notification-categories" role="group" aria-label="Notification categories"></div>
         <p id="admin-notification-error" role="alert" hidden></p>

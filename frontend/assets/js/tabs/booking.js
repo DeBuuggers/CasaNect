@@ -527,6 +527,14 @@
         const quote = result.quote;
         if (!quote.is_available || !quote.fits_occupancy || new Date(quote.starts_at) <= new Date()) throw new Error('Check the dates and guest count.');
         if (!Array.isArray(quote.addon_items) || !Number.isFinite(Number(quote.extra_guest_charge)) || !Number.isFinite(Number(quote.additional_charge_total))) throw new Error('Could not calculate charges.');
+        quote.addon_items.forEach(item => {
+          const field = [...document.querySelectorAll('[data-booking-addon]')].find(input => input.dataset.bookingAddon === item.add_on_code);
+          const price = Number(item.amount);
+          if (!field || !Number.isFinite(price)) return;
+          field.dataset.addonPrice = String(price);
+          const label = field.closest('.booking-extra')?.querySelector('strong b');
+          if (label) label.textContent = `${money(price)} each`;
+        });
         const quoteItems = quote.addon_items.map(item => ({ code: item.add_on_code, name: item.add_on_name, quantity: String(item.quantity), value: money(Number(item.line_total)) }));
         renderCharge(money(Number(quote.extra_guest_charge)), quoteItems, money(Number(quote.additional_charge_total)));
       } catch (problem) {

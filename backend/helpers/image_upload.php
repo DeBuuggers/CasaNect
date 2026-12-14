@@ -27,3 +27,14 @@ function image_upload_store(array $file, string $directory, string $extension, s
     if (!move_uploaded_file($file['tmp_name'], $path)) throw new RuntimeException('Could not save the uploaded image.');
     return ['filename' => $filename, 'path' => $path];
 }
+
+function image_upload_store_room(array $file, string $extension): array
+{
+    if (!in_array($extension, ['jpg', 'png', 'webp'], true)) throw new InvalidArgumentException('Invalid room image.');
+    $directory = dirname(__DIR__, 2) . '/frontend/assets/img/rooms/uploads';
+    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) throw new RuntimeException('Could not prepare room image storage.');
+    $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+    $path = $directory . '/' . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $path)) throw new RuntimeException('Could not save the room image.');
+    return ['path' => $path, 'url' => '../../assets/img/rooms/uploads/' . $filename];
+}

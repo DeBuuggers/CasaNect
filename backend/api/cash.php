@@ -53,12 +53,14 @@ try {
             $stmt = $db->prepare('SELECT casanect.fn_get_my_cash_shift(CAST(? AS bigint)),casanect.fn_business_date()');
             $stmt->execute([$actor['user_id']]);
             $info = $stmt->fetch(PDO::FETCH_NUM);
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_cash_shifts(CAST(? AS bigint),NULL::date,NULL::date)');
-            $stmt->execute([$actor['user_id']]);
+            $db->exec('RESET ROLE');
+            $stmt = $db->prepare("SELECT s.shift_id, u.first_name || ' ' || u.last_name AS cashier_name, s.business_date, s.opened_at, s.opening_cash, s.closed_at, s.closing_cash, s.expected_closing_cash, s.discrepancy_amount, s.discrepancy_reason, s.status, s.review_notes, casanect.int_is_day_locked(s.business_date) AS is_day_locked FROM casanect.cash_shifts s JOIN casanect.users u ON u.user_id = s.user_id WHERE (CAST(? AS boolean) = false OR s.user_id = CAST(? AS bigint)) ORDER BY s.opened_at DESC, s.shift_id DESC");
+            $stmt->execute([$actor['role_name'] === 'staff' ? 'true' : 'false', $actor['user_id']]);
             $shifts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_cash_movements(CAST(? AS bigint),NULL::bigint,NULL::text,NULL::text,200)');
-            $stmt->execute([$actor['user_id']]);
+            $stmt = $db->prepare('SELECT m.* FROM casanect.cash_movements m WHERE (CAST(? AS boolean) = false OR EXISTS (SELECT 1 FROM casanect.cash_shifts s WHERE s.shift_id = m.shift_id AND s.user_id = CAST(? AS bigint))) ORDER BY m.movement_id DESC');
+            $stmt->execute([$actor['role_name'] === 'staff' ? 'true' : 'false', $actor['user_id']]);
             $movements = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $db->exec('SET LOCAL ROLE casanect_' . $actor['role_name']);
             foreach ($movements as &$movement) {
                 $movement['has_receipt'] = !empty($movement['receipt_photo_url']);
                 unset($movement['receipt_photo_url']);

@@ -73,6 +73,30 @@ try {
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') payment_response(403, ['message' => 'You cannot perform this action.']);
     if (!isset($_POST['csrf'], $_SESSION['csrf']) || !is_string($_POST['csrf']) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) payment_response(403, ['message' => 'Your session expired. Refresh the page and try again.']);
+    if ($action === 'refund_unavailable_room' && $staff) {
+        if (!in_array($user['role_name'], ['manager', 'owner', 'super_admin'], true)) payment_response(403, ['message' => 'Manager access is required.']);
+        $reservation = payment_id($_POST['reservation_id'] ?? null);
+        $payment = payment_id($_POST['payment_id'] ?? null);
+        with_database_role($user['role_name'], function (PDO $db) use ($user, $reservation, $payment): void {
+            $db->query('SELECT pg_advisory_xact_lock(1512419201)');
+            $stmt = $db->prepare('SELECT casanect.fn_get_reservation_detail(CAST(? AS bigint), CAST(? AS bigint))');
+            $stmt->execute([$user['user_id'], $reservation]);
+            $booking = json_decode((string) $stmt->fetchColumn(), true);
+            if (!$booking || !in_array($booking['status'] ?? '', ['Pending', 'Confirmed'], true) || empty($booking['scheduled_end']) || new DateTimeImmutable($booking['scheduled_end']) <= new DateTimeImmutable('now')) throw new DomainException('This reservation is not eligible for this refund.');
+            $stmt = $db->prepare('SELECT room_number, status, is_active FROM casanect.fn_get_rooms(CAST(? AS bigint), false) WHERE room_number = CAST(? AS text)');
+            $stmt->execute([$user['user_id'], $booking['room_number']]);
+            $room = $stmt->fetch(PDO::FETCH_ASSOC);
+            $active = $room && in_array($room['is_active'], [true, 1, '1', 't', 'true'], true);
+            $resolvingRoomIssue = ($_POST['room_issue'] ?? '') === 'true';
+            if (!$room || ($active && $room['status'] !== 'Out of Service' && !$resolvingRoomIssue)) throw new DomainException('The reserved room is currently active and in service.');
+            $eligible = false;
+            foreach (staff_payments($db, (int) $user['user_id'], $reservation, $payment) as $item) if ((int) $item['payment_id'] === $payment && $item['status'] === 'verified') $eligible = true;
+            if (!$eligible) throw new DomainException('Only a verified payment for this reservation can be refunded.');
+            $stmt = $db->prepare('CALL casanect.sp_refund_payment(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS text))');
+            $stmt->execute([$user['user_id'], $payment, 'Room unavailable']);
+        });
+        payment_response(200, ['message' => 'Completed refund recorded. The reservation must be handled separately.']);
+    }
     if ($action === 'record' && $staff) {
         $reservation = payment_id($_POST['reservation_id'] ?? null);
         $method = $_POST['method'] ?? '';

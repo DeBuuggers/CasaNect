@@ -39,11 +39,27 @@ try {
         $limit = isset($_GET['limit']) ? api_id($_GET['limit']) : 25;
         if ($limit > 100) throw new InvalidArgumentException('Page size is too large.');
         $rows = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $item, $type, $dates, $before, $limit) {
+            $catalog = $db->prepare('SELECT item_id FROM casanect.fn_get_inventory_items(CAST(? AS bigint),false)');
+            $catalog->execute([$actor['user_id']]);
+            $activeIds = array_fill_keys(array_map('strval', $catalog->fetchAll(PDO::FETCH_COLUMN)), true);
+            if (!$activeIds) return [];
+            if ($item !== null && !isset($activeIds[(string) $item])) return [];
             $stmt = $db->prepare('SELECT * FROM casanect.fn_get_inventory_movements(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS date),CAST(? AS date),CAST(? AS bigint),CAST(? AS integer))');
-            $stmt->execute([$actor['user_id'], $item, $type ?: null, ...$dates, $before, $limit]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = [];
+            do {
+                $stmt->execute([$actor['user_id'], $item, $type ?: null, ...$dates, $before, 100]);
+                $batch = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($batch as $movement) {
+                    if (isset($activeIds[(string) $movement['item_id']])) $rows[] = $movement;
+                    if (count($rows) > $limit) break;
+                }
+                if ($batch) $before = end($batch)['movement_id'];
+            } while (count($rows) <= $limit && count($batch) === 100);
+            return $rows;
         });
-        api_response(200, ['movements' => $rows, 'next_before_id' => count($rows) === $limit ? end($rows)['movement_id'] : null]);
+        $hasMore = count($rows) > $limit;
+        if ($hasMore) array_pop($rows);
+        api_response(200, ['movements' => $rows, 'next_before_id' => $hasMore ? end($rows)['movement_id'] : null]);
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response(405, ['message' => 'Method not allowed.']);
     api_csrf();
@@ -81,12 +97,23 @@ try {
         $category = $_POST['category'] ?? '';
         if (!in_array($category, ['linen', 'toiletry', 'amenity', 'consumable', 'equipment', 'cleaning'], true)) throw new InvalidArgumentException('Choose a valid category.');
         $reorder = api_nonnegative_int($_POST['reorder_level'] ?? null);
-        $complimentary = api_nonnegative_int($_POST['complimentary_qty'] ?? null);
+        $complimentary = 0;
         $cost = api_money($_POST['unit_cost'] ?? null);
         $active = api_bool($_POST['is_active'] ?? null);
-        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $code, $name, $category, $unit, $reorder, $complimentary, $cost, $active): void {
+        $addonPrice = $id !== null ? $cost : null;
+        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $code, $name, $category, $unit, $reorder, $complimentary, $cost, $active, $addonPrice): void {
             $stmt = $db->prepare('CALL casanect.sp_update_inventory_item(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS text),CAST(? AS text),CAST(? AS text),CAST(? AS integer),CAST(? AS integer),CAST(? AS numeric),CAST(? AS boolean),NULL::bigint)');
             $stmt->execute([$actor['user_id'], $id, $code, $name, $category, $unit, $reorder, $complimentary, $cost, $active ? 'true' : 'false']);
+            if ($id !== null && $addonPrice !== null) {
+                $stmt = $db->prepare('SELECT * FROM casanect.fn_get_add_ons(CAST(? AS bigint),true)');
+                $stmt->execute([$actor['user_id']]);
+                $addons = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                $update = $db->prepare("CALL casanect.sp_upsert_add_on(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS text),'add_on',CAST(? AS numeric),'fixed',CAST(? AS bigint),CAST(? AS integer),CAST(? AS boolean),NULL::bigint)");
+                foreach ($addons as $addon) {
+                    if ((string) ($addon['linked_inventory_item_id'] ?? '') !== (string) $id || $addon['kind'] !== 'add_on' || $addon['is_system']) continue;
+                    $update->execute([$actor['user_id'], $addon['add_on_id'], $addon['add_on_code'], $addon['add_on_name'], $addonPrice, $id, $addon['inventory_qty_per_unit'], $addon['is_active'] ? 'true' : 'false']);
+                }
+            }
         });
         api_response(200, ['message' => 'Inventory item saved.']);
     }
@@ -100,6 +127,13 @@ try {
         $qty = api_id($_POST['inventory_qty'] ?? null);
         $active = api_bool($_POST['is_active'] ?? null);
         with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $code, $name, $amount, $linked, $qty, $active): void {
+            if ($linked !== null) {
+                $lookup = $db->prepare('SELECT unit_cost FROM casanect.fn_get_inventory_items(CAST(? AS bigint),true) WHERE item_id=CAST(? AS bigint)');
+                $lookup->execute([$actor['user_id'], $linked]);
+                $cost = $lookup->fetchColumn();
+                if ($cost === false) throw new InvalidArgumentException('Choose an existing inventory item.');
+                $amount = $cost;
+            }
             $stmt = $db->prepare("CALL casanect.sp_upsert_add_on(CAST(? AS bigint),CAST(? AS bigint),CAST(? AS text),CAST(? AS text),'add_on',CAST(? AS numeric),'fixed',CAST(? AS bigint),CAST(? AS integer),CAST(? AS boolean),NULL::bigint)");
             $stmt->execute([$actor['user_id'], $id, $code, $name, $amount, $linked, $qty, $active ? 'true' : 'false']);
         });

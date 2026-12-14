@@ -9,10 +9,10 @@
   const badge = document.getElementById(admin ? 'admin-notification-badge' : 'client-notification-badge');
   const endpoint = '../../../backend/api/notifications.php';
   const authenticated = Boolean(admin) || root.dataset.authenticated === 'true';
-  let items = [], next = null, unread = 0, view = admin ? 'unread' : 'all', loading = false, polling = false, deleting = false;
+  let items = [], next = null, unread = 0, view = 'all', loading = false, polling = false, deleting = false;
 
   function showError(message) {
-    if (admin) { counter.textContent = message; return; }
+    if (admin) { const error = document.getElementById('admin-notification-error'); error.textContent = message; error.hidden = !message; return; }
     const error = document.getElementById('notification-error');
     error.textContent = message;
     error.hidden = !message;
@@ -33,7 +33,10 @@
     counter.textContent = `${unread} unread`;
     if (badge) { badge.hidden = unread === 0; badge.textContent = unread > 99 ? '99+' : String(unread); }
     bell.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
-    if (!admin) {
+    if (admin) {
+      root.querySelector('[data-notification-read-all]').disabled = deleting || unread === 0;
+      root.querySelector('[data-notification-delete-all]').disabled = deleting || !items.length;
+    } else {
       document.getElementById('clear-notifications').disabled = !authenticated || deleting || unread === 0;
       document.getElementById('delete-all-notifications').disabled = !authenticated || deleting || !items.length;
     }
@@ -90,7 +93,8 @@
     const title = document.createElement('h3'); title.textContent = notificationTitle(item.title);
     const state = document.createElement('span'); state.className = 'notification-state'; state.textContent = item.read_at ? 'Read' : 'Unread';
     heading.append(title, state);
-    const message = document.createElement('p'); message.textContent = clientPaymentLabel(item.message);
+    const reason = admin && item.event_type === 'booking_cancelled' ? item.cancellation_reason : null;
+    const message = document.createElement('p'); message.textContent = clientPaymentLabel(reason ? item.message.replace(` Reason: ${reason}`, '') : item.message);
     const bottom = document.createElement('div'); bottom.className = 'notification-item-bottom';
     const time = document.createElement('time');
     time.dateTime = item.created_at;
@@ -108,8 +112,8 @@
       });
       actions.append(link);
     };
-    if (url) addLink(url, 'View Booking');
-    if (item.event_type === 'hold_expired') addLink('rooms.php', 'Book Again');
+    if (url) addLink(url, admin && !item.reservation_id ? 'View Details' : 'View Booking');
+    if (!admin && item.event_type === 'hold_expired') addLink('rooms.php', 'Book Again');
     if (!item.read_at) {
       const read = makeButton('Mark Read', async () => { await change('read', item.notification_id); await load(true); });
       read.setAttribute('aria-label', `Mark Read: ${title.textContent}`);
@@ -119,7 +123,14 @@
     remove.setAttribute('aria-label', `Delete notification: ${title.textContent}`);
     actions.append(remove);
     bottom.append(time, actions);
-    content.append(heading, message, bottom);
+    content.append(heading, message);
+    if (reason) {
+      const reasonBox = document.createElement('div'); reasonBox.className = 'notification-cancellation-reason';
+      const label = document.createElement('strong'); label.textContent = 'Cancellation Reason';
+      const text = document.createElement('p'); text.textContent = reason;
+      reasonBox.append(label, text); content.append(reasonBox);
+    }
+    content.append(bottom);
     card.append(icon, content);
     return card;
   }
@@ -140,52 +151,10 @@
     const shown = items.filter(item => view === 'all' || !item.read_at);
     function renderList(target) {
       target.replaceChildren();
-      shown.forEach(item => {
-        if (!admin) { target.append(clientCard(item)); return; }
-        const card = document.createElement('article'); card.className = admin ? 'notification-operational-card' : 'notification-item';
-        const title = document.createElement('h3'); title.textContent = item.title;
-        const message = document.createElement('p');
-        const reason = item.event_type === 'booking_cancelled' ? item.cancellation_reason : null;
-        message.textContent = reason ? item.message.replace(` Reason: ${reason}`, '') : item.message;
-        const time = document.createElement('time'); time.dateTime = item.created_at;
-        time.textContent = new Date(item.created_at).toLocaleString('en-PH', { timeZone:'Asia/Manila' });
-        card.append(title, message);
-        if (reason) {
-          const reasonBox = document.createElement('div'); reasonBox.className = 'notification-cancellation-reason';
-          const label = document.createElement('strong'); label.textContent = 'Cancellation reason';
-          const text = document.createElement('p'); text.textContent = reason;
-          reasonBox.append(label, text); card.append(reasonBox);
-        }
-        card.append(time);
-        const url = destination(item);
-        if (url) {
-          const link = document.createElement('a'); link.href = url;
-          link.textContent = item.reservation_id ? (admin ? 'Open booking' : 'Open my booking') : 'Open related page';
-          link.addEventListener('click', async event => {
-            event.preventDefault();
-            try {
-              if (!item.read_at) await change('read', item.notification_id);
-              window.location.assign(link.href);
-            } catch (error) { counter.textContent = error.message; }
-          });
-          card.append(link);
-        }
-        if (!admin && item.event_type === 'hold_expired') {
-          const rebook = document.createElement('a'); rebook.href = 'rooms.php'; rebook.textContent = 'Book again';
-          rebook.addEventListener('click', async event => {
-            event.preventDefault();
-            try { if (!item.read_at) await change('read', item.notification_id); window.location.assign(rebook.href); }
-            catch (error) { counter.textContent = error.message; }
-          });
-          card.append(rebook);
-        }
-        if (!item.read_at) card.append(makeButton('Mark Read', async () => { await change('read', item.notification_id); await load(true); }));
-        card.append(makeButton('Delete', async () => { await change('delete', item.notification_id); await load(true); }));
-        target.append(card);
-      });
+      shown.forEach(item => target.append(clientCard(item)));
       if (!shown.length) {
         if (!admin) clientEmpty(target);
-        else { const empty = document.createElement('p'); empty.textContent = 'No notifications to show.'; target.append(empty); }
+        else clientEmpty(target);
       }
       if (next !== null) { const more = makeButton('Load older', () => load(false)); if (!admin) more.className = 'notification-load-more'; target.append(more); }
     }
@@ -213,16 +182,26 @@
     } catch (error) { if (admin && root.open) counter.textContent = error.message; }
     finally { polling = false; }
   }
-  async function markShown(allowDuringDelete = false) {
-    for (const item of items.filter(item => !item.read_at)) await change('read', item.notification_id);
-    await load(true, allowDuringDelete);
-  }
   if (admin) {
-    bell.addEventListener('click', () => { if (root.open) { root.close(); return; } root.showModal(); bell.setAttribute('aria-expanded','true'); load(true); });
-    root.addEventListener('close', () => { bell.setAttribute('aria-expanded','false'); bell.focus({ preventScroll:true }); });
-    root.querySelector('[data-notification-close]').addEventListener('click', () => root.close());
-    root.querySelectorAll('[data-notification-view]').forEach(button => button.addEventListener('click', () => { view = button.dataset.notificationView; render(); }));
-    root.querySelector('[data-notification-read-all]').addEventListener('click', () => markShown().catch(error => { counter.textContent = error.message; }));
+    const positionAdminPanel = () => { root.style.setProperty('--notification-top', `${Math.min(bell.getBoundingClientRect().bottom + 10, window.innerHeight - 100)}px`); };
+    bell.addEventListener('click', () => { if (root.open) { root.close(); return; } positionAdminPanel(); root.show(); bell.setAttribute('aria-expanded','true'); load(true); });
+    window.addEventListener('resize', () => { if (root.open) positionAdminPanel(); });
+    document.addEventListener('click', event => { if (root.open && !root.contains(event.target) && !bell.contains(event.target)) root.close(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && root.open) { root.close(); bell.focus({ preventScroll:true }); } });
+    root.addEventListener('close', () => { bell.setAttribute('aria-expanded','false'); });
+    root.querySelector('[data-notification-close]').addEventListener('click', () => { root.close(); bell.focus({ preventScroll:true }); });
+    root.querySelector('[data-notification-read-all]').addEventListener('click', async () => {
+      if (deleting || loading || !unread) return;
+      deleting = true; updateCount(unread);
+      try { await change('read_all'); await load(true, true); } catch (error) { showError(error.message); }
+      finally { deleting = false; updateCount(unread); }
+    });
+    root.querySelector('[data-notification-delete-all]').addEventListener('click', async () => {
+      if (deleting || loading || !items.length) return;
+      deleting = true; updateCount(unread);
+      try { await change('delete_all'); await load(true, true); } catch (error) { showError(error.message); }
+      finally { deleting = false; updateCount(unread); }
+    });
   } else {
     bell.addEventListener('click', () => load(true));
     document.getElementById('clear-notifications').addEventListener('click', async () => {

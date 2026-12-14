@@ -23,7 +23,7 @@ try {
         $stmt->execute([$actor['user_id']]);
         $revenue = $stmt->fetch(PDO::FETCH_ASSOC);
         $allReservations = visible_staff_reservations($db, (int) $actor['user_id']);
-        $reservations = array_slice($allReservations, 0, 200);
+        $reservations = $allReservations;
         $stmt = $db->prepare('SELECT * FROM casanect.fn_get_rooms(CAST(? AS bigint),false)');
         $stmt->execute([$actor['user_id']]);
         $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);

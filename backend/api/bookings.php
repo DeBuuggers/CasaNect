@@ -207,6 +207,7 @@ try {
             if ($email !== null && (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/iD', $email))) throw new InvalidArgumentException('Enter a valid email address.');
         }
         $created = with_database_role($user['role_name'], function (PDO $db) use ($user, $data, $payment, $guestId, $first, $last, $phone, $email) {
+            $db->query('SELECT pg_advisory_xact_lock(1512419201)');
             $stmt = $db->prepare('SELECT * FROM casanect.fn_check_room_availability(CAST(? AS integer),CAST(? AS text),CAST(? AS date),CAST(? AS integer),CAST(? AS integer),CAST(? AS integer[]))');
             $stmt->execute([$data['room'],$data['package'],$data['date'],$data['nights'],$data['adults'],$data['ages']]);
             $quote = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -286,6 +287,7 @@ try {
     $payment = $_POST['payment'] ?? '';
     if (!in_array($payment, ['cash', 'card_debit', 'qrph'], true)) throw new InvalidArgumentException('Choose an available payment method.');
     $booking = with_database_role('guest', function (PDO $db) use ($user, $data, $payment) {
+        $db->query('SELECT pg_advisory_xact_lock(1512419201)');
         $quote = booking_quote($db, $data);
         if (!$quote['is_available'] || !$quote['fits_occupancy']) throw new DomainException('This room is unavailable for the selected stay or guest count.');
         if (new DateTimeImmutable($quote['starts_at']) <= new DateTimeImmutable('now')) throw new DomainException('Choose a future check-in time.');

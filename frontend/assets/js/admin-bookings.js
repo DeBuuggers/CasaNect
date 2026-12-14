@@ -2,6 +2,10 @@
   const rows = document.getElementById('live-reservations-rows');
   const status = document.getElementById('live-reservations-status');
   const money = value => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(value));
+  const paymentReference = payment => {
+    const reference = String(payment.reference_number || '').trim();
+    return reference || (['cash', 'card', 'debit'].includes(payment.method) ? 'Not Provided' : '');
+  };
   const date = value => new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
   const paymentSection = document.querySelector('[data-qr-payments]');
   const paymentRows = document.getElementById('qr-payments-rows');
@@ -12,6 +16,7 @@
   const initialParams = new URLSearchParams(location.search);
   let targetPayment = /^\d+$/.test(initialParams.get('payment_id') || '') ? initialParams.get('payment_id') : null;
   const targetReservation = /^\d+$/.test(initialParams.get('reservation_id') || '') ? initialParams.get('reservation_id') : null;
+  let pendingTargetReservation = targetReservation;
   const walkin = document.getElementById('live-walkin-form');
   const walkinStatus = document.getElementById('live-walkin-status');
   const walkinDialog = document.getElementById('live-walkin-dialog');
@@ -380,71 +385,6 @@
     });
     cell.append(group);
   }
-  async function loadBookingGuest(guestId) {
-    let offset = 0;
-    while (true) {
-      const response = await fetch(`../../../backend/api/guests.php?action=list&include_archived=true&offset=${offset}`, { cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Could not load the guest.');
-      const guest = data.guests.find(item => String(item.guest_id) === String(guestId));
-      if (guest) return guest;
-      if (data.guests.length < 200) throw new Error('Guest record not found.');
-      offset += data.guests.length;
-    }
-  }
-  let activeBookingPanel = null;
-  function showBookingActions(booking, extraActions, trigger) {
-    if (activeBookingPanel?.trigger === trigger) { activeBookingPanel.close(); return; }
-    activeBookingPanel?.close();
-    const dialog = document.createElement('div'); dialog.className = 'rb-booking-action-dialog'; dialog.id = 'rb-booking-actions-panel';
-    dialog.setAttribute('role', 'region'); dialog.setAttribute('aria-label', `Actions for ${booking.booking_reference}`);
-    trigger.setAttribute('aria-expanded', 'true'); trigger.setAttribute('aria-controls', dialog.id);
-    const reposition = () => {
-      if (!trigger.isConnected) { closePanel(); return; }
-      const anchor = trigger.getBoundingClientRect(), width = dialog.offsetWidth, height = dialog.offsetHeight;
-      const left = Math.max(12, Math.min(window.innerWidth - width - 12, anchor.right - width));
-      const below = window.innerHeight - anchor.bottom - 12;
-      const top = below >= height || anchor.top < below ? Math.min(anchor.bottom + 8, window.innerHeight - height - 12) : Math.max(12, anchor.top - height - 8);
-      dialog.style.left = `${left}px`; dialog.style.top = `${Math.max(12, top)}px`;
-    };
-    const dismissOutside = event => { if (!dialog.contains(event.target) && !trigger.contains(event.target) && !document.querySelector('dialog[open]')) closePanel(); };
-    const handleKey = event => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) { closePanel(); trigger.focus(); } };
-    const closePanel = () => {
-      trigger.setAttribute('aria-expanded', 'false');
-      document.removeEventListener('click', dismissOutside); document.removeEventListener('keydown', handleKey);
-      window.removeEventListener('resize', reposition); window.removeEventListener('scroll', reposition, true);
-      dialog.remove();
-      if (activeBookingPanel?.trigger === trigger) activeBookingPanel = null;
-    };
-    activeBookingPanel = { trigger, close: closePanel };
-    const buttons = document.createElement('div'); buttons.className = 'rb-booking-action-buttons';
-    const details = document.createElement('button'); details.type = 'button'; details.className = 'rb-booking-action-details'; details.textContent = 'Details';
-    details.addEventListener('click', () => { closePanel(); showDetails(booking, extraActions).catch(error => { status.textContent = error.message || 'Could not load details.'; }); });
-    const flag = document.createElement('button'); flag.type = 'button'; flag.className = 'rb-booking-action-flag'; flag.textContent = 'Loading Flag…'; flag.disabled = true;
-    const message = document.createElement('p'); message.className = 'rb-booking-action-message'; message.setAttribute('role', 'status');
-    buttons.append(flag, details); dialog.append(buttons, message);
-    document.getElementById('reservations-app').append(dialog); reposition();
-    document.addEventListener('click', dismissOutside); document.addEventListener('keydown', handleKey);
-    window.addEventListener('resize', reposition); window.addEventListener('scroll', reposition, true);
-    loadBookingGuest(booking.guest_id).then(guest => {
-      flag.disabled = Boolean(guest.is_archived);
-      flag.textContent = guest.is_flagged ? 'Remove Flag' : 'Flag';
-      if (guest.is_archived) message.textContent = 'This guest is archived.';
-      flag.addEventListener('click', async () => {
-        const reason = guest.is_flagged ? '' : await askInput('Enter a reason for flagging this guest:', '');
-        if (reason === null || (!guest.is_flagged && !reason.trim())) return;
-        if (guest.is_flagged && !await askConfirm('Remove the flag from this guest?')) return;
-        flag.disabled = true;
-        try {
-          const body = new URLSearchParams({ action: 'flag', csrf: paymentSection.dataset.csrf, guest_id: String(guest.guest_id), is_flagged: String(!guest.is_flagged), reason: reason.trim() });
-          const response = await fetch('../../../backend/api/guests.php', { method: 'POST', body });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message || 'Could not update the flag.');
-          closePanel(); await load(); status.textContent = result.message;
-        } catch (error) { message.textContent = error.message || 'Could not update the flag.'; flag.disabled = false; }
-      });
-    }).catch(error => { flag.textContent = 'Flag'; message.textContent = error.message || 'Could not load the guest.'; });
-  }
   async function showDetails(booking, extraActions = null) {
     const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
     const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load booking.');
@@ -465,12 +405,37 @@
     }
     if (details.status === 'Cancelled' && details.cancellation_reason) {
       const notice = document.createElement('div'); notice.className = 'rb-cancellation-notice';
-      const label = document.createElement('strong'); label.textContent = 'Cancellation reason';
+      const label = document.createElement('strong'); label.textContent = 'Cancellation Reason';
       const reason = document.createElement('p'); reason.textContent = details.cancellation_reason;
       notice.append(label, reason); dialog.append(notice);
     }
     const dialogError = document.createElement('p'); dialogError.setAttribute('role', 'alert'); dialog.append(dialogError);
-    const heading = document.createElement('h3'); heading.className = 'rb-live-folio-section-title'; heading.textContent = 'Folio items'; dialog.append(heading);
+    if (['Pending', 'Confirmed'].includes(details.status) && details.scheduled_end && new Date(details.scheduled_end) > new Date() && details.payments?.some(payment => ['verified', 'refunded'].includes(payment.status))) {
+      const roomResponse = await fetch('../../../backend/api/rooms.php');
+      if (roomResponse.ok) {
+        const roomData = await roomResponse.json();
+        const room = roomData.rooms.find(item => String(item.room_number) === String(details.room_number));
+        const resolvingRoomIssue = initialParams.get('room_issue') === '1' && String(details.reservation_id) === targetReservation;
+        if (roomData.can_manage && room && (resolvingRoomIssue || ![true, 1, '1', 't', 'true'].includes(room.is_active) || room.status === 'Out of Service')) {
+          const section = document.createElement('section'); section.className = 'rb-live-reservation-actions';
+          const label = document.createElement('h3'); label.textContent = 'Room Unavailable · Payments'; section.append(label);
+          details.payments.filter(payment => ['verified', 'refunded'].includes(payment.status)).forEach(payment => {
+            const row = document.createElement('div'); row.className = 'rb-live-folio-item';
+            const description = document.createElement('span'); description.textContent = `${({ cash: 'Cash', card: 'Credit Card', debit: 'Debit Card', qrph: 'QR Code Payment' })[payment.method] || payment.method} · ${money(payment.amount)}`;
+            const control = actionButton(payment.status === 'refunded' ? 'Refunded' : 'Refund', async () => {
+              if (!await askConfirm('Has this payment already been returned to the guest? This records the completed refund; it does not transfer money or cancel the reservation.')) return;
+              const body = new URLSearchParams({ action: 'refund_unavailable_room', csrf: paymentSection.dataset.csrf, reservation_id: details.reservation_id, payment_id: payment.payment_id, room_issue: String(resolvingRoomIssue) });
+              const response = await fetch('../../../backend/api/payments.php', { method: 'POST', body });
+              const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not record the refund.');
+              dialog.close(); await Promise.all([load(), loadPayments()]); status.textContent = result.message; await showDetails(booking);
+            }, dialogError);
+            control.disabled = payment.status === 'refunded'; row.append(description, control); section.append(row);
+          });
+          dialog.append(section);
+        }
+      }
+    }
+    const heading = document.createElement('h3'); heading.className = 'rb-live-folio-section-title'; heading.textContent = 'Folio Items'; dialog.append(heading);
     const items = document.createElement('div'); items.className = 'rb-live-folio-items'; dialog.append(items);
     const canChange = ['Pending','Confirmed','Checked-In','To Be Reviewed'].includes(details.status);
     async function changeFolio(values) {
@@ -482,7 +447,8 @@
     }
     details.items.filter(item => !item.is_void).forEach(item => {
       const line = document.createElement('div'); line.className = 'rb-live-folio-item';
-      const description = document.createElement('span'); description.textContent = item.description;
+      const description = document.createElement('span'); description.className = 'rb-folio-description';
+      const itemTitle = document.createElement('span'); itemTitle.textContent = item.description; description.append(itemTitle);
       const quantity = document.createElement('small'); quantity.textContent = `Quantity: ${item.quantity}`; description.append(quantity);
       const amount = document.createElement('strong'); amount.textContent = money(item.line_total);
       line.append(description, amount);
@@ -493,8 +459,8 @@
     const bill = details.bill;
     if (bill) {
       const totals = document.createElement('div'); totals.className = 'rb-live-folio-totals';
-      [['Subtotal', bill.subtotal], ['Discount', bill.discount], ['Receipt fee', bill.receipt_fee], ['Total', bill.total], ['Verified payments', details.paid], ['Balance due', details.balance]].forEach(([label, value]) => {
-        const row = document.createElement('div'); if (label === 'Balance due') row.className = 'rb-live-folio-balance';
+      [['Subtotal', bill.subtotal], ['Discount', bill.discount], ['Receipt Fee', bill.receipt_fee], ['Total', bill.total], ['Verified Payments', details.paid], ['Balance Due', details.balance]].forEach(([label, value]) => {
+        const row = document.createElement('div'); if (label === 'Balance Due') row.className = 'rb-live-folio-balance';
         const name = document.createElement('span'); name.textContent = label;
         const amount = document.createElement('strong'); amount.textContent = money(value); row.append(name, amount); totals.append(row);
       });
@@ -597,6 +563,8 @@
       const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load receipt.');
       const receipt = document.createElement('p'); receipt.textContent = `Receipt ${result.receipt.receipt_number} · Final total ${money(result.receipt.final_total)}`; dialog.append(receipt);
     }
+    const scroll = document.createElement('div'); scroll.className = 'rb-live-folio-scroll';
+    scroll.append(...dialog.childNodes); dialog.append(scroll);
     dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
   }
   function showPaymentActions(payment, method, state, actionGroup) {
@@ -611,7 +579,7 @@
     const close = document.createElement('button'); close.type = 'button'; close.className = 'rb-payment-dialog-close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×'; close.addEventListener('click', () => dialog.close());
     header.append(heading, close); dialog.append(header);
     const summary = document.createElement('div'); summary.className = 'rb-payment-dialog-summary';
-    [['Booking', payment.booking_reference], ['Guest', payment.guest_name], ['Payment Method', method], ['Amount', money(payment.amount)], ['Transaction Reference', payment.reference_number || '—'], ['Status', state]].forEach(([label, value]) => {
+    [['Booking', payment.booking_reference], ['Guest', payment.guest_name], ['Payment Method', method], ['Amount', money(payment.amount)], ['Transaction Reference', paymentReference(payment) || '—'], ['Status', state]].forEach(([label, value]) => {
       const row = document.createElement('div'), caption = document.createElement('span'), text = document.createElement('strong');
       caption.textContent = label; text.textContent = value; row.append(caption, text); summary.append(row);
     });
@@ -668,7 +636,7 @@
         const expiredProof = payment.method === 'qrph' && payment.status === 'cancelled' && payment.status_reason === 'Payment hold expired' && payment.reservation_status === 'Cancelled' && payment.has_proof;
         const state = payment.status === 'refunded' && payment.refund_reference ? `Refunded · Reference ${payment.refund_reference}` : expiredProof && payment.refund_authorized_at ? 'Refund Authorized; Not Yet Recorded' : expiredProof && payment.late_reviewed_at ? 'Funds Confirmed; Booking Cancelled' : String(payment.status || '').replace(/\b[a-z]/g, letter => letter.toUpperCase());
         const method = ({ qrph: 'QR Code Payment', cash: 'Cash', card: 'Credit Card', debit: 'Debit Card' })[payment.method] || payment.method;
-        [payment.booking_reference, payment.guest_name, method, money(payment.amount), payment.reference_number, state].forEach((value, index) => {
+        [payment.booking_reference, payment.guest_name, method, money(payment.amount), paymentReference(payment), state].forEach((value, index) => {
           const cell = document.createElement('td');
           if ([0, 2, 3, 5].includes(index) || (index === 4 && value)) {
             const pill = document.createElement('span');
@@ -678,21 +646,6 @@
           } else cell.textContent = value || '—';
           row.append(cell);
         });
-        if (payment.late_reviewed_at) {
-          const details = document.createElement('small');
-          details.textContent = `Confirmed by ${payment.late_reviewer_name || 'staff'} · ${date(payment.late_reviewed_at)} · ${payment.late_review_note}`;
-          row.lastElementChild.append(document.createElement('br'), details);
-        }
-        if (payment.refund_authorized_at) {
-          const details = document.createElement('small');
-          details.textContent = `Authorized by ${payment.refund_authorizer_name || 'manager'} · ${date(payment.refund_authorized_at)} · ${payment.refund_authorization_reason}`;
-          row.lastElementChild.append(document.createElement('br'), details);
-        }
-        if (payment.refunded_at && payment.refund_reference) {
-          const details = document.createElement('small');
-          details.textContent = `Recorded by ${payment.refunder_name || 'manager'} · ${date(payment.refunded_at)} · ${payment.refund_reason}`;
-          row.lastElementChild.append(document.createElement('br'), details);
-        }
         const actions = document.createElement('td');
         if (payment.status === 'pending' && payment.reservation_status !== 'Cancelled') {
           const verify = document.createElement('button');
@@ -866,8 +819,9 @@
         }
         styleQueueActions(actions);
         const actionGroup = actions.firstElementChild;
-        const actionHeading = document.createElement('button'); actionHeading.type = 'button'; actionHeading.className = 'rb-booking-actions-trigger'; actionHeading.textContent = '•••'; actionHeading.setAttribute('aria-label', `Actions for ${booking.booking_reference}`); actionHeading.setAttribute('aria-expanded', 'false');
-        actionHeading.addEventListener('click', () => showBookingActions(booking, actionGroup, actionHeading));
+        const actionHeading = document.createElement('button'); actionHeading.type = 'button'; actionHeading.className = 'rb-booking-details'; actionHeading.textContent = 'Details'; actionHeading.setAttribute('aria-label', `View details for ${booking.booking_reference}`);
+        actionHeading.addEventListener('click', () => showDetails(booking, actionGroup).catch(error => { status.textContent = error.message || 'Could not load details.'; }));
+        if (pendingTargetReservation === String(booking.reservation_id) && !targetPayment) { pendingTargetReservation = null; queueMicrotask(() => actionHeading.click()); }
         actions.replaceChildren(actionHeading);
         actions.className = 'rb-booking-actions-cell'; row.append(actions);
         rows.append(row);
@@ -881,6 +835,5 @@
   paymentMore.addEventListener('click', () => loadPayments(true));
   load();
   loadPayments();
-  if (targetReservation && !targetPayment) showDetails({ reservation_id:targetReservation }).catch(error => { status.textContent = error.message; });
   updateWalkinFields();
 })();

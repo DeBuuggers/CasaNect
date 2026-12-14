@@ -188,7 +188,7 @@
 .admin-portal #rooms-database .room-card-type { max-width: 70%; padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,.94); color: #1b2d20; font-size: 11px; font-weight: 700; line-height: 1.3; }
 .admin-portal #rooms-database .room-status { border-radius: 999px; }
 .admin-portal #rooms-database .room-cover-badges .room-status.available { background: rgba(255,255,255,.94); color: #315b41; }
-.admin-portal #rooms-database .room-status.inactive { background: #edf0ed; color: #637267; }
+.admin-portal #rooms-database .room-status.inactive { background: #fbe6e5; color: #a83832; }
 .admin-portal #rooms-database .room-card-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 21px; }
 .admin-portal #rooms-database .room-card-title { align-items: center; flex-wrap: wrap; gap: 10px; }
 .admin-portal #rooms-database .room-card-title h2 { font: 400 clamp(21px, 2vw, 25px)/1.2 Gambetta, Georgia, serif; }
@@ -210,6 +210,13 @@
 .admin-portal #rooms-database .room-actions-intro { margin: 17px 0; color: #6a7d70; font-size: 13px; line-height: 1.5; }
 .admin-portal #rooms-database .room-actions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
 .admin-portal #rooms-database .room-actions-list .room-button { min-height: 43px; white-space: normal; line-height: 1.4; text-align: center; }
+.admin-portal #rooms-database .room-actions-list .room-action-inactivate { border-color: #e7bcb8 !important; background: #fae7e5 !important; color: #9b3935 !important; }
+.admin-portal #rooms-database .room-actions-list .room-action-inactivate:hover:not(:disabled) { border-color: #b8443e !important; background: #b8443e !important; color: #fff !important; }
+.admin-portal #rooms-database .room-actions-list .room-action-activate { border-color: #bdd8c0 !important; background: #e6f3e7 !important; color: #2c6640 !important; }
+.admin-portal #rooms-database .room-actions-message:not(:empty) { margin: 16px 0 0; padding: 12px 14px; border: 1px solid #efd2ce; border-radius: 12px; background: #fdf0ee; color: #91473d; font-size: 12px; line-height: 1.5; }
+.admin-portal #rooms-database .room-inactive-section { margin-top: clamp(26px, 3vw, 38px); }
+.admin-portal #rooms-database .room-inactive-empty { margin: 0; padding: 25px 18px; border: 1px dashed #c8dacb; border-radius: 16px; background: #f8fbf7; color: #718477; font-size: 13px; text-align: center; }
+.admin-portal #rooms-database #rooms-inactive-list .room-card-cover img { filter: saturate(.7); }
 .admin-portal #rooms-database #room-types-section { margin-top: clamp(26px, 3vw, 38px) !important; border-color: #dce9dd; border-radius: 24px; background: #f6faf5; }
 .admin-portal #rooms-database #room-types-section h2 em { color: #315b41; }
 .admin-portal #rooms-database #room-types-list { margin-top: 18px; }
@@ -232,6 +239,11 @@
 .admin-portal #rooms-database #room-db-dialog { width: min(620px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; box-sizing: border-box; padding: 0; border: 1px solid #d8e7d9; border-radius: 24px; background: #fff; }
 .admin-portal #rooms-database .room-db-scroll { max-height: calc(100dvh - 42px); margin: 8px; padding: clamp(14px, 3vw, 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
 .admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar { width: 8px; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history { display: grid; gap: 12px; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history article, .admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history article:last-child { min-width: 0; margin: 0; padding: 16px; border: 1px solid #dce9dd; border-radius: 16px; background: #f7faf6; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history-date { display: inline-flex; max-width: 100%; margin-bottom: 12px; padding: 6px 10px; border-radius: 999px; background: #fff; color: #587260; font-size: 12px; line-height: 1.4; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history-transition { gap: 10px; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history p, .admin-portal #rooms-database #room-db-dialog[data-mode=history] .room-history small { overflow-wrap: anywhere; }
 .admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar-track { border-radius: 999px; background: #eef4ec; }
 .admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar-thumb { border: 2px solid #eef4ec; border-radius: 999px; background: #789681; }
 .admin-portal #rooms-database .room-db-header { margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed #d4e3d5; }
@@ -240,6 +252,15 @@
 .admin-portal #rooms-database #room-db-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 15px; }
 .admin-portal #rooms-database .room-db-section-title { grid-column: 1/-1; justify-self: start; margin: 8px 0 0; padding: 7px 11px; border-radius: 999px; background: #edf5eb; color: #315b41; font-size: 12px; font-weight: 700; line-height: 1.4; }
 .admin-portal #rooms-database #room-db-dialog[data-mode=type] label:has(input[name=type_name]) { grid-column: 1/-1; }
+.admin-portal #rooms-database #room-db-fields .room-photo-upload, .admin-portal #rooms-database #room-db-fields .room-feature-control { grid-column: 1/-1; }
+.admin-portal #rooms-database #room-db-fields .room-photo-upload small, .admin-portal #rooms-database #room-db-fields .room-feature-control small { display: block; color: #6a7d70; font-size: 11px; font-weight: 400; line-height: 1.5; }
+.admin-portal #rooms-database #room-db-fields .room-photo-upload input[type=file] { max-width: 100%; min-height: 50px; padding: 7px; font-size: 12px; line-height: 1.5; }
+.admin-portal #rooms-database #room-db-fields .room-photo-upload input[type=file]::file-selector-button { margin: 0 12px 0 0; padding: 8px 14px; border: 0; border-radius: 999px; background: #1f3b2c; color: #fff; font-size: 12px; line-height: 1.4; cursor: pointer; transition: background-color .2s ease; }
+.admin-portal #rooms-database #room-db-fields .room-photo-upload input[type=file]:hover::file-selector-button { background: #315e43; }
+.admin-portal #rooms-database #room-db-fields .room-feature-control { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #dce9dc; border-radius: 14px; background: #f5f9f3; cursor: pointer; }
+.admin-portal #rooms-database #room-db-fields .room-feature-control input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: #315b41; }
+.admin-portal #rooms-database #room-db-fields .room-feature-control span { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.admin-portal #rooms-database #room-db-fields .room-feature-control strong { color: #315541; font-size: 13px; }
 .admin-portal #rooms-database #room-db-fields label { min-width: 0; color: #315541; font-size: 12px; font-weight: 600; }
 .admin-portal #rooms-database #room-db-fields :is(input:not([type=checkbox]), textarea, select) { min-height: 46px; padding: 10px 13px; border: 1px solid #cbdccd; border-radius: 13px; background: #fff; color: #1f3b2c; }
 .admin-portal #rooms-database #room-db-fields textarea { min-height: 88px; resize: vertical; }
@@ -509,3 +530,398 @@
   border-radius: 18px;
   box-shadow: 0 16px 40px rgba(31, 59, 44, .15);
 }
+
+.admin-portal #guests-database .guest-page-heading { align-items: center; margin-bottom: clamp(24px, 3vw, 38px); }
+.admin-portal #guests-database .guest-page-heading .admin-page-intro { max-width: 54ch; margin: 10px 0 0; color: #697c70; line-height: 1.6; }
+.admin-portal #guests-database #guest-live-kpis { margin-bottom: clamp(22px, 3vw, 34px) !important; }
+.admin-portal #guests-database .guest-kpi { position: relative; overflow: hidden; min-height: 148px; padding: 22px; border: 1px solid #dce9dd; border-radius: 22px; background: #fff; }
+.admin-portal #guests-database .guest-kpi::after { content: ''; position: absolute; right: -18px; bottom: -40px; width: 125px; height: 125px; border: 1px solid #e6efe5; border-radius: 50%; box-shadow: 0 0 0 15px #f8fbf7, 0 0 0 16px #edf4eb; pointer-events: none; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi { border-color: #1e3c2d; background: #1e3c2d; }
+.admin-portal #guests-database .guest-kpi > span { display: inline-flex; padding: 7px 12px; border-radius: 999px; background: #edf5eb; color: #315b41; font-size: 12px; font-weight: 600; }
+.admin-portal #guests-database .guest-kpi > strong { position: relative; display: block; margin: 14px 0 2px; color: #1c3b2b; font: 400 36px/1 Gambetta, Georgia, serif; }
+.admin-portal #guests-database .guest-kpi > small { position: relative; color: #738578; font-size: 11px; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi > span { background: #ffffff25; color: #fff; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi > strong, .admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi > small { color: #fff; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi::after { border-color: #ffffff20; box-shadow: 0 0 0 15px #ffffff08, 0 0 0 16px #ffffff18; }
+.admin-portal #guests-database .guest-directory-card { padding: clamp(18px, 3vw, 32px); border: 1px solid #dce8dd; border-radius: 24px; }
+.admin-portal #guests-database .guest-directory-heading h2 { margin-top: 8px; font-size: clamp(27px, 3vw, 36px); }
+.admin-portal #guests-database .guest-directory-heading h2 em { color: #426e51; font-weight: 400; }
+.admin-portal #guests-database .guest-directory-heading .guest-help { margin-top: 8px; color: #718276; }
+.admin-portal #guests-database .guest-toolbar { gap: 12px; padding: 18px; border: 1px solid #e2ece1; border-radius: 18px; background: #f7faf6; }
+.admin-portal #guests-database .guest-search { flex: 1 1 260px; min-width: min(100%, 230px); color: #375b43; font-weight: 600; }
+.admin-portal #guests-database .guest-search input { min-height: 46px; border: 1px solid #c7d9ca; border-radius: 14px; background: #fff; }
+.admin-portal #guests-database .guest-toggle { min-height: 46px; padding: 10px 13px; border: 1px solid #dce9dc; border-radius: 13px; background: #fff; color: #385c45; }
+.admin-portal #guests-database .guest-toolbar > .guest-button, .admin-portal #guests-database .guest-history-footer .guest-button { min-height: 46px; padding-inline: 22px; border-radius: 999px; }
+.admin-portal #guests-database .guest-table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #e4ede4; border-radius: 16px; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #guests-database .guest-table-scroll::-webkit-scrollbar { height: 8px; }
+.admin-portal #guests-database .guest-table-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #guests-database .guest-directory-table { min-width: 920px; }
+.admin-portal #guests-database .guest-directory-table th { padding: 15px; background: #f1f6ef; color: #57705e; font-size: 11px; }
+.admin-portal #guests-database .guest-directory-table td { padding: 17px 15px; border-bottom: 1px solid #edf2ec; }
+.admin-portal #guests-database .guest-directory-table tbody tr:last-child td { border-bottom: 0; }
+.admin-portal #guests-database .guest-directory-table tbody tr:hover td { background: #f9fbf8; }
+.admin-portal #guests-database .guest-avatar { width: 44px; height: 44px; border: 1px solid #d7e7d7; background: #edf5eb; font-size: 17px; }
+.admin-portal #guests-database .guest-person strong { color: #1e3c2d; font-size: 13px; font-weight: 600; }
+.admin-portal #guests-database .guest-pill, .admin-portal #guests-database .guest-booking-count { border-radius: 999px; }
+.admin-portal #guests-database .guest-booking-count { width: auto; min-width: 36px; height: 36px; padding: 0 10px; background: #edf5eb; color: #315b41; }
+.admin-portal #guests-database .guest-row-actions .guest-button { border-radius: 999px; }
+.admin-portal #guests-database #guest-history-dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(20px, 4vw, 32px); border-radius: 24px; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #guests-database .guest-history-header { padding-bottom: 18px; border-bottom: 1px dashed #d3e2d4; }
+.admin-portal #guests-database #guest-history-dialog h2 { margin: 8px 0; }
+.admin-portal #guests-database #guest-history-name { margin: 0; color: #6b8170; }
+.admin-portal #guests-database #guest-history-content { display: grid; gap: 12px; margin-top: 20px; }
+.admin-portal #guests-database #guest-history-content article { margin: 0; padding: 18px; border: 1px solid #dce9dd; border-radius: 16px; background: #f8fbf7; }
+.admin-portal #guests-database #guest-history-content article header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.admin-portal #guests-database #guest-history-content h3 { font-size: 17px; }
+.admin-portal #guests-database .guest-history-footer { display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px dashed #d3e2d4; }
+
+.admin-portal .admin-account-menu { width: min(310px, calc(100vw - 24px)); scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal .admin-account-summary { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px; overflow-wrap: anywhere; }
+.admin-portal .admin-account-avatar { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: #1f4030; color: #fff; font-size: 18px; font-weight: 700; }
+.admin-portal .admin-account-summary-copy { min-width: 0; }
+.admin-portal .admin-account-summary-copy > strong, .admin-portal .admin-account-summary-copy > small { display: block; }
+.admin-portal .admin-account-summary-copy > small { margin-top: 4px; color: #718275; font-size: 12px; }
+.admin-portal .admin-account-links, .admin-portal .admin-account-footer { border-top: 1px dashed #d5e2d5; }
+.admin-portal .admin-account-menu :is(.admin-account-links button, .admin-account-footer button) { display: flex; align-items: center; gap: 12px; transition: background .18s ease, color .18s ease; }
+.admin-portal .admin-account-menu :is(.admin-account-links button, .admin-account-footer button) svg { flex: 0 0 19px; width: 19px; height: 19px; }
+.admin-portal .admin-account-footer button:hover { background: #fbe9e7; color: #a83b36; }
+
+.admin-portal dialog.admin-notifications { position: fixed; inset: var(--notification-top, 76px) 12px auto auto; margin: 0; width: min(410px, calc(100vw - 24px)); max-width: calc(100vw - 24px); height: auto; max-height: calc(100dvh - var(--notification-top, 76px) - 12px); padding: 0; border: 1px solid #dce9dc; border-radius: 20px; background: #fff; box-shadow: 0 16px 40px #1f3b2c26; }
+.admin-portal dialog.admin-notifications[open] { display: flex; flex-direction: column; animation: none; }
+.admin-portal .admin-notifications .notification-drawer-heading { padding: 20px 20px 12px; }
+.admin-portal .admin-notifications .notification-eyebrow { margin-bottom: 6px; color: #55705b; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.admin-portal .admin-notifications h2 { margin-bottom: 5px; font: 700 22px/1.25 Switzer, Arial, sans-serif; }
+.admin-portal #admin-notification-summary { margin: 0; color: #738276; font-size: 12px; }
+.admin-portal .admin-notifications [data-notification-close] { width: 34px; height: 34px; border-radius: 50%; background: #f1f6ef; color: #345641; }
+.admin-portal .admin-notifications .notification-drawer-toolbar { padding: 0 20px 15px; border-bottom: 1px dashed #d7e4d7; }
+.admin-portal .admin-notifications .notification-segments { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #f0f5ee; }
+.admin-portal .admin-notifications [data-notification-view][aria-pressed=true] { background: #1e3c2d; color: #fff; }
+.admin-portal .admin-notifications [data-notification-read-all] { background: #fff; border: 1px solid #cdded0; color: #274e36; transition: transform .2s ease; }
+.admin-portal .admin-notifications [data-notification-read-all]:hover { background: #fff; transform: scale(1.04); }
+.admin-portal #admin-notification-categories:empty { display: none; }
+.admin-portal .admin-notifications .notification-drawer-list { min-height: 0; padding: 4px 20px 18px; overflow: auto; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal .admin-notifications .notification-drawer-list::-webkit-scrollbar { width: 7px; }
+.admin-portal .admin-notifications .notification-drawer-list::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal .admin-notifications .notification-item { display: flex; align-items: flex-start; gap: 12px; padding: 17px 0; border-bottom: 1px dashed #d7e4d7; }
+.admin-portal .admin-notifications .notification-item-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: #e8f2e8; color: #28573c; font-size: 19px; font-weight: 700; }
+.admin-portal .admin-notifications .notification-item-content { flex: 1; min-width: 0; }
+.admin-portal .admin-notifications .notification-item-heading { align-items: center; justify-content: space-between; gap: 6px; }
+.admin-portal .admin-notifications .notification-item-heading h3 { margin: 0; color: #1f3b2c; font: 700 13px/1.4 Switzer, Arial, sans-serif; overflow-wrap: anywhere; }
+.admin-portal .admin-notifications .notification-state { padding: 4px 8px; border-radius: 999px; background: #f0f3ef; color: #718075; font-size: 10px; }
+.admin-portal .admin-notifications .is-unread .notification-state { background: #e4f1e4; color: #2b6540; }
+.admin-portal .admin-notifications .notification-item-content > p { margin: 7px 0; color: #64756a; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-portal .admin-notifications .notification-item-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; }
+.admin-portal .admin-notifications time { color: #88978b; font-size: 11px; }
+.admin-portal .admin-notifications .notification-item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-portal .admin-notifications .notification-item-actions :is(a, button) { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid #d5e4d6; border-radius: 999px; background: #fff; color: #315a40; font: 600 10px/1.4 Switzer, Arial, sans-serif; text-decoration: none; transition: transform .2s ease; }
+.admin-portal .admin-notifications .notification-item-actions :is(a, button):hover { transform: scale(1.04); }
+.admin-portal .admin-notifications .notification-empty { padding: 30px 12px; color: #78887b; text-align: center; }
+.admin-portal .admin-notifications .notification-empty-icon { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 50%; background: #edf5eb; color: #315c3e; }
+.admin-portal .admin-notifications .notification-empty h3 { margin: 0 0 5px; color: #294d36; font-size: 14px; font-weight: 700; }
+.admin-portal .admin-notifications .notification-empty p { margin: 0; font-size: 12px; }
+
+.admin-portal #guests-database #guest-live-kpis .guest-kpi { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; min-height: 150px; }
+.admin-portal #guests-database #guest-live-kpis .guest-kpi::after { content: none; }
+.admin-portal #guests-database .guest-kpi-info { display: flex; flex: 1 1 100px; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
+.admin-portal #guests-database .guest-kpi-info > span { display: inline-flex; padding: 6px 11px; border-radius: 999px; background: #eef5ed; color: #355b42; font-size: 12px; font-weight: 600; }
+.admin-portal #guests-database .guest-kpi-info small { color: #6d8171; font-size: 12px; line-height: 1.45; }
+.admin-portal #guests-database .guest-kpi-ring { position: relative; display: grid; flex: 0 0 86px; width: 86px; height: 86px; place-items: center; border-radius: 50%; background: conic-gradient(#56866a var(--ring-progress), #eaf2e9 0); }
+.admin-portal #guests-database .guest-kpi-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.admin-portal #guests-database .guest-kpi-ring strong { position: relative; color: #1f3b2c; font: 400 30px/1 Gambetta, Georgia, serif; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi-info > span { background: #ffffff26; color: #fff; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi-info small { color: #d0e0d3; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi-ring { background: conic-gradient(#aad1ab var(--ring-progress), #ffffff2b 0); }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi-ring::before { background: #1f3b2c; }
+.admin-portal #guests-database #guest-live-kpis .col:first-child .guest-kpi-ring strong { color: #fff; }
+
+.admin-portal #reservations-app .rb-booking-details { display: inline-flex; justify-content: center; min-height: 36px; padding: 8px 16px; border: 1px solid #d0e2d2; border-radius: 999px; background: #f1f7ef; color: #315b41; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .2s ease, color .2s ease; }
+.admin-portal #reservations-app .rb-booking-details:hover { border-color: #1f3b2c; background: #1f3b2c; color: #fff; }
+.admin-portal .rb-live-folio { padding: 0; overflow: hidden; }
+.admin-portal .rb-live-folio-scroll { box-sizing: border-box; max-height: calc(90dvh - 18px); margin: 8px; padding: clamp(14px, 3vw, 24px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal .rb-live-folio-scroll::-webkit-scrollbar { width: 7px; }
+.admin-portal .rb-live-folio-scroll::-webkit-scrollbar-track { margin: 12px 0; border-radius: 999px; background: #eef4ec; }
+.admin-portal .rb-live-folio-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal .rb-live-folio .rb-live-folio-header { padding: 0 48px 20px 0; border-bottom: 1px dashed #d4e3d5; }
+.admin-portal .rb-live-folio .rb-live-folio-section-title { margin: 24px 0 14px; font-size: clamp(23px, 3vw, 29px); }
+.admin-portal .rb-live-folio .rb-live-folio-item { padding: 16px 18px; }
+.admin-portal .rb-live-folio .rb-folio-description { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.admin-portal .rb-live-folio .rb-folio-description > span { min-width: 0; overflow-wrap: anywhere; }
+.admin-portal .rb-live-folio .rb-live-folio-item small { display: inline-flex; margin: 0; padding: 4px 9px; border-radius: 999px; background: #eff5ee; color: #607c67; }
+.admin-portal .rb-live-folio .rb-live-folio-item strong { margin-left: auto; padding: 7px 11px; border-radius: 999px; background: #eff6ee; color: #28543a; }
+.admin-portal .rb-live-folio .rb-live-folio-totals { gap: 12px; padding: 18px; border: 1px solid #e1ece0; border-radius: 17px; }
+.admin-portal .rb-live-folio .rb-live-folio-totals > div { min-width: 0; padding: 9px 11px; border-radius: 12px; background: #fff; }
+.admin-portal .rb-live-folio .rb-live-folio-totals .rb-live-folio-balance { margin: 0; background: #dcecdf; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=affected] #room-db-fields > * { grid-column: 1 / -1; }
+.admin-portal #rooms-database .room-affected-intro { margin: 0; color: #607769; font-size: 13px; line-height: 1.6; }
+.admin-portal #rooms-database .room-affected-list { display: grid; gap: 10px; min-width: 0; }
+.admin-portal #rooms-database .room-affected-list article { padding: 16px; border: 1px solid #dce9dd; border-radius: 16px; background: #f8fbf7; }
+.admin-portal #rooms-database .room-affected-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-portal #rooms-database .room-affected-heading strong { overflow-wrap: anywhere; }
+.admin-portal #rooms-database .room-affected-state { padding: 5px 10px; border-radius: 999px; background: #eaf3e9; color: #315b41; font-size: 11px; }
+.admin-portal #rooms-database .room-affected-list p { margin: 10px 0 3px; color: #294b37; font-size: 13px; }
+.admin-portal #rooms-database .room-affected-list small { display: block; color: #6c8071; font-size: 12px; line-height: 1.5; }
+.admin-portal #rooms-database .room-affected-list a { display: inline-flex; margin-top: 12px; padding: 8px 12px; border: 1px solid #ccdece; border-radius: 999px; background: #fff; color: #315b41; font-size: 12px; font-weight: 600; text-decoration: none; }
+.admin-portal #rooms-database .room-affected-list a:hover { background: #1f3b2c; color: #fff; }
+
+.admin-portal #guests-database .guest-toolbar { align-items: end; gap: 14px; }
+.admin-portal #guests-database .guest-search-field { position: relative; display: block; width: 100%; }
+.admin-portal #guests-database .guest-search-field svg { position: absolute; top: 50%; left: 15px; width: 18px; height: 18px; color: #6b8973; transform: translateY(-50%); pointer-events: none; }
+.admin-portal #guests-database .guest-search-field input { padding-left: 44px; }
+.admin-portal #guests-database .guest-filter-group { display: flex; flex: 1 1 280px; align-items: center; flex-wrap: nowrap; gap: 8px; min-width: 0; max-width: 100%; min-height: 46px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #guests-database .guest-filter-group::-webkit-scrollbar { height: 6px; }
+.admin-portal #guests-database .guest-filter-group::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #guests-database .guest-filter-group > * { flex-shrink: 0; }
+.admin-portal #guests-database .guest-filter-heading { display: inline-flex; flex: 0 0 100%; align-items: center; gap: 8px; margin: 0 0 2px; color: #355b42; font-size: 13px; font-weight: 700; }
+.admin-portal #guests-database .guest-filter-heading svg { width: 18px; height: 18px; }
+.admin-portal #guests-database .guest-toggle { gap: 8px; padding: 9px 13px; border-radius: 999px; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+.admin-portal #guests-database .guest-toggle:has(input:checked) { border-color: #91b99a; background: #e4f1e3; color: #214d32; }
+.admin-portal #guests-database .guest-toggle input { display: grid; place-content: center; width: 17px; height: 17px; margin: 0; appearance: none; border: 1.5px solid #9ab4a0; border-radius: 5px; background: #fff; }
+.admin-portal #guests-database .guest-toggle input:checked { border-color: #315e42; background: #315e42; }
+.admin-portal #guests-database .guest-toggle input:checked::after { content: ''; width: 8px; height: 5px; margin-top: -2px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); }
+.admin-portal #guests-database .guest-toggle input:focus-visible { outline: 2px solid #5d9870; outline-offset: 3px; }
+.admin-portal #guests-database .guest-directory-table th { text-align: center; }
+.admin-portal #guests-database .guest-directory-table td:nth-child(3), .admin-portal #guests-database .guest-directory-table td:nth-child(4), .admin-portal #guests-database .guest-directory-table td:nth-child(5) { text-align: center; }
+.admin-portal #guests-database .guest-booking-count { display: inline-grid; width: auto; min-width: 36px; }
+.admin-portal #guests-database .guest-row-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 260px; margin-inline: auto; }
+.admin-portal #guests-database .guest-row-actions .guest-button { flex: 0 0 auto; min-width: 64px; text-align: center; }
+.admin-portal #guests-database .guest-row-actions .guest-action-edit { --guest-action-bg: #edf5eb; --guest-action-border: #c6dec9; --guest-action-text: #315b41; --guest-action-hover: #dbeedb; }
+.admin-portal #guests-database #guest-edit-dialog { width: min(650px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid #dce9dc; border-radius: 24px; }
+.admin-portal #guests-database .guest-edit-scroll { box-sizing: border-box; max-height: calc(100dvh - 42px); margin: 8px; padding: clamp(15px, 3vw, 27px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #guests-database .guest-edit-scroll::-webkit-scrollbar { width: 7px; }
+.admin-portal #guests-database .guest-edit-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #guests-database .guest-edit-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 20px; border-bottom: 1px dashed #d3e2d4; }
+.admin-portal #guests-database .guest-edit-header h2 { margin: 8px 0; font: 400 clamp(27px, 3vw, 34px)/1.2 Gambetta, Georgia, serif; }
+.admin-portal #guests-database .guest-edit-header h2 em { color: #426e51; }
+.admin-portal #guests-database .guest-edit-header p:last-child { margin: 0; color: #718276; font-size: 13px; line-height: 1.5; }
+.admin-portal #guests-database .guest-edit-close { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #dce9dc; border-radius: 50%; background: #f2f7f0; color: #315b41; font-size: 23px; cursor: pointer; }
+.admin-portal #guests-database .guest-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 16px; margin: 22px 0; }
+.admin-portal #guests-database .guest-edit-grid label { color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #guests-database .guest-edit-grid label > span { color: #849588; font-size: 11px; font-weight: 400; }
+.admin-portal #guests-database .guest-edit-grid input { min-height: 46px; border: 1px solid #cbdccd; border-radius: 13px; padding: 10px 13px; }
+.admin-portal #guests-database #guest-edit-error:not([hidden]) { margin: 0 0 16px; padding: 10px 13px; border: 1px solid #edc9c3; border-radius: 12px; background: #fdf0ed; color: #963c35; font-size: 12px; }
+.admin-portal #guests-database .guest-edit-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px dashed #d3e2d4; }
+.admin-portal #guests-database .guest-edit-actions .guest-button { min-height: 43px; min-width: 120px; border-radius: 999px; }
+.admin-portal #guests-database .guest-person { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; min-width: 0; }
+.admin-portal #guests-database .guest-person .guest-avatar { flex: 0 0 44px; }
+.admin-portal #guests-database .guest-person strong { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.admin-portal #guests-database .guest-edit-grid label > .guest-edit-label { color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #guests-database .guest-edit-label small { color: #849588; font-size: 11px; font-weight: 400; white-space: nowrap; }
+.admin-portal .admin-topbar-actions { flex: 1 1 160px; }
+.admin-portal .admin-topbar:not(.admin-mobile-layout) .admin-horizontal-brand { flex: 1 1 160px; min-width: 0; }
+.admin-portal .admin-topbar:not(.admin-mobile-layout) .admin-horizontal-nav { flex: 0 1 auto; }
+.admin-portal .admin-topbar:not(.admin-mobile-layout) .admin-topbar-actions { flex: 1 1 160px; min-width: 140px; }
+.admin-portal .admin-horizontal-nav { scrollbar-width: none; }
+.admin-portal .admin-horizontal-nav::-webkit-scrollbar { display: none; }
+.admin-portal .admin-nav-toggle[hidden] { display: none !important; }
+.admin-portal .admin-topbar.admin-mobile-layout { top: 8px; width: calc(100% - 16px); max-width: none; margin-inline: 8px; padding: 12px; gap: 8px; border: 1px solid #ffffffa6; border-radius: 22px; background: rgba(248, 251, 247, .93); box-shadow: 0 12px 32px #1f3b2c22; }
+.admin-portal .admin-mobile-layout .admin-horizontal-brand { flex: 0 0 auto; }
+.admin-portal .admin-mobile-layout .admin-nav-toggle.d-lg-none { display: flex; margin-left: auto; border-radius: 14px; background: transparent; }
+.admin-portal .admin-mobile-layout .admin-nav-toggle[aria-expanded=true] { background: #f0f5ef; color: #1f3b2c; border-color: #cbd9cd; }
+.admin-portal .admin-mobile-layout .admin-horizontal-nav.collapse.show { display: flex; flex: 0 0 100%; width: 100%; flex-direction: column; align-items: stretch; gap: 3px; max-height: min(50dvh, 360px); padding: 0; overflow-y: auto; overflow-x: hidden; }
+.admin-portal .admin-mobile-layout .admin-horizontal-nav.collapsing { flex-basis: 100%; width: 100%; }
+.admin-portal .admin-mobile-layout .admin-horizontal-nav .admin-nav-link { justify-content: flex-start; flex: 0 0 auto; width: 100%; min-height: 42px; margin: 0; padding: 10px 15px; border-radius: 999px; text-align: left; }
+.admin-portal .admin-mobile-layout .admin-topbar-actions { display: flex; flex: 0 0 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin: 0; }
+.admin-portal .admin-mobile-layout .admin-horizontal-nav:not(.show) ~ .admin-topbar-actions { display: none; }
+.admin-portal .admin-mobile-layout .admin-global-search { flex: 1 0 100%; width: 100%; max-width: none; min-height: 40px; }
+.admin-portal .admin-mobile-layout .admin-account-menu { right: auto; left: 0; }
+.admin-portal .admin-account-menu .admin-account-footer .logout-form button:is(:hover, :focus-visible) { border-color: #edc4bf !important; background: #fbe8e6 !important; color: #ab3732 !important; }
+.admin-portal .admin-account-menu .admin-account-footer .logout-form button:is(:hover, :focus-visible) svg { color: #ab3732 !important; }
+.admin-portal #guests-database #guest-flag-dialog { width: min(540px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid #dce9dc; border-radius: 24px; }
+.admin-portal #guests-database .guest-flag-scroll { box-sizing: border-box; max-height: calc(100dvh - 42px); margin: 8px; padding: clamp(15px, 3vw, 27px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #guests-database .guest-flag-scroll::-webkit-scrollbar { width: 7px; }
+.admin-portal #guests-database .guest-flag-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #guests-database .guest-flag-person { display: flex; align-items: center; gap: 12px; margin: 20px 0; padding: 14px; border: 1px solid #e5ecdf; border-radius: 16px; background: #f7faf6; }
+.admin-portal #guests-database .guest-flag-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: #f9eacf; color: #906425; }
+.admin-portal #guests-database .guest-flag-icon svg { width: 20px; height: 20px; }
+.admin-portal #guests-database .guest-flag-person small, .admin-portal #guests-database .guest-flag-person strong { display: block; overflow-wrap: anywhere; }
+.admin-portal #guests-database .guest-flag-person small { color: #718276; font-size: 11px; }
+.admin-portal #guests-database .guest-flag-person strong { margin-top: 3px; color: #284c36; font-size: 14px; }
+.admin-portal #guests-database #guest-flag-reason-label { gap: 8px; color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #guests-database #guest-flag-reason-label[hidden] { display: none; }
+.admin-portal #guests-database #guest-flag-reason-label textarea { min-height: 110px; padding: 12px 14px; border: 1px solid #cbdccd; border-radius: 14px; line-height: 1.5; }
+.admin-portal #guests-database #guest-flag-error:not([hidden]) { margin: 14px 0 0; padding: 10px 13px; border: 1px solid #edc9c3; border-radius: 12px; background: #fdf0ed; color: #963c35; font-size: 12px; }
+.admin-portal #guests-database #guest-flag-form .guest-edit-actions { margin-top: 20px; }
+.admin-portal #guests-database #guest-flag-form .guest-flag-submit { border-color: #98651f; background: #98651f; color: #fff !important; }
+.admin-portal #guests-database #guest-flag-form .guest-flag-submit:hover:not(:disabled) { border-color: #794c14; background: #794c14; }
+
+.admin-portal dialog.admin-notifications { max-height: min(560px, calc(100dvh - var(--notification-top, 76px) - 12px)); background: #f8faf7; }
+.admin-portal .admin-notifications .notification-drawer-heading { padding: 20px 20px 0; background: #fff; }
+.admin-portal .admin-notifications .notification-eyebrow { color: #1f5138; font-size: 11px; }
+.admin-portal .admin-notifications h2 { margin: 0; color: #171d18; font: 700 28px/1.2 Gambetta, Georgia, serif; }
+.admin-portal .admin-notifications .notification-drawer-toolbar { gap: 8px; padding: 16px 20px 14px; background: #fff; }
+.admin-portal #admin-notification-summary { display: inline-flex; padding: 7px 11px; border-radius: 999px; background: #eef4ec; color: #2c5240; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.admin-portal .admin-notification-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.admin-portal .admin-notifications [data-notification-read-all], .admin-portal .admin-notifications [data-notification-delete-all] { padding: 7px 11px; border: 0; border-radius: 999px; background: #eef4ec; color: #2c5240; font-size: 12px; font-weight: 600; transition: transform .2s ease, background .2s ease, color .2s ease; }
+.admin-portal .admin-notifications [data-notification-delete-all] { background: #f9e4e1; color: #9c3d35; }
+.admin-portal .admin-notifications [data-notification-read-all]:hover:not(:disabled) { background: #1f3b2c; color: #fff; transform: scale(1.04); }
+.admin-portal .admin-notifications [data-notification-delete-all]:hover:not(:disabled) { background: #a94038; color: #fff; transform: scale(1.04); }
+.admin-portal #admin-notification-error:not([hidden]) { margin: 0; padding: 10px 20px; color: #a34d43; background: #fff; font-size: 12px; }
+.admin-portal .admin-notifications .notification-drawer-list { flex: 1 1 auto; padding: 16px; }
+.admin-portal .admin-notifications .notification-item { gap: 13px; margin-bottom: 10px; padding: 16px; border: 1px dashed #bfcfc1; border-radius: 16px; background: #fff; }
+.admin-portal .admin-notifications .notification-item.is-unread { border-color: #cbdcc9; background: #f0f6ee; }
+.admin-portal .admin-notifications .notification-item-icon { flex-basis: 44px; width: 44px; height: 44px; background: #1f3b2c; color: #fff; font-size: 23px; }
+.admin-portal .admin-notifications .notification-item-heading { align-items: flex-start; gap: 8px; }
+.admin-portal .admin-notifications .notification-item-heading h3 { color: #202721; font: 400 18px/1.25 Gambetta, Georgia, serif; }
+.admin-portal .admin-notifications .notification-state { flex-shrink: 0; padding: 4px 9px; font-size: 11px; }
+.admin-portal .admin-notifications .notification-item-content > p { margin: 8px 0 0; color: #66746a; font-size: 13px; line-height: 1.5; }
+.admin-portal .admin-notifications .notification-item-bottom { align-items: flex-start; flex-direction: column; gap: 10px; margin-top: 14px; }
+.admin-portal .admin-notifications .notification-item-actions :is(a, button) { padding: 7px 11px; font-size: 12px; }
+.admin-portal .admin-notifications .notification-item-actions a { border-color: #1f3b2c; background: #1f3b2c; color: #fff; }
+
+.admin-portal #inventory-database { padding-inline: clamp(16px, 2.2vw, 32px); }
+.admin-portal #inventory-database .inventory-page-heading { align-items: center; margin-bottom: 26px; }
+.admin-portal #inventory-database .inventory-page-heading .admin-page-intro { max-width: 55ch; margin-top: 10px; }
+.admin-portal #inventory-database .inv-button { min-height: 42px; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.admin-portal #inventory-database #inventory-status:empty { display: none; }
+.admin-portal #inventory-database #inventory-status:not(:empty) { padding: 12px 16px; border: 1px solid #dce9de; border-radius: 12px; background: #f0f6f0; color: #315c3e; }
+.admin-portal #inventory-database .inv-kpi { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; height: 100%; min-height: 150px; padding: 22px; border: 1px solid #dce8dd; border-radius: 22px; background: #fff; }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi { border-color: #1f3b2c; background: #1f3b2c; }
+.admin-portal #inventory-database .inv-kpi-info { display: flex; flex: 1 1 100px; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
+.admin-portal #inventory-database .inv-kpi-info span { display: inline-flex; padding: 6px 11px; border-radius: 999px; background: #eef5ed; color: #355b42; font-size: 12px; font-weight: 600; }
+.admin-portal #inventory-database .inv-kpi-info small { color: #6d8171; font-size: 12px; line-height: 1.45; }
+.admin-portal #inventory-database .inv-kpi-ring { position: relative; display: grid; flex: 0 0 86px; width: 86px; height: 86px; place-items: center; border-radius: 50%; background: conic-gradient(#56866a var(--ring-progress), #eaf2e9 0); }
+.admin-portal #inventory-database .inv-kpi-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.admin-portal #inventory-database .inv-kpi-ring strong { position: relative; color: #1f3b2c; font: 400 30px/1 Gambetta, Georgia, serif; }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi-info span { background: #ffffff26; color: #fff; }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi-info small { color: #d0e0d3; }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi-ring { background: conic-gradient(#aad1ab var(--ring-progress), #ffffff2b 0); }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi-ring::before { background: #1f3b2c; }
+.admin-portal #inventory-database #inventory-kpis > .col:first-child .inv-kpi-ring strong { color: #fff; }
+.admin-portal #inventory-database .inv-card { padding: clamp(18px, 3vw, 30px); border: 1px solid #dce8dd; border-radius: 24px; }
+.admin-portal #inventory-database .inv-heading { align-items: center; flex-wrap: wrap; gap: 16px; }
+.admin-portal #inventory-database .inv-heading h2 { margin-top: 8px; font-size: clamp(27px, 3vw, 34px); }
+.admin-portal #inventory-database .inv-heading .inv-muted { margin: 8px 0 0; }
+.admin-portal #inventory-database .inv-priority { margin: 20px 0 0; padding: 12px 15px; border: 1px solid #efddba; border-radius: 14px; background: #fff6e4; color: #805b21; font-size: 13px; }
+.admin-portal #inventory-database .inv-priority.is-clear { border-color: #dcebdc; background: #eff7ed; color: #426b4d; }
+.admin-portal #inventory-database .inv-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 18px; border: 1px solid #e2ece1; border-radius: 18px; background: #f7faf6; }
+.admin-portal #inventory-database .inv-filter-heading { display: flex; flex: 0 0 100%; align-items: center; gap: 8px; margin: 0 0 2px; color: #355b42; font-size: 13px; font-weight: 700; }
+.admin-portal #inventory-database .inv-filter-heading svg { width: 18px; height: 18px; }
+.admin-portal #inventory-database .inv-toolbar label { flex: 1 1 155px; min-width: min(100%, 150px); color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #inventory-database .inv-toolbar :is(input, select) { width: 100%; min-height: 46px; border: 1px solid #cbdccd; border-radius: 14px; background-color: #fff; color: #1f3b2c; }
+.admin-portal #inventory-database .inv-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #e1ebe1; border-radius: 16px; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #inventory-database .inv-scroll::-webkit-scrollbar { height: 8px; }
+.admin-portal #inventory-database .inv-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #inventory-database .inv-scroll table { width: 100%; min-width: 850px; border-collapse: collapse; }
+.admin-portal #inventory-database #inventory-ledger-table table { min-width: 1040px; }
+.admin-portal #inventory-database .inv-scroll th { padding: 15px; background: #f1f6ef; color: #57705e; font-size: 11px; text-align: center; white-space: nowrap; }
+.admin-portal #inventory-database .inv-scroll td { padding: 16px 14px; border-bottom: 1px solid #edf2ec; vertical-align: middle; }
+.admin-portal #inventory-database .inv-scroll tbody tr:last-child td { border-bottom: 0; }
+.admin-portal #inventory-database .inv-scroll tbody tr:hover td { background: #f9fbf8; }
+.admin-portal #inventory-database .inv-scroll td small { display: block; margin-top: 4px; color: #859589; font-size: 11px; }
+.admin-portal #inventory-database .inv-pill { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: #eaf4e9; color: #315b41; white-space: nowrap; }
+.admin-portal #inventory-database .inv-pill.amber { background: #fff1d4; color: #8b601f; }
+.admin-portal #inventory-database .inv-pill.inactive { background: #fbe6e5; color: #a83832; }
+.admin-portal #inventory-database #inventory-ledger-table th { text-align: center; }
+.admin-portal #inventory-database #inventory-ledger-table td { text-align: center; line-height: 1.5; }
+.admin-portal #inventory-database #inventory-ledger-table td:nth-child(5) { text-align: center; }
+.admin-portal #inventory-database #inventory-ledger-table td:nth-child(3), .admin-portal #inventory-database #inventory-ledger-table td:nth-child(4) { text-align: center; }
+.admin-portal #inventory-database #inventory-ledger-table td:nth-child(3) .inv-pill, .admin-portal #inventory-database #inventory-ledger-table td:nth-child(4) .inv-pill { display: inline-flex; align-items: center; justify-content: center; width: max-content; max-width: 100%; margin-inline: auto; text-align: center; }
+.admin-portal #inventory-database #inventory-ledger-table td:nth-child(2), .admin-portal #inventory-database #inventory-ledger-table td:nth-child(6) { text-align: left; }
+.admin-portal #inventory-database #inventory-ledger-table td:nth-child(6) { min-width: 190px; overflow-wrap: anywhere; }
+.admin-portal #inventory-database .inv-pill.ledger-date { background: #f1f6ef; color: #536e5a; }
+.admin-portal #inventory-database .inv-pill.ledger-quantity { min-width: 45px; justify-content: center; background: #edf5eb; font-weight: 600; }
+.admin-portal #inventory-database .inv-pill.ledger-restock { background: #e3f2e5; color: #326a43; }
+.admin-portal #inventory-database .inv-pill.ledger-return { background: #e4f1f6; color: #326782; }
+.admin-portal #inventory-database .inv-pill.ledger-empty { background: #f0f2ef; color: #738177; }
+.admin-portal #inventory-database .inv-row-actions { display: flex; flex-wrap: wrap; gap: 7px; min-width: 190px; }
+.admin-portal #inventory-database .inv-row-actions .inv-button { min-height: 34px; padding: 7px 11px; }
+.admin-portal #inventory-database .inv-addon-card { display: flex; height: 100%; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid #dce9dd; border-radius: 18px; background: #f9fcf8; }
+.admin-portal #inventory-database .inv-addon-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.admin-portal #inventory-database .inv-addon-heading h3 { margin: 0; color: #1f3b2c; font: 400 21px/1.25 Gambetta, Georgia, serif; overflow-wrap: anywhere; }
+.admin-portal #inventory-database .inv-addon-card > small { color: #809184; font-size: 11px; }
+.admin-portal #inventory-database .inv-addon-price { display: inline-flex; align-self: flex-start; padding: 7px 12px; border-radius: 999px; background: #eaf3e9; color: #315b41; }
+.admin-portal #inventory-database .inv-addon-card p { margin: 0; color: #6b8070; font-size: 12px; overflow-wrap: anywhere; }
+.admin-portal #inventory-database .inv-addon-card .inv-row-actions { margin-top: auto; padding-top: 12px; border-top: 1px dashed #d8e6d8; }
+.admin-portal #inventory-database .inv-pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; color: #6a7d70; font-size: 12px; }
+.admin-portal #inventory-database .inv-pagination { justify-content: center; gap: 10px; padding-top: 18px; border-top: 1px dashed #dce8dd; }
+.admin-portal #inventory-database .inv-pagination .inv-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 105px; min-height: 40px; padding: 9px 14px; border: 1px solid #d6e5d7; border-radius: 999px; background: #fff; color: #315b41; }
+.admin-portal #inventory-database .inv-pagination .inv-button:hover:not(:disabled) { border-color: #82a38a; background: #eaf4e9; color: #1f3b2c; }
+.admin-portal #inventory-database .inv-pagination .inv-button:disabled { opacity: .45; cursor: not-allowed; }
+.admin-portal #inventory-database #inventory-previous::before { content: '←'; font-size: 16px; line-height: 1; }
+.admin-portal #inventory-database #inventory-next::after { content: '→'; font-size: 16px; line-height: 1; }
+.admin-portal #inventory-database #inventory-page { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 15px; border-radius: 999px; background: #1f3b2c; color: #fff; font-weight: 600; white-space: nowrap; }
+.admin-portal #inventory-database #inventory-dialog { width: min(650px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid #dce9dc; border-radius: 24px; }
+.admin-portal #inventory-database #inventory-dialog::backdrop { background: #142f2355; backdrop-filter: blur(4px); }
+.admin-portal #inventory-database .inventory-dialog-scroll { box-sizing: border-box; max-height: calc(100dvh - 42px); margin: 8px; padding: clamp(15px, 3vw, 27px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #inventory-database .inv-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 18px; border-bottom: 1px dashed #d3e2d4; }
+.admin-portal #inventory-database .inv-dialog-header h2 { margin: 8px 0 0; font: 400 clamp(26px, 3vw, 34px)/1.2 Gambetta, Georgia, serif; overflow-wrap: anywhere; }
+.admin-portal #inventory-database .inv-dialog-close { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #dce9dc; border-radius: 50%; background: #f2f7f0; color: #315b41; font-size: 23px; cursor: pointer; }
+.admin-portal #inventory-database .inv-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 22px 0; }
+.admin-portal #inventory-database .inv-form-grid label { min-width: 0; color: #375b43; font-size: 12px; font-weight: 600; }
+.admin-portal #inventory-database .inv-form-grid :is(input:not([type=checkbox]), select) { width: 100%; min-height: 46px; border: 1px solid #cbdccd; border-radius: 13px; }
+.admin-portal #inventory-database .inv-form-grid label:has(input[type=checkbox]) { flex-direction: row; align-items: center; gap: 10px; padding: 13px; border-radius: 13px; background: #f1f7ef; }
+.admin-portal #inventory-database .inv-form-grid input[type=checkbox] { width: 18px; height: 18px; accent-color: #315e42; }
+.admin-portal #inventory-database .inv-form-grid .inv-checkbox-field { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 12px 15px; border: 1px solid #d8e7d9; border-radius: 13px; background: #f1f7ef; cursor: pointer; }
+.admin-portal #inventory-database .inv-form-grid .inv-checkbox-field input[type=checkbox] { flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: #315e42; cursor: pointer; }
+.admin-portal #inventory-database .inv-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.admin-portal #inventory-database .inv-linked-addon { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.admin-portal #inventory-database .inv-linked-addon small { display: inline; margin: 0; }
+.admin-portal #inventory-database .inv-pill.addon { margin-left: 8px; padding: 4px 9px; background: #e6f1e7; color: #315b41; font-size: 11px; font-weight: 600; }
+.admin-portal #inventory-database .inv-linked-addon .inv-pill.addon { margin-left: 0; }
+.admin-portal #inventory-database .inv-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px dashed #d3e2d4; }
+.admin-portal #inventory-database .inv-dialog-actions .inv-button { min-width: 110px; }
+.admin-portal #inventory-database #inventory-error:not(:empty) { margin: 0 0 16px; padding: 10px 13px; border: 1px solid #edc9c3; border-radius: 12px; background: #fdf0ed; color: #963c35; font-size: 12px; }
+.admin-portal #inventory-database .inv-card { box-shadow: 0 10px 30px #1f3b2c08; }
+.admin-portal #inventory-database .inv-heading h2 em { color: #426e51; font-weight: 400; }
+.admin-portal #inventory-database .inv-priority { display: flex; align-items: center; gap: 10px; line-height: 1.5; }
+.admin-portal #inventory-database .inv-priority::before { content: '!'; display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #f7e6bd; color: #875c1c; font-weight: 700; }
+.admin-portal #inventory-database .inv-priority.is-clear::before { content: '✓'; background: #dbeedb; color: #38664a; }
+.admin-portal #inventory-database .inv-toolbar { position: relative; margin: 20px 0; gap: 14px; }
+.admin-portal #inventory-database .inv-toolbar label { gap: 8px; }
+.admin-portal #inventory-database .inv-search-wrap { position: relative; display: block; width: 100%; }
+.admin-portal #inventory-database .inv-search-wrap svg { position: absolute; top: 50%; left: 15px; width: 17px; height: 17px; color: #64816b; transform: translateY(-50%); pointer-events: none; }
+.admin-portal #inventory-database .inv-search-wrap input { padding-left: 42px; }
+.admin-portal #inventory-database .inv-filter-dropdown { position: relative; width: 100%; min-width: 0; }
+.admin-portal #inventory-database .inv-filter-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 10px 15px; border: 1px solid #cbdccd; border-radius: 14px; background: #fff; color: #1f3b2c; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-portal #inventory-database .inv-filter-trigger:hover, .admin-portal #inventory-database .inv-filter-trigger[aria-expanded=true] { border-color: #739a7d !important; background: #fff !important; color: #1f3b2c !important; }
+.admin-portal #inventory-database .inv-filter-chevron { flex: 0 0 8px; width: 8px; height: 8px; margin: 0 3px 4px 0; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); transition: transform .2s ease; }
+.admin-portal #inventory-database .inv-filter-trigger[aria-expanded=true] .inv-filter-chevron { margin-top: 5px; transform: rotate(225deg); }
+.admin-portal #inventory-database .inv-filter-menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; left: 0; max-height: min(250px, 45dvh); padding: 6px; overflow-y: auto; border: 1px solid #d7e5d8; border-radius: 15px; background: #fff; box-shadow: 0 12px 30px #1f3b2c1f; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #inventory-database .inv-filter-menu[hidden] { display: none; }
+.admin-portal #inventory-database .inv-form-grid select[hidden] { display: none; }
+.admin-portal #inventory-database .inv-filter-menu.opens-up { top: auto; bottom: calc(100% + 6px); }
+.admin-portal #inventory-database .inv-filter-menu::-webkit-scrollbar { width: 6px; }
+.admin-portal #inventory-database .inv-filter-menu::-webkit-scrollbar-track { margin: 8px 0; border-radius: 999px; background: #eef4ec; }
+.admin-portal #inventory-database .inv-filter-menu::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }
+.admin-portal #inventory-database .inv-filter-menu button { display: block; width: 100%; padding: 9px 11px; border: 0; border-radius: 10px; background: transparent; color: #31533d; font-size: 12px; text-align: left; cursor: pointer; }
+.admin-portal #inventory-database .inv-filter-menu button:is(:hover, :focus-visible) { background: #eef5ed !important; color: #1f3b2c !important; }
+.admin-portal #inventory-database .inv-filter-menu button[aria-selected=true] { background: #1f3b2c !important; color: #fff !important; }
+.admin-portal #inventory-database #inventory-filters > .inv-button { min-height: 46px; padding: 10px 18px; }
+.admin-portal #inventory-database .inv-date-field { position: relative; width: 100%; min-width: 0; }
+.admin-portal #inventory-database .inv-date-field input[hidden], .admin-portal #inventory-database .inv-date-calendar[hidden] { display: none; }
+.admin-portal #inventory-database .inv-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 10px 15px; border: 1px solid #cbdccd; border-radius: 14px; background: #fff; color: #1f3b2c; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-portal #inventory-database .inv-date-trigger svg { flex: 0 0 18px; width: 18px; height: 18px; }
+.admin-portal #inventory-database .inv-date-trigger:is(:hover, [aria-expanded=true]) { border-color: #739a7d; background: #fff; color: #1f3b2c; }
+.admin-portal #inventory-database .inv-date-calendar { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(310px, calc(100vw - 48px)); padding: 14px; border: 1px solid #d7e7d9; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px #1f3b2c29; }
+.admin-portal #inventory-database .inv-date-calendar.align-right { right: 0; left: auto; }
+.admin-portal #inventory-database .inv-date-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
+.admin-portal #inventory-database .inv-date-header strong { padding: 7px 10px; border-radius: 999px; background: #edf5eb; color: #264b34; font-size: 12px; }
+.admin-portal #inventory-database .inv-date-header button { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 1px solid #d9e8da; border-radius: 50%; background: #fff; color: #315b41; font-size: 22px; line-height: 1; cursor: pointer; }
+.admin-portal #inventory-database .inv-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+.admin-portal #inventory-database .inv-date-grid span { padding: 6px 0; color: #67816b; font-size: 10px; }
+.admin-portal #inventory-database .inv-date-grid button { min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #1f3b2c; font-size: 12px; cursor: pointer; }
+.admin-portal #inventory-database .inv-date-grid button:hover { background: #eaf3e8; color: #1f3b2c; }
+.admin-portal #inventory-database .inv-date-grid button.is-selected { background: #1f3b2c; color: #fff; }
+.admin-portal #inventory-database :is(.inv-date-trigger, .inv-date-calendar button):focus-visible { outline: 2px solid #84a98c; outline-offset: 2px; }
+.admin-portal #inventory-database :is(.inv-filter-trigger, .inv-filter-menu button):focus-visible { outline: 2px solid #84a98c; outline-offset: 2px; }
+.admin-portal #inventory-database .inv-scroll table { table-layout: auto; }
+.admin-portal #inventory-database .inv-scroll th { letter-spacing: .055em; }
+.admin-portal #inventory-database #inventory-catalog-table td:nth-child(2), .admin-portal #inventory-database #inventory-catalog-table td:nth-child(3), .admin-portal #inventory-database #inventory-catalog-table td:nth-child(4), .admin-portal #inventory-database #inventory-catalog-table td:nth-child(5) { text-align: center; }
+.admin-portal #inventory-database .inv-item-identity { display: flex; align-items: center; flex-wrap: nowrap; gap: 11px; min-width: 190px; }
+.admin-portal #inventory-database .inv-item-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid #d5e5d6; border-radius: 14px; background: #edf5eb; color: #315b41; font: 500 18px/1 Gambetta, Georgia, serif; }
+.admin-portal #inventory-database .inv-item-info { min-width: 0; overflow-wrap: anywhere; }
+.admin-portal #inventory-database .inv-item-info strong { color: #1f3b2c; font-size: 13px; }
+.admin-portal #inventory-database .inv-item-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.admin-portal #inventory-database .inv-item-name-line .inv-pill.addon { margin-left: 0; }
+.admin-portal #inventory-database #inventory-catalog-table td:nth-child(6) { text-align: center; }
+.admin-portal #inventory-database .inv-pill.category { border: 1px solid #dfebdf; background: #f8fbf7; color: #506e58; }
+.admin-portal #inventory-database .inv-stock-value { display: inline-flex; align-items: center; justify-content: center; width: max-content; max-width: 100%; margin-inline: auto; padding: 6px 11px; border-radius: 999px; background: #edf5eb; color: #315b41; font-size: 12px; text-align: center; white-space: nowrap; }
+.admin-portal #inventory-database .inv-row-actions { align-items: center; justify-content: center; }
+.admin-portal #inventory-database #inventory-catalog-table td:last-child { text-align: center; }
+.admin-portal #inventory-database #inventory-catalog-table .inv-row-actions { width: 100%; margin-inline: auto; justify-content: center; }
+.admin-portal #inventory-database .inv-addon-card { background: #fff; box-shadow: 0 8px 24px #1f3b2c08; transition: transform .2s ease, box-shadow .2s ease; }
+.admin-portal #inventory-database .inv-addon-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px #1f3b2c12; }
+.admin-portal #inventory-database .inv-addon-card .inv-row-actions { justify-content: center; min-width: 0; }
+.admin-portal #inventory-database .inventory-dialog-scroll::-webkit-scrollbar { width: 7px; }
+.admin-portal #inventory-database .inventory-dialog-scroll::-webkit-scrollbar-track { margin: 12px 0; border-radius: 999px; background: #eef4ec; }
+.admin-portal #inventory-database .inventory-dialog-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: #789681; }

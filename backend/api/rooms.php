@@ -3,10 +3,35 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
 require_once __DIR__ . '/../helpers/public_rooms.php';
+require_once __DIR__ . '/../helpers/image_upload.php';
+function room_affected_reservations(PDO $db, int $actorId, int $roomId): array
+{
+    $stmt = $db->prepare('SELECT room_number FROM casanect.fn_get_rooms(CAST(? AS bigint), false) WHERE room_id = CAST(? AS integer)');
+    $stmt->execute([$actorId, $roomId]);
+    $number = $stmt->fetchColumn();
+    if ($number === false) throw new DomainException('Room not found.');
+    $stmt = $db->prepare('SELECT reservation_id, booking_reference, guest_name, room_number, status, scheduled_start, scheduled_end FROM casanect.fn_get_reservations(CAST(? AS bigint), NULL::text, NULL::text, NULL::date, NULL::date, 200, CAST(? AS integer))');
+    $affected = []; $offset = 0;
+    do {
+        $stmt->execute([$actorId, $offset]);
+        $page = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($page as $booking) {
+            if ((string) $booking['room_number'] !== (string) $number) continue;
+            if (in_array($booking['status'], ['Checked-In', 'To Be Reviewed'], true) || (in_array($booking['status'], ['Pending', 'Confirmed'], true) && new DateTimeImmutable($booking['scheduled_end']) > new DateTimeImmutable('now'))) $affected[] = $booking;
+        }
+        $offset += count($page);
+    } while (count($page) === 200);
+    return $affected;
+}
 api_start();
 $actor = api_actor(['staff', 'manager', 'owner', 'super_admin']);
 try {
     $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'affected') {
+        $id = api_id($_GET['room_id'] ?? null);
+        $affected = with_database_role($actor['role_name'], fn(PDO $db) => room_affected_reservations($db, (int) $actor['user_id'], $id));
+        api_response(200, ['reservations' => $affected]);
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list') {
         $data = with_database_role($actor['role_name'], function (PDO $db) use ($actor) {
             $stmt = $db->prepare('SELECT r.*, array_to_json(r.photos) AS photos, array_to_json(r.amenities) AS amenities FROM casanect.fn_get_rooms(CAST(? AS bigint), false) r');
@@ -35,9 +60,28 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'history') {
         $id = api_id($_GET['room_id'] ?? null);
         $rows = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id) {
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_room_status_history(CAST(? AS bigint), CAST(? AS integer), 100)');
-            $stmt->execute([$actor['user_id'], $id]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $db->exec('RESET ROLE');
+            $stmt = $db->prepare("SELECT h.history_id, r.room_number, h.old_status, h.new_status, h.reason, h.checklist, u.first_name || ' ' || u.last_name AS changed_by_name, h.changed_at FROM casanect.room_status_history h JOIN casanect.rooms r ON r.room_id = h.room_id LEFT JOIN casanect.users u ON u.user_id = h.changed_by WHERE h.room_id = CAST(? AS integer) ORDER BY h.changed_at DESC, h.history_id DESC");
+            $stmt->execute([$id]);
+            $history = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $db->exec('SET LOCAL ROLE casanect_' . $actor['role_name']);
+            if (in_array($actor['role_name'], ['owner', 'super_admin'], true)) {
+                $before = null;
+                do {
+                    $audit = $db->prepare("SELECT audit_id, old_data, new_data, occurred_at FROM casanect.fn_get_audit_logs(CAST(? AS bigint), 'rooms', CAST(? AS text), NULL::bigint, CAST(? AS bigint), 500)");
+                    $audit->execute([$actor['user_id'], (string) $id, $before]);
+                    $page = $audit->fetchAll(PDO::FETCH_ASSOC);
+                    foreach ($page as $entry) {
+                        $old = json_decode((string) $entry['old_data'], true);
+                        $new = json_decode((string) $entry['new_data'], true);
+                        if (!is_array($old) || !is_array($new) || !array_key_exists('is_active', $old) || !array_key_exists('is_active', $new) || $old['is_active'] === $new['is_active']) continue;
+                        $history[] = ['old_status' => $old['is_active'] ? 'Active' : 'Inactive', 'new_status' => $new['is_active'] ? 'Active' : 'Inactive', 'changed_at' => $entry['occurred_at'], 'reason' => null, 'changed_by_name' => null];
+                    }
+                    if ($page) $before = end($page)['audit_id'];
+                } while (count($page) === 500);
+                usort($history, static fn(array $a, array $b): int => strcmp($b['changed_at'], $a['changed_at']));
+            }
+            return $history;
         });
         api_response(200, ['history' => $rows]);
     }
@@ -49,6 +93,8 @@ try {
         if (!in_array($status, ['Available', 'For Cleaning', 'Out of Service'], true)) throw new InvalidArgumentException('Choose a valid room status.');
         $reason = api_string($_POST['reason'] ?? '', 'status reason', 1000, $status === 'Out of Service');
         with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $status, $reason): void {
+            $db->query('SELECT pg_advisory_xact_lock(1512419201)');
+            if ($status === 'Out of Service' && room_affected_reservations($db, (int) $actor['user_id'], $id)) throw new DomainException('Resolve the affected reservations before marking this room Out of Service.');
             $stmt = $db->prepare('CALL casanect.sp_update_room_status(CAST(? AS bigint), CAST(? AS integer), CAST(? AS text), CAST(? AS text))');
             $stmt->execute([$actor['user_id'], $id, $status, $reason]);
         });
@@ -69,24 +115,76 @@ try {
         api_response(200, ['message' => 'Cleaning completed; room is available.']);
     }
     if (!in_array($actor['role_name'], ['manager', 'owner', 'super_admin'], true)) api_response(403, ['message' => 'Manager access is required.']);
+    if ($action === 'set_active') {
+        $id = api_id($_POST['room_id'] ?? null);
+        $active = api_bool($_POST['is_active'] ?? null);
+        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $active): void {
+            $db->query('SELECT pg_advisory_xact_lock(1512419201)');
+            $stmt = $db->prepare('SELECT room_number, room_type_id, description, status, is_active, is_featured, array_to_json(photos) AS photos FROM casanect.fn_get_rooms(CAST(? AS bigint), false) WHERE room_id = CAST(? AS integer)');
+            $stmt->execute([$actor['user_id'], $id]);
+            $room = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$room) throw new DomainException('Room not found.');
+            $currentlyActive = in_array($room['is_active'], [true, 1, '1', 't', 'true'], true);
+            if ($currentlyActive === $active) return;
+            $featured = in_array($room['is_featured'], [true, 1, '1', 't', 'true'], true);
+            if (!$active) {
+                if ($room['status'] === 'Occupied') throw new DomainException('This room is occupied. Complete the stay before marking it inactive.');
+                if (room_affected_reservations($db, (int) $actor['user_id'], $id)) throw new DomainException('Resolve the affected reservations before marking this room inactive.');
+            } elseif ($featured) {
+                $catalog = public_room_catalog($db);
+                $count = count(array_filter($catalog, static fn(array $item) => (int) $item['room_id'] !== $id && in_array($item['is_featured'], [true, 1, '1', 't', 'true'], true)));
+                if ($count >= 5) throw new DomainException('Featured Rooms is full. Unfeature another room before reactivating this featured room.');
+            }
+            $photos = json_decode((string) $room['photos'], true) ?: [];
+            $stmt = $db->prepare('CALL casanect.sp_update_room(CAST(? AS bigint), CAST(? AS integer), CAST(? AS text), CAST(? AS integer), CAST(? AS text), CAST(? AS text[]), CAST(? AS boolean), CAST(? AS boolean))');
+            $stmt->execute([$actor['user_id'], $id, $room['room_number'], $room['room_type_id'], $room['description'], api_text_array($photos), $featured ? 'true' : 'false', $active ? 'true' : 'false']);
+        });
+        api_response(200, ['message' => $active ? 'Room marked as active.' : 'Room marked as inactive.']);
+    }
     if ($action === 'create' || $action === 'update') {
         $number = api_string($_POST['room_number'] ?? '', 'room number', 30);
         $type = api_id($_POST['room_type_id'] ?? null);
-        $description = api_string($_POST['description'] ?? '', 'description', 1000, false);
         $featured = api_bool($_POST['is_featured'] ?? 'false');
-        $photos = array_values(array_filter(array_map('trim', explode("\n", api_string($_POST['photos'] ?? '', 'photos', 4000, false) ?? '')), 'strlen'));
-        if (count($photos) > 20) throw new InvalidArgumentException('Enter at most 20 photo paths.');
         $id = $action === 'update' ? api_id($_POST['room_id'] ?? null) : null;
-        $active = $action === 'update' ? api_bool($_POST['is_active'] ?? null) : true;
-        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $action, $id, $number, $type, $description, $photos, $featured, $active): void {
-            if ($action === 'create') {
-                $stmt = $db->prepare('CALL casanect.sp_create_room(CAST(? AS bigint), CAST(? AS text), CAST(? AS integer), CAST(? AS text), CAST(? AS text[]), CAST(? AS boolean), NULL::integer)');
-                $stmt->execute([$actor['user_id'], $number, $type, $description, api_text_array($photos), $featured ? 'true' : 'false']);
-            } else {
-                $stmt = $db->prepare('CALL casanect.sp_update_room(CAST(? AS bigint), CAST(? AS integer), CAST(? AS text), CAST(? AS integer), CAST(? AS text), CAST(? AS text[]), CAST(? AS boolean), CAST(? AS boolean))');
-                $stmt->execute([$actor['user_id'], $id, $number, $type, $description, api_text_array($photos), $featured ? 'true' : 'false', $active ? 'true' : 'false']);
-            }
-        });
+        $file = $_FILES['photo'] ?? null;
+        $extension = $file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? image_upload_extension($file) : null;
+        $storedPath = null;
+        try {
+            with_database_role($actor['role_name'], function (PDO $db) use ($actor, $action, $id, $number, $type, $featured, $file, $extension, &$storedPath): void {
+                $db->query('SELECT pg_advisory_xact_lock(1512419201)');
+                $description = null; $photos = []; $active = true;
+                if ($action === 'update') {
+                    $stmt = $db->prepare('SELECT description, is_active, is_featured, array_to_json(photos) AS photos FROM casanect.fn_get_rooms(CAST(? AS bigint), false) WHERE room_id = CAST(? AS integer)');
+                    $stmt->execute([$actor['user_id'], $id]);
+                    $current = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$current) throw new DomainException('Room not found.');
+                    $description = $current['description'];
+                    $photos = json_decode((string) $current['photos'], true) ?: [];
+                    $active = in_array($current['is_active'], [true, 1, '1', 't', 'true'], true);
+                }
+                if ($featured && !$active) throw new DomainException('Only active rooms can be featured.');
+                if ($featured) {
+                    $catalog = public_room_catalog($db);
+                    $count = count(array_filter($catalog, static fn(array $room) => (int) $room['room_id'] !== $id && in_array($room['is_featured'], [true, 1, '1', 't', 'true'], true)));
+                    if ($count >= 5) throw new DomainException('Featured Rooms is full. Unfeature a room before adding another.');
+                }
+                if ($extension !== null) {
+                    if (count($photos) >= 20) throw new DomainException('This room already has the maximum of 20 photos.');
+                    $uploaded = image_upload_store_room($file, $extension); $storedPath = $uploaded['path'];
+                    array_unshift($photos, $uploaded['url']);
+                }
+                if ($action === 'create') {
+                    $stmt = $db->prepare('CALL casanect.sp_create_room(CAST(? AS bigint), CAST(? AS text), CAST(? AS integer), CAST(? AS text), CAST(? AS text[]), CAST(? AS boolean), NULL::integer)');
+                    $stmt->execute([$actor['user_id'], $number, $type, $description, api_text_array($photos), $featured ? 'true' : 'false']);
+                } else {
+                    $stmt = $db->prepare('CALL casanect.sp_update_room(CAST(? AS bigint), CAST(? AS integer), CAST(? AS text), CAST(? AS integer), CAST(? AS text), CAST(? AS text[]), CAST(? AS boolean), CAST(? AS boolean))');
+                    $stmt->execute([$actor['user_id'], $id, $number, $type, $description, api_text_array($photos), $featured ? 'true' : 'false', $active ? 'true' : 'false']);
+                }
+            });
+        } catch (Throwable $error) {
+            if ($storedPath && is_file($storedPath)) unlink($storedPath);
+            throw $error;
+        }
         api_response(200, ['message' => $action === 'create' ? 'Room created.' : 'Room updated.']);
     }
     if ($action === 'type') {

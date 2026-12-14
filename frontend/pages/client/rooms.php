@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../../backend/helpers/public_rooms.php';
 start_app_session();
 try {
   $catalog = with_database_role('guest', 'public_room_catalog');
+  $catalog = array_values(array_filter($catalog, static fn(array $room): bool => trim((string) $room['room_number']) !== '405'));
 } catch (Throwable $error) {
   error_log('Room catalog failed: ' . $error->getMessage());
   http_response_code(503);

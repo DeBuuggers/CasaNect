@@ -1,6 +1,7 @@
 (() => {
   const root = document.getElementById('rooms-database'), status = document.getElementById('rooms-db-status');
   const list = document.getElementById('rooms-db-list'), typesList = document.getElementById('room-types-list');
+  const inactiveList = document.getElementById('rooms-inactive-list');
   const dialog = document.getElementById('room-db-dialog'), form = document.getElementById('room-db-form'), fields = document.getElementById('room-db-fields');
   const filters = document.getElementById('room-live-filters');
   const empty = document.getElementById('room-live-empty');
@@ -43,7 +44,7 @@
   document.addEventListener('click', event => { if (!event.target.closest('.room-filter-dropdown')) filterDropdowns.forEach(dropdown => dropdown.close()); });
   const button = (label, action) => { const node = document.createElement('button'); node.type = 'button'; node.className = 'room-button secondary'; node.textContent = label; node.addEventListener('click', action); return node; };
   async function request(url, options) { const response = await fetch(url, options); const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Room request failed.'); return result; }
-  async function save(action, values) { const data = new FormData(); data.set('action', action); data.set('csrf', root.dataset.csrf); Object.entries(values).forEach(([key,value]) => data.set(key, String(value))); return request('../../../backend/api/rooms.php', { method: 'POST', body: data }); }
+  async function save(action, values) { const data = new FormData(); data.set('action', action); data.set('csrf', root.dataset.csrf); Object.entries(values).forEach(([key,value]) => { if (value instanceof File) data.set(key, value); else if (value != null) data.set(key, String(value)); }); return request('../../../backend/api/rooms.php', { method: 'POST', body: data }); }
   function field(label, name, value = '', type = 'text') {
     const wrap = document.createElement('label'); wrap.textContent = label;
     const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
@@ -57,12 +58,31 @@
     form.onsubmit = async event => { event.preventDefault(); const submitButton = form.querySelector('[type="submit"]'); submitButton.disabled = true; try { const message = await submit(); dialog.close(); await load(); status.textContent = message.message; } catch (error) { document.getElementById('room-db-error').textContent = error.message; } finally { submitButton.disabled = false; } };
   }
   function editRoom(room) {
-    begin(room ? 'Edit room' : 'Create room', () => save(room ? 'update' : 'create', { room_id: room?.room_id || '', room_number: form.elements.room_number.value, room_type_id: form.elements.room_type_id.value, description: form.elements.description.value, photos: form.elements.photos.value, is_featured: form.elements.is_featured.checked, is_active: form.elements.is_active?.checked ?? true }));
-    field('Room number', 'room_number', room?.room_number || '').required = true;
-    const label = document.createElement('label'); label.textContent = 'Room type'; const select = document.createElement('select'); select.name = 'room_type_id'; select.className = 'form-control';
+    begin(room ? 'Edit Room' : 'Create Room', () => {
+      if (!form.elements.room_type_id.value) throw new Error('Please select a room type.');
+      const photo = form.elements.photo.files[0];
+      if (photo && (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) || !photo.size || photo.size > 5 * 1024 * 1024)) throw new Error('Choose a JPEG, PNG, or WebP image up to 5 MB.');
+      return save(room ? 'update' : 'create', { room_id: room?.room_id || '', room_number: form.elements.room_number.value, room_type_id: form.elements.room_type_id.value, photo, is_featured: form.elements.is_featured.checked });
+    });
+    dialog.dataset.mode = 'room';
+    field('Room Number', 'room_number', room?.room_number || '').required = true;
+    const label = document.createElement('label'); label.textContent = 'Room Type'; const select = document.createElement('select'); select.name = 'room_type_id'; select.className = 'form-control';
     types.filter(type => type.is_active || String(type.room_type_id) === String(room?.room_type_id)).forEach(type => { const option = document.createElement('option'); option.value = type.room_type_id; option.textContent = `${type.type_name}${type.is_active ? '' : ' (inactive)'}`; option.selected = String(type.room_type_id) === String(room?.room_type_id); select.append(option); }); select.required = true; label.append(select); fields.append(label);
-    field('Description', 'description', room?.description || '', 'textarea'); field('Photo paths, one per line', 'photos', (room?.photos || []).join('\n'), 'textarea');
-    field('Prefer for homepage', 'is_featured', room?.is_featured || false, 'checkbox'); if (room) field('Active', 'is_active', room.is_active, 'checkbox');
+    const dropdown = document.createElement('div'); dropdown.className = 'room-filter-dropdown room-edit-dropdown';
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'room-filter-trigger'; trigger.setAttribute('aria-label', 'Room Type'); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+    const selected = document.createElement('span'), arrow = document.createElement('span'); arrow.className = 'room-filter-chevron'; arrow.setAttribute('aria-hidden', 'true'); trigger.append(selected, arrow);
+    const menu = document.createElement('div'); menu.className = 'room-filter-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true; dropdown.append(trigger, menu); select.after(dropdown); select.hidden = true; select.required = false;
+    const closeMenu = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const renderMenu = () => { selected.textContent = select.selectedOptions[0]?.textContent || 'Select Room Type'; menu.replaceChildren(); [...select.options].forEach(option => { const item = document.createElement('button'); item.type = 'button'; item.setAttribute('role', 'option'); item.setAttribute('aria-selected', String(option.selected)); item.textContent = option.textContent; item.addEventListener('click', () => { select.value = option.value; renderMenu(); closeMenu(); trigger.focus(); }); menu.append(item); }); };
+    trigger.addEventListener('click', () => { const opening = menu.hidden; if (opening) { renderMenu(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); } else closeMenu(); });
+    dropdown.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); event.stopPropagation(); closeMenu(); trigger.focus(); } if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); if (menu.hidden) { renderMenu(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); } const items = [...menu.querySelectorAll('button')], current = items.indexOf(document.activeElement); if (items.length) items[(current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); } });
+    renderMenu();
+    const photoLabel = document.createElement('label'); photoLabel.className = 'room-photo-upload'; photoLabel.append(document.createTextNode('Room Photo'));
+    const photo = document.createElement('input'); photo.type = 'file'; photo.name = 'photo'; photo.accept = 'image/jpeg,image/png,image/webp'; photo.className = 'form-control'; photoLabel.append(photo);
+    const hint = document.createElement('small'); hint.textContent = room ? 'Optional · A new image becomes the cover photo. JPEG, PNG, or WebP, up to 5 MB.' : 'JPEG, PNG, or WebP, up to 5 MB.'; photoLabel.append(hint); fields.append(photoLabel);
+    const featureLabel = document.createElement('label'); featureLabel.className = 'room-feature-control';
+    const featured = document.createElement('input'); featured.type = 'checkbox'; featured.name = 'is_featured'; featured.checked = Boolean(room?.is_featured);
+    const featureText = document.createElement('span'), featureTitle = document.createElement('strong'), featureHint = document.createElement('small'); featureTitle.textContent = 'Featured'; featureHint.textContent = 'Show this active room in Featured Rooms. Up to five rooms can be featured.'; featureText.append(featureTitle, featureHint); featureLabel.append(featured, featureText); fields.append(featureLabel);
     dialog.showModal();
   }
   function editType(type) {
@@ -92,8 +112,31 @@
     reason.maxLength = 1000; reason.required = next === 'Out of Service';
     form.querySelector('[type="submit"]').textContent = 'Update status'; dialog.showModal();
   }
+  async function hasAffectedReservations(room, target) {
+    const result = await request(`../../../backend/api/rooms.php?action=affected&room_id=${encodeURIComponent(room.room_id)}`);
+    if (!result.reservations.length) return false;
+    begin('Affected Reservations', async () => ({ message: '' }));
+    dialog.dataset.mode = 'affected';
+    form.querySelector('[type="submit"]').hidden = true;
+    const intro = document.createElement('p'); intro.className = 'room-affected-intro'; intro.textContent = `Resolve these reservations before marking Room ${room.room_number} ${target}.`;
+    const list = document.createElement('div'); list.className = 'room-affected-list';
+    result.reservations.forEach(booking => {
+      const card = document.createElement('article');
+      const header = document.createElement('div'); header.className = 'room-affected-heading';
+      const reference = document.createElement('strong'); reference.textContent = booking.booking_reference;
+      const state = document.createElement('span'); state.className = 'room-affected-state'; state.textContent = booking.status;
+      header.append(reference, state);
+      const guest = document.createElement('p'); guest.textContent = booking.guest_name;
+      const dates = document.createElement('small');
+      const format = value => new Date(value).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
+      dates.textContent = `${format(booking.scheduled_start)} – ${format(booking.scheduled_end)}`;
+      const link = document.createElement('a'); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(booking.reservation_id)}&room_issue=1`; link.textContent = 'View Reservation';
+      card.append(header, guest, dates, link); list.append(card);
+    });
+    fields.append(intro, list); dialog.showModal(); return true;
+  }
   async function history(room) {
-    begin(`Room ${room.room_number} history`, async () => ({ message: '' })); form.querySelector('[type="submit"]').hidden = true;
+    begin(`Room ${room.room_number} History`, async () => ({ message: '' })); dialog.dataset.mode = 'history'; form.querySelector('[type="submit"]').hidden = true;
     try {
       const result = await request(`../../../backend/api/rooms.php?action=history&room_id=${encodeURIComponent(room.room_id)}`);
       const timeline = document.createElement('div'); timeline.className = 'room-history';
@@ -121,20 +164,42 @@
     current.className = `room-status ${room.is_active ? room.status.toLowerCase().replaceAll(' ', '-') : 'inactive'}`;
     current.textContent = room.is_active ? room.status : 'Inactive';
     const actions = document.getElementById('room-actions-list'); actions.replaceChildren();
+    const message = document.getElementById('room-actions-message'); message.textContent = '';
     const add = (label, action) => actions.append(button(label, () => { actionsDialog.close(); action(); }));
-    if (canManage) add('Edit Room Details', () => editRoom(room));
-    if (room.status === 'For Cleaning') add('Complete Cleaning', () => clean(room));
-    for (const next of ['Available', 'For Cleaning', 'Out of Service']) {
-      if (next === room.status || (room.status === 'For Cleaning' && next === 'Available')) continue;
-      add(`Mark as ${next}`, () => changeStatus(room, next));
+    if (room.is_active) {
+      if (canManage) add('Edit Room Details', () => editRoom(room));
+      if (room.status === 'For Cleaning') add('Complete Cleaning', () => clean(room));
+      for (const next of ['Available', 'For Cleaning', 'Out of Service']) {
+        if (next === room.status || (room.status === 'For Cleaning' && next === 'Available')) continue;
+        add(`Mark as ${next}`, async () => {
+          try { if (next !== 'Out of Service' || !await hasAffectedReservations(room, 'Out of Service')) changeStatus(room, next); }
+          catch (error) { status.textContent = error.message || 'Could not check reservations.'; }
+        });
+      }
     }
     add('View History', () => history(room));
+    if (canManage) {
+      const nextActive = !room.is_active;
+      const change = button(nextActive ? 'Mark as Active' : 'Mark as Inactive', async () => {
+        try { if (!nextActive && await hasAffectedReservations(room, 'Inactive')) { actionsDialog.close(); return; } }
+        catch (error) { message.textContent = error.message || 'Could not check reservations.'; return; }
+        const approved = await window.AdminUX.confirm(nextActive ? `Make Room ${room.room_number} active again?` : `Mark Room ${room.room_number} as inactive? It will no longer be offered for new bookings.`, nextActive ? 'Mark as Active' : 'Mark as Inactive');
+        if (!approved) return;
+        change.disabled = true; message.textContent = '';
+        try {
+          const result = await save('set_active', { room_id: room.room_id, is_active: nextActive });
+          actionsDialog.close(); await load(); status.textContent = result.message;
+        } catch (error) { message.textContent = error.message || 'Could not update the room.'; }
+        finally { change.disabled = false; }
+      });
+      change.classList.add(nextActive ? 'room-action-activate' : 'room-action-inactivate'); actions.append(change);
+    }
     actionsDialog.showModal();
   }
   async function load() {
     status.textContent = 'Loading rooms…';
     try {
-      const data = await request('../../../backend/api/rooms.php'); types = data.types; canManage = data.can_manage; list.replaceChildren(); typesList.replaceChildren();
+      const data = await request('../../../backend/api/rooms.php'); types = data.types; canManage = data.can_manage; list.replaceChildren(); inactiveList.replaceChildren(); typesList.replaceChildren();
       document.getElementById('rooms-db-create').hidden = !canManage; document.getElementById('room-types-section').hidden = !canManage;
       const typeValue = filters.elements.type.value;
       filters.elements.type.querySelectorAll('option:not(:first-child)').forEach(option => option.remove());
@@ -142,7 +207,8 @@
       filters.elements.type.value = typeValue;
       if (filters.elements.type.selectedIndex < 0) filters.elements.type.value = '';
       filterDropdowns.forEach(dropdown => dropdown.render());
-      data.rooms.filter(room => String(room.room_number) !== '405' && (room.is_active || propertyRooms.includes(String(room.room_number)))).sort((a, b) => {
+      const excludedRoomNumbers = new Set(['301', '302', '303', '405']);
+      data.rooms.filter(room => !excludedRoomNumbers.has(String(room.room_number).trim())).sort((a, b) => {
         const left = propertyRooms.indexOf(String(a.room_number)), right = propertyRooms.indexOf(String(b.room_number));
         return (left < 0 ? propertyRooms.length : left) - (right < 0 ? propertyRooms.length : right) || String(a.room_number).localeCompare(String(b.room_number), undefined, { numeric: true });
       }).forEach(room => {
@@ -171,7 +237,7 @@
           [['3+ Nights', type.rate_3plus_nights], ['10-Hour Promo', type.rate_10hr_promo]].forEach(([labelText, price]) => { const row = document.createElement('div'), label = document.createElement('span'), amount = document.createElement('strong'); label.textContent = labelText; amount.textContent = money(price); row.append(label, amount); promos.append(row); });
           body.append(promos);
         }
-        card.append(body); const col = document.createElement('div'); col.className = 'col'; col.append(card); list.append(col);
+        card.append(body); const col = document.createElement('div'); col.className = 'col'; col.append(card); (room.is_active ? list : inactiveList).append(col);
       });
       ['Standard Room', 'Standard Deluxe', 'Garden Suite'].map(name => types.find(type => type.type_name === name)).filter(Boolean).forEach(type => {
         const col = document.createElement('div'); col.className = 'col';
@@ -179,7 +245,7 @@
         const cover = document.createElement('div'); cover.className = 'room-type-cover';
         const image = document.createElement('img'); image.loading = 'lazy'; image.alt = `Representative ${type.type_name} photo`;
         const fallback = `../../assets/img/rooms/${roomImages[type.type_name] || 'imgImageStandardQueen.png'}`;
-        const sampleRoom = data.rooms.find(room => room.type_name === type.type_name && propertyRooms.includes(String(room.room_number)) && room.photos?.length);
+        const sampleRoom = data.rooms.find(room => room.is_active && room.type_name === type.type_name && propertyRooms.includes(String(room.room_number)) && room.photos?.length);
         image.addEventListener('error', () => { if (image.dataset.fallback) return; image.dataset.fallback = 'true'; image.src = fallback; });
         image.src = sampleRoom?.photos[0] || fallback; cover.append(image);
         const state = document.createElement('span'); state.className = `room-type-status${type.is_active ? '' : ' is-inactive'}`; state.textContent = type.is_active ? 'Active' : 'Inactive'; cover.append(state); card.append(cover);
@@ -198,10 +264,14 @@
     } catch (error) { status.textContent = error.message || 'Unable to load rooms.'; }
   }
   dialog.addEventListener('close', () => { const submit = form.querySelector('[type="submit"]'); submit.hidden = false; submit.textContent = 'Save'; });
+  dialog.addEventListener('click', event => { if (!event.target.closest('.room-edit-dropdown')) dialog.querySelectorAll('.room-edit-dropdown').forEach(dropdown => { dropdown.querySelector('.room-filter-menu').hidden = true; dropdown.querySelector('.room-filter-trigger').setAttribute('aria-expanded', 'false'); }); });
   function filterRooms() {
     const search = filters.elements.search.value.trim().toLowerCase(); let count = 0;
     list.querySelectorAll('.operations-room-card').forEach(card => { const hidden = Boolean((search && !card.dataset.search.includes(search)) || (filters.elements.status.value && filters.elements.status.value !== card.dataset.status) || (filters.elements.type.value && filters.elements.type.value !== card.dataset.type)); card.parentElement.hidden = hidden; if (!hidden) count++; });
     empty.hidden = count > 0;
+    let inactiveCount = 0;
+    inactiveList.querySelectorAll('.operations-room-card').forEach(card => { const hidden = Boolean((search && !card.dataset.search.includes(search)) || (filters.elements.type.value && filters.elements.type.value !== card.dataset.type)); card.parentElement.hidden = hidden; if (!hidden) inactiveCount++; });
+    document.getElementById('rooms-inactive-empty').hidden = inactiveCount > 0;
   }
   filters.addEventListener('input', filterRooms); filters.addEventListener('change', filterRooms); filters.addEventListener('submit', event => event.preventDefault()); filters.addEventListener('reset', () => setTimeout(() => { filterDropdowns.forEach(dropdown => { dropdown.close(); dropdown.render(); }); filterRooms(); }));
   document.getElementById('room-empty-reset').addEventListener('click', () => filters.reset());
