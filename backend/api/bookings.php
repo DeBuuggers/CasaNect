@@ -64,6 +64,9 @@ function booking_quote(PDO $db, array $data): array
     $stmt->execute([$data['room'], $data['package'], $data['date'], $data['nights'], $data['adults'], $data['ages']]);
     $quote = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$quote) throw new RuntimeException('Availability unavailable');
+    if (($quote['unavailable_reason'] ?? null) === 'Already booked for those dates') {
+        $quote['unavailable_reason'] = 'Sorry, your desired room has been claimed by another guest.';
+    }
     $catalog = $db->query('SELECT * FROM casanect.fn_guest_booking_addons()')->fetchAll(PDO::FETCH_ASSOC);
     $items = [];
     $amount = '0.00';
@@ -174,8 +177,8 @@ try {
     }
     if ($action === 'mine' && $_SERVER['REQUEST_METHOD'] === 'GET' && $user['role_name'] === 'guest') {
         $rows = with_database_role('guest', function (PDO $db) use ($user) {
-            $stmt = $db->prepare("SELECT h.* FROM casanect.fn_get_guest_history(CAST(? AS bigint), NULL::bigint) h WHERE h.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(casanect.fn_get_reservation_detail(CAST(? AS bigint), h.reservation_id)->'payments', '[]'::jsonb)) p WHERE p->>'method' = 'qrph')");
-            $stmt->execute([$user['user_id'], $user['user_id']]);
+            $stmt = $db->prepare("SELECT h.*, CASE WHEN h.status = 'Cancelled' THEN casanect.fn_get_reservation_detail(CAST(? AS bigint), h.reservation_id)->>'cancellation_reason' END AS cancellation_reason FROM casanect.fn_get_guest_history(CAST(? AS bigint), NULL::bigint) h WHERE h.status = 'Cancelled' OR h.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(casanect.fn_get_reservation_detail(CAST(? AS bigint), h.reservation_id)->'payments', '[]'::jsonb)) p WHERE p->>'method' = 'qrph')");
+            $stmt->execute([$user['user_id'], $user['user_id'], $user['user_id']]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         });
         booking_response(200, ['reservations' => $rows]);
@@ -207,6 +210,7 @@ try {
             $stmt = $db->prepare('SELECT * FROM casanect.fn_check_room_availability(CAST(? AS integer),CAST(? AS text),CAST(? AS date),CAST(? AS integer),CAST(? AS integer),CAST(? AS integer[]))');
             $stmt->execute([$data['room'],$data['package'],$data['date'],$data['nights'],$data['adults'],$data['ages']]);
             $quote = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($quote && !$quote['is_available'] && ($quote['unavailable_reason'] ?? '') === 'Already booked for those dates') throw new DomainException('Sorry, your desired room has been claimed by another guest.');
             if (!$quote || !$quote['is_available'] || !$quote['fits_occupancy']) throw new DomainException('The room is unavailable or does not fit the guest count.');
             if (new DateTimeImmutable($quote['starts_at']) <= new DateTimeImmutable('now')) throw new DomainException('Choose a future check-in time.');
             $stmt = $db->prepare("CALL casanect.sp_create_reservation(CAST(? AS bigint),CAST(? AS text),CAST(? AS date),CAST(? AS integer),CAST(? AS integer),CAST(? AS integer[]),CAST(? AS integer),CAST(? AS text),'walk_in'::text,CAST(? AS bigint),CAST(? AS text),CAST(? AS text),CAST(? AS text),CAST(? AS text),NULL::bigint,NULL::text)");
@@ -311,7 +315,11 @@ try {
 } catch (DomainException $e) {
     booking_response(409, ['message' => $e->getMessage()]);
 } catch (PDOException $e) {
-    if ($e->getCode() === '23P01') booking_response(409, ['message' => 'This room is no longer available for those dates. Please choose another stay.']);
+    if ($e->getCode() === '23P01') {
+        $detail = $e->errorInfo[2] ?? '';
+        $claimed = str_contains($detail, 'Already booked for those dates') || str_contains($detail, 'ex_room_no_overlap');
+        booking_response(409, ['message' => $claimed ? 'Sorry, your desired room has been claimed by another guest.' : 'This room is unavailable for the selected stay. Please choose another room or time.']);
+    }
     if ($e->getCode() === '23505') booking_response(409, ['message' => 'This request was already used for a different operation. Refresh and try again.']);
     if (in_array($e->getCode(), ['23514', 'P0001'], true)) api_error($e);
     if ($e->getCode() === '42501') booking_response(403, ['message' => 'Your account cannot access this booking.']);

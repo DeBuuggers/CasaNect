@@ -500,7 +500,7 @@
       });
       dialog.append(totals);
     }
-    if (Number(details.pending_amount) > 0) { const pending = document.createElement('p'); pending.className = 'rb-live-folio-notice'; pending.textContent = `Pending verification: ${money(details.pending_amount)}. Pending payments are not deducted from the balance.`; dialog.append(pending); }
+    if (Number(details.pending_amount) > 0) { const pending = document.createElement('p'); pending.className = 'rb-live-folio-notice'; pending.textContent = `Pending verification: ${money(details.pending_amount)}. Approve the payment in the Payments section to apply it to the balance.`; dialog.append(pending); }
     let catalog = null;
     if (canChange) {
       const catalogResponse = await fetch('../../../backend/api/folio.php'); catalog = await catalogResponse.json();
@@ -545,16 +545,26 @@
       const amount = document.createElement('input'); amount.type = 'number'; amount.min = '0.01'; amount.max = String(details.balance); amount.step = '0.01'; amount.value = String(details.balance); amount.required = true; amount.setAttribute('aria-label','Payment amount'); field('Amount', amount);
       const tendered = document.createElement('input'); tendered.type = 'number'; tendered.min = '0.01'; tendered.step = '0.01'; tendered.placeholder = 'Enter cash received'; tendered.setAttribute('aria-label','Cash received'); tendered.required = true; const tenderedField = field('Cash received', tendered);
       const reference = document.createElement('input'); reference.type = 'text'; reference.maxLength = 100; reference.placeholder = 'Optional'; reference.setAttribute('aria-label','Payment reference'); field('Reference', reference);
-      method.addEventListener('change', () => { tenderedField.hidden = method.value !== 'cash'; tendered.required = method.value === 'cash'; });
+      const change = document.createElement('p'); change.className = 'rb-live-folio-notice'; change.setAttribute('aria-live', 'polite'); form.append(change);
+      const updatePaymentPreview = () => {
+        tenderedField.hidden = method.value !== 'cash'; tendered.required = method.value === 'cash';
+        if (method.value !== 'cash') { change.textContent = 'Payment will be applied after verification.'; return; }
+        if (!amount.value || !tendered.value) { change.textContent = 'Enter the cash received to see the change.'; return; }
+        const dueCents = Math.round(Number(amount.value) * 100), receivedCents = Math.round(Number(tendered.value) * 100);
+        if (!Number.isFinite(dueCents) || !Number.isFinite(receivedCents) || dueCents <= 0 || receivedCents <= 0) { change.textContent = 'Enter valid payment and cash amounts.'; return; }
+        change.textContent = receivedCents < dueCents ? `Cash is short by ${money((dueCents - receivedCents) / 100)}.` : `Change to return: ${money((receivedCents - dueCents) / 100)}. Payment is applied after verification.`;
+      };
+      method.addEventListener('change', updatePaymentPreview); amount.addEventListener('input', updatePaymentPreview); tendered.addEventListener('input', updatePaymentPreview); updatePaymentPreview();
       const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button rb-live-folio-primary'; submit.textContent = 'Record payment'; form.append(submit);
       const error = document.createElement('p'); error.setAttribute('role','alert'); form.append(error);
       form.addEventListener('submit', async event => {
         event.preventDefault(); submit.disabled = true;
         try {
+          if (method.value === 'cash' && Math.round(Number(tendered.value) * 100) < Math.round(Number(amount.value) * 100)) throw new Error('Cash received must cover the payment amount.');
           const body = new URLSearchParams({ action:'record', csrf:paymentSection.dataset.csrf, reservation_id:details.reservation_id, method:method.value, amount:amount.value, amount_tendered:tendered.value, reference_number:reference.value });
           const response = await fetch('../../../backend/api/payments.php',{method:'POST',body}); const result = await response.json();
           if (!response.ok) throw new Error(result.message || 'Could not record payment.');
-          dialog.close(); await Promise.all([load(),loadPayments()]); paymentStatus.textContent = result.message;
+          targetPayment = String(result.payment_id); dialog.close(); await Promise.all([load(),loadPayments()]); paymentStatus.textContent = 'Payment recorded. Open its details below and approve it to apply it to the booking.'; paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (problem) { error.textContent = problem.message; } finally { submit.disabled = false; }
       });
       dialog.append(form);
@@ -707,7 +717,8 @@
             if (!response.ok) throw new Error(result.message || 'Could not reject payment.');
             await Promise.all([loadPayments(),load()]); paymentStatus.textContent = result.message;
           }, paymentStatus));
-          if (expiredProof && !payment.late_reviewed_at) actions.append(actionButton('Confirm Funds Received', async () => {
+        }
+        if (expiredProof && !payment.late_reviewed_at) actions.append(actionButton('Confirm Funds Received', async () => {
             if (!await askConfirm('Have you confirmed that the hotel received this payment? This does not record a refund.')) return;
             const note = await askInput('How did you confirm the payment was received?'); if (!note?.trim()) return;
             const body = new URLSearchParams({ action:'review_expired_qrph', csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, note });
@@ -715,7 +726,13 @@
             if (!response.ok) throw new Error(result.message || 'Could not save the review.');
             await loadPayments(); paymentStatus.textContent = result.message;
           }, paymentStatus));
-        }
+        if (expiredProof && payment.late_reviewed_at && !payment.refund_authorized_at) actions.append(actionButton('Restore Booking', async () => {
+          if (!await askConfirm('Verify this payment and restore the booking if the original room is still available?')) return;
+          const body = new URLSearchParams({ action:'verify', csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, reservation_id:payment.reservation_id });
+          const response = await fetch('../../../backend/api/payments.php',{method:'POST',body}); const reply = await response.json();
+          if (!response.ok) throw new Error(reply.message || 'Could not restore the booking.');
+          await Promise.all([loadPayments(),load()]); paymentStatus.textContent = 'Payment verified and booking restored.';
+        }, paymentStatus));
         if (expiredProof && payment.late_reviewed_at && result.can_manage_refunds) {
           const refundAction = async (action, reason, refundReference = '') => {
             const body = new URLSearchParams({ action, csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, reason, refund_reference:refundReference });
@@ -744,9 +761,6 @@
         }
         styleQueueActions(actions);
         const actionGroup = actions.firstElementChild;
-        [...actionGroup.children].forEach(button => {
-          if (!['Approve', 'Reject'].includes(button.textContent.trim())) button.remove();
-        });
         const view = document.createElement('button'); view.type = 'button'; view.className = 'rb-payment-view'; view.textContent = 'View Actions';
         view.addEventListener('click', () => showPaymentActions(payment, method, state, actionGroup));
         actions.replaceChildren(view);

@@ -121,7 +121,7 @@ async function loadBookings() {
       headingText.append(reference, title);
       const status = document.createElement('span');
       status.className = 'profile-status';
-      status.textContent = Number(booking.pending_amount) > 0 ? 'Payment Pending Verification' : booking.display_status;
+      status.textContent = booking.status === 'Cancelled' ? 'Cancelled' : Number(booking.pending_amount) > 0 ? 'Payment Pending Verification' : booking.display_status;
       if (booking.status === 'Cancelled') status.classList.add('is-cancelled');
       else if (booking.status === 'Pending' || Number(booking.pending_amount) > 0) status.classList.add('is-pending');
       heading.append(headingText, status);
@@ -145,6 +145,11 @@ async function loadBookings() {
       const actions = document.createElement('div'); actions.className = 'profile-booking-actions d-flex flex-wrap';
       const cardError = document.createElement('p'); cardError.className = 'profile-booking-error'; cardError.setAttribute('role', 'status');
       card.append(heading, packageName, datesRow, amounts, actions, cardError);
+      if (booking.status === 'Cancelled' && booking.cancellation_reason) {
+        const reason = document.createElement('p'); reason.className = 'profile-booking-error';
+        reason.textContent = `Cancellation reason: ${booking.cancellation_reason}`;
+        card.insertBefore(reason, actions);
+      }
       const bill = document.createElement('button'); bill.type = 'button'; bill.className = 'profile-booking-button'; bill.textContent = 'View Bill';
       bill.addEventListener('click', async () => {
         bill.disabled = true;

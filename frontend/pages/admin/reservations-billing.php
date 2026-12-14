@@ -13,7 +13,7 @@ require __DIR__ . '/../../includes/header.php';
         <h2 id="live-reservations-title">Reservations Queue</h2>
       </div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button>
     </div>
-    <p id="live-reservations-status" class="visually-hidden" role="status">Loading reservations…</p>
+    <p id="live-reservations-status" role="status">Loading reservations…</p>
     <form id="live-reservation-filters" class="rb-filters">
       <p class="rb-filter-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg> Filter Reservations</p>
       <div class="rb-filter-primary">

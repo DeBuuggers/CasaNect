@@ -44,6 +44,23 @@ try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response(405, ['message' => 'Method not allowed.']);
     api_csrf();
     $action = $_POST['action'] ?? '';
+    if ($action === 'read_all' && $actor['role_name'] === 'guest') {
+        $marked = with_database_role($actor['role_name'], function (PDO $db) use ($actor): int {
+            $list = $db->prepare('SELECT notification_id, read_at FROM casanect.fn_get_notifications(CAST(? AS bigint), 200, 0)');
+            $read = $db->prepare('CALL casanect.sp_mark_notification_read(CAST(? AS bigint), CAST(? AS bigint))');
+            $count = 0;
+            do {
+                $list->execute([$actor['user_id']]);
+                $unread = array_filter($list->fetchAll(PDO::FETCH_ASSOC), static fn(array $row): bool => $row['read_at'] === null);
+                foreach ($unread as $row) {
+                    $read->execute([$actor['user_id'], $row['notification_id']]);
+                    $count++;
+                }
+            } while (count($unread) === 200);
+            return $count;
+        });
+        api_response(200, ['message' => 'Notifications marked as read.', 'marked_count' => $marked]);
+    }
     if ($action === 'delete_all' && $actor['role_name'] === 'guest') {
         $deleted = with_database_role($actor['role_name'], function (PDO $db) use ($actor): int {
             $list = $db->prepare('SELECT notification_id FROM casanect.fn_get_notifications(CAST(? AS bigint), 200, 0)');

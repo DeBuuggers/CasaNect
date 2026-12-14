@@ -1,0 +1,22 @@
+.audit-heading h2 { margin-bottom: 5px; }
+.audit-heading p, .audit-status { color: #64746a; font-size: 13px; }
+.audit-filter { display: flex; align-items: end; gap: 10px; margin: 22px 0 12px; }
+.audit-filter label { flex: 1; max-width: 420px; color: #263f31; font-weight: 600; }
+.audit-filter label span { color: #7a8a80; font-weight: 400; }
+.audit-filter input { margin-top: 6px; }
+.audit-list { border-top: 1px solid #e4ebe5; margin-bottom: 18px; }
+.audit-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 12px; color: #64746a; font-size: 13px; }
+.audit-pagination button { min-width: 42px; font-size: 18px; line-height: 1; }
+.audit-entry { padding: 18px 2px; border-bottom: 1px solid #e4ebe5; }
+.audit-entry-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #1b3b2b; font-size: 14px; }
+.audit-entry-heading time, .audit-meta { color: #68796d; font-size: 12px; }
+.audit-meta { margin: 5px 0 10px; }
+.audit-details summary { color: #2e6043; cursor: pointer; font-size: 13px; font-weight: 600; }
+.audit-changes { margin: 12px 0; background: #f7f9f6; border-radius: 10px; padding: 4px 14px; }
+.audit-changes > div { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid #e4ebe5; font-size: 12px; }
+.audit-changes > div:last-child { border-bottom: 0; }
+.audit-changes dt { color: #64746a; font-weight: 600; }
+.audit-changes dd { margin: 0; color: #263f31; overflow-wrap: anywhere; white-space: pre-wrap; }
+.audit-raw { margin-top: 12px; }
+.audit-raw pre { overflow: auto; max-height: 280px; padding: 12px; background: #f7f9f6; border-radius: 8px; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .audit-filter { align-items: stretch; flex-direction: column; } .audit-filter label { max-width: none; } .audit-changes > div { grid-template-columns: 1fr; gap: 3px; } }

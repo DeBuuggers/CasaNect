@@ -34,7 +34,7 @@
     if (badge) { badge.hidden = unread === 0; badge.textContent = unread > 99 ? '99+' : String(unread); }
     bell.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
     if (!admin) {
-      document.getElementById('clear-notifications').disabled = !authenticated || deleting || !items.some(item => !item.read_at);
+      document.getElementById('clear-notifications').disabled = !authenticated || deleting || unread === 0;
       document.getElementById('delete-all-notifications').disabled = !authenticated || deleting || !items.length;
     }
   }
@@ -228,7 +228,7 @@
     document.getElementById('clear-notifications').addEventListener('click', async () => {
       if (deleting || loading) return;
       deleting = true; updateCount(unread);
-      try { showError(''); await markShown(true); } catch (error) { showError(error.message); }
+      try { showError(''); await change('read_all'); await load(true, true); } catch (error) { showError(error.message); }
       finally { deleting = false; updateCount(unread); }
     });
     document.getElementById('delete-all-notifications').addEventListener('click', async () => {

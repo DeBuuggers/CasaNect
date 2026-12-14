@@ -76,11 +76,13 @@ try {
         $before = ($_GET['before_id'] ?? '') === '' ? null : api_id($_GET['before_id']);
         $table = api_string($_GET['table'] ?? '', 'table', 100, false);
         $rows = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $before, $table) {
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_audit_logs(CAST(? AS bigint),CAST(? AS text),NULL::text,NULL::bigint,CAST(? AS bigint),100)');
+            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_audit_logs(CAST(? AS bigint),CAST(? AS text),NULL::text,NULL::bigint,CAST(? AS bigint),11)');
             $stmt->execute([$actor['user_id'], $table, $before]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         });
-        api_response(200, ['logs' => $rows, 'next_before_id' => count($rows) === 100 ? end($rows)['audit_id'] : null]);
+        $hasMore = count($rows) > 10;
+        if ($hasMore) array_pop($rows);
+        api_response(200, ['logs' => $rows, 'next_before_id' => $hasMore ? end($rows)['audit_id'] : null]);
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response(405, ['message' => 'Method not allowed.']);
     api_csrf();

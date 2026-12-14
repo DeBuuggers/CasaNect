@@ -222,6 +222,7 @@
 .rb-live-folio-payment h3{grid-column:1/-1;margin:0 0 2px;font-size:23px}
 .rb-live-folio-payment [hidden]{display:none!important}
 .rb-live-folio-payment [role=alert]{grid-column:1/-1}
+.rb-live-folio-payment .rb-live-folio-notice{grid-column:1/-1;margin:0}
 .rb-live-folio-payment .rb-live-folio-primary{grid-column:1/-1;justify-self:center;width:min(100%,240px);min-height:42px}
 .admin-portal .rb-live-folio .rb-button{min-height:38px;padding:9px 15px;border:1px solid #cddfd1;border-radius:999px;background:#f4f8f4;color:#244a36;font-size:12px;line-height:1.35}
 .admin-portal .rb-live-folio .rb-live-folio-primary{background:#1b3b2b;color:#fff;border-color:#1b3b2b}
