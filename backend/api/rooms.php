@@ -102,10 +102,14 @@ try {
             if (!is_string($value) || !preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D', $value)) throw new InvalidArgumentException('Enter valid non-negative rates.');
             $rates[] = $value;
         }
-        $amenities = array_values(array_filter(array_map('trim', explode("\n", api_string($_POST['amenities'] ?? '', 'amenities', 4000, false) ?? '')), 'strlen'));
-        if (count($amenities) > 50) throw new InvalidArgumentException('Enter at most 50 amenities.');
-        $active = api_bool($_POST['is_active'] ?? null);
-        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $name, $description, $base, $max, $rates, $amenities, $active): void {
+        with_database_role($actor['role_name'], function (PDO $db) use ($actor, $id, $name, $description, $base, $max, $rates): void {
+            $stmt = $db->prepare('SELECT is_active, array_to_json(amenities) AS amenities FROM casanect.fn_get_room_types_admin(CAST(? AS bigint)) WHERE room_type_id = CAST(? AS integer)');
+            $stmt->execute([$actor['user_id'], $id]);
+            $current = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$current) throw new DomainException('Room type not found.');
+            $amenities = json_decode((string) $current['amenities'], true);
+            if (!is_array($amenities)) throw new RuntimeException('Could not read room type amenities.');
+            $active = in_array($current['is_active'], [true, 1, '1', 't', 'true'], true);
             $stmt = $db->prepare('CALL casanect.sp_update_room_type(CAST(? AS bigint), CAST(? AS integer), CAST(? AS text), CAST(? AS text), CAST(? AS integer), CAST(? AS integer), CAST(? AS numeric), CAST(? AS numeric), CAST(? AS numeric), CAST(? AS text[]), CAST(? AS boolean))');
             $stmt->execute([$actor['user_id'], $id, $name, $description, $base, $max, ...$rates, api_text_array($amenities), $active ? 'true' : 'false']);
         });

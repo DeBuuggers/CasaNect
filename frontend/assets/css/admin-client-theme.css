@@ -161,6 +161,91 @@
 .admin-portal #reservations-app .rb-booking-pagination button { padding: 8px 13px; border: 1px solid #d9e7da; border-radius: 999px; background: #fff; color: #315b41; font-size: 12px; cursor: pointer; }
 .admin-portal #reservations-app .rb-booking-pagination button:disabled { opacity: .45; cursor: default; }
 .admin-portal #reservations-app .rb-booking-pagination #reservation-page-number { padding: 7px 11px; border-radius: 999px; background: #eaf3e8; color: #315b41; }
+.admin-portal #rooms-database { padding-top: clamp(16px, 2vw, 28px); padding-bottom: 36px; }
+.admin-portal #rooms-database .room-page-heading { align-items: center; justify-content: space-between; }
+.admin-portal #rooms-database .room-new-button { gap: 7px; min-height: 44px; padding: 10px 18px; border-color: #1f3b2c; background: #1f3b2c; color: #fff !important; }
+.admin-portal #rooms-database .room-new-button svg { width: 17px; height: 17px; flex: none; }
+.admin-portal #rooms-database .room-filter-card { border-color: #dce9dd; border-radius: 24px; background: #f6faf5; }
+.admin-portal #rooms-database .room-filter-heading { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 17px; color: #355b42; font-size: 13px; font-weight: 700; }
+.admin-portal #rooms-database .room-filter-heading svg { width: 18px; height: 18px; }
+.admin-portal #rooms-database .room-filter-fields > label:not(.room-switch) { display: flex; min-width: 0; flex-direction: column; gap: 8px; color: #355744; font-size: 12px; font-weight: 600; }
+.admin-portal #rooms-database .room-filter-search { position: relative; display: block; }
+.admin-portal #rooms-database .room-filter-search svg { position: absolute; z-index: 1; top: 50%; left: 15px; width: 17px; height: 17px; transform: translateY(-50%); color: #64816b; pointer-events: none; }
+.admin-portal #rooms-database .room-filter-search input { width: 100%; min-height: 46px; padding: 10px 14px 10px 42px; border: 1px solid #cbd8cb; border-radius: 999px; background: #fff; color: #1f3b2c; font-size: 13px; }
+.admin-portal #rooms-database .room-filter-dropdown { position: relative; min-width: 0; }
+.admin-portal #rooms-database .room-filter-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 10px 16px; border: 1px solid #cbd8cb; border-radius: 999px; background: #fff; color: #1f3b2c; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-portal #rooms-database .room-filter-trigger:is(:hover, [aria-expanded=true]) { border-color: #84a98c !important; background: #eef4ec !important; color: #1f3b2c !important; }
+.admin-portal #rooms-database .room-filter-chevron { width: 8px; height: 8px; flex: none; margin: 0 2px 4px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease; }
+.admin-portal #rooms-database [aria-expanded=true] .room-filter-chevron { margin-top: 5px; transform: rotate(225deg); }
+.admin-portal #rooms-database .room-filter-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: 100%; max-height: min(260px, 40dvh); overflow-y: auto; padding: 6px; border: 1px solid #dce8dc; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgba(31,59,44,.14); scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #rooms-database .room-filter-menu button { display: block; width: 100%; min-height: 38px; padding: 9px 13px; border: 0; border-radius: 10px; background: transparent; color: #1f3b2c; font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+.admin-portal #rooms-database .room-filter-menu button:is(:hover, :focus-visible) { background: #eef4ec !important; color: #1f3b2c !important; }
+.admin-portal #rooms-database .room-filter-menu button[aria-selected=true], .admin-portal #rooms-database .room-filter-menu button[aria-selected=true]:hover { background: #1f3b2c !important; color: #fff !important; }
+.admin-portal #rooms-database :is(.room-filter-trigger, .room-filter-menu button, .room-card-edit):focus-visible { outline: 2px solid #84a98c; outline-offset: 2px; }
+.admin-portal #rooms-database .operations-room-card { border-color: #dce8dc; border-radius: 22px; box-shadow: 0 8px 24px rgba(31,59,44,.05); }
+.admin-portal #rooms-database .room-card-cover { height: clamp(190px, 20vw, 240px); overflow: hidden; }
+.admin-portal #rooms-database .room-cover-badges { align-items: flex-start; flex-wrap: wrap; }
+.admin-portal #rooms-database .room-card-type { max-width: 70%; padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,.94); color: #1b2d20; font-size: 11px; font-weight: 700; line-height: 1.3; }
+.admin-portal #rooms-database .room-status { border-radius: 999px; }
+.admin-portal #rooms-database .room-cover-badges .room-status.available { background: rgba(255,255,255,.94); color: #315b41; }
+.admin-portal #rooms-database .room-status.inactive { background: #edf0ed; color: #637267; }
+.admin-portal #rooms-database .room-card-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 21px; }
+.admin-portal #rooms-database .room-card-title { align-items: center; flex-wrap: wrap; gap: 10px; }
+.admin-portal #rooms-database .room-card-title h2 { font: 400 clamp(21px, 2vw, 25px)/1.2 Gambetta, Georgia, serif; }
+.admin-portal #rooms-database .room-card-edit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-left: auto; padding: 8px 12px; border: 1px solid #cfded1; border-radius: 999px; background: #f4f8f3; color: #315b41; font-size: 12px; font-weight: 600; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+.admin-portal #rooms-database .room-card-edit svg { width: 15px; height: 15px; }
+.admin-portal #rooms-database .room-card-edit:hover { transform: scale(1.04); border-color: #1f3b2c !important; background: #1f3b2c !important; color: #fff !important; }
+.admin-portal #rooms-database .room-card-body .room-admin-description { margin: 0; color: #67796b; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-portal #rooms-database .room-card-rate { margin: auto 0 0; padding-top: 8px; }
+.admin-portal #rooms-database .room-card-rate strong { font-size: 21px; font-weight: 700; }
+.admin-portal #rooms-database .room-admin-promos { display: grid; gap: 9px; padding-top: 14px; border-top: 1px dashed #d5e3d6; }
+.admin-portal #rooms-database .room-admin-promos > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #657a69; font-size: 12px; }
+.admin-portal #rooms-database .room-admin-promos span { color: #315b41; }
+.admin-portal #rooms-database .room-admin-promos strong { color: #1f3b2c; font-size: 12px; }
+.admin-portal #rooms-database #room-actions-dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; overflow-y: auto; padding: clamp(22px, 3vw, 30px); border: 1px solid #d8e7d9; border-radius: 24px; background: #fff; color: #1f3b2c; box-shadow: 0 24px 70px rgba(16,41,27,.2); scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #rooms-database #room-actions-dialog::backdrop { background: rgba(20,45,34,.48); backdrop-filter: blur(4px); }
+.admin-portal #rooms-database .room-actions-header { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px dashed #d4e3d5; }
+.admin-portal #rooms-database .room-actions-header h2 { margin: 6px 0 12px; font: 400 30px/1.2 Gambetta, Georgia, serif; }
+.admin-portal #rooms-database .room-actions-close { flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #d9e7d9; border-radius: 50%; background: #f2f7f1; color: #315b41; font-size: 23px; line-height: 1; cursor: pointer; }
+.admin-portal #rooms-database .room-actions-intro { margin: 17px 0; color: #6a7d70; font-size: 13px; line-height: 1.5; }
+.admin-portal #rooms-database .room-actions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.admin-portal #rooms-database .room-actions-list .room-button { min-height: 43px; white-space: normal; line-height: 1.4; text-align: center; }
+.admin-portal #rooms-database #room-types-section { margin-top: clamp(26px, 3vw, 38px) !important; border-color: #dce9dd; border-radius: 24px; background: #f6faf5; }
+.admin-portal #rooms-database #room-types-section h2 em { color: #315b41; }
+.admin-portal #rooms-database #room-types-list { margin-top: 18px; }
+.admin-portal #rooms-database .room-type-card { overflow: hidden; padding: 0; border: 1px solid #dce8dc; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px rgba(31,59,44,.05); }
+.admin-portal #rooms-database .room-type-cover { position: relative; height: clamp(155px, 16vw, 195px); overflow: hidden; background: #eaf2e9; }
+.admin-portal #rooms-database .room-type-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.admin-portal #rooms-database .room-type-card:hover .room-type-cover img { transform: scale(1.04); }
+.admin-portal #rooms-database .room-type-cover .room-type-status { position: absolute; top: 13px; right: 13px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.94); color: #315b41; }
+.admin-portal #rooms-database .room-type-cover .room-type-status.is-inactive { color: #68756b; }
+.admin-portal #rooms-database .room-type-body { display: flex; flex: 1; min-width: 0; flex-direction: column; padding: 20px; }
+.admin-portal #rooms-database .room-type-heading h3 { font: 400 clamp(22px, 2vw, 26px)/1.2 Gambetta, Georgia, serif; }
+.admin-portal #rooms-database .room-type-occupancy { align-self: flex-start; margin: 10px 0 20px; padding: 6px 11px; border-radius: 999px; background: #eef5ed; color: #46684e; font-size: 12px; }
+.admin-portal #rooms-database .room-type-rates-title { margin: 0 0 10px; color: #315b41; font-size: 12px; font-weight: 700; }
+.admin-portal #rooms-database .room-type-rates { margin: 0 0 18px; padding: 4px 14px; border: 1px solid #e2ebe2; border-radius: 14px; background: #f8fbf7; }
+.admin-portal #rooms-database .room-type-rates > div { gap: 8px; padding: 11px 0; }
+.admin-portal #rooms-database .room-type-rates > div + div { border-top: 1px dashed #d9e6da; }
+.admin-portal #rooms-database .room-type-rates dt { color: #6a7d70; font-size: 12px; }
+.admin-portal #rooms-database .room-type-rates dd { color: #1f3b2c; font-size: 13px; font-weight: 700; }
+.admin-portal #rooms-database .room-type-edit { align-self: stretch; min-height: 42px; margin-top: auto; }
+.admin-portal #rooms-database #room-db-dialog { width: min(620px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; box-sizing: border-box; padding: 0; border: 1px solid #d8e7d9; border-radius: 24px; background: #fff; }
+.admin-portal #rooms-database .room-db-scroll { max-height: calc(100dvh - 42px); margin: 8px; padding: clamp(14px, 3vw, 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
+.admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar { width: 8px; }
+.admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar-track { border-radius: 999px; background: #eef4ec; }
+.admin-portal #rooms-database .room-db-scroll::-webkit-scrollbar-thumb { border: 2px solid #eef4ec; border-radius: 999px; background: #789681; }
+.admin-portal #rooms-database .room-db-header { margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed #d4e3d5; }
+.admin-portal #rooms-database .room-db-header .admin-card-kicker { margin: 0 0 8px; }
+.admin-portal #rooms-database #room-db-title { margin: 0; font: 400 clamp(27px, 3vw, 32px)/1.2 Gambetta, Georgia, serif; }
+.admin-portal #rooms-database #room-db-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 15px; }
+.admin-portal #rooms-database .room-db-section-title { grid-column: 1/-1; justify-self: start; margin: 8px 0 0; padding: 7px 11px; border-radius: 999px; background: #edf5eb; color: #315b41; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.admin-portal #rooms-database #room-db-dialog[data-mode=type] label:has(input[name=type_name]) { grid-column: 1/-1; }
+.admin-portal #rooms-database #room-db-fields label { min-width: 0; color: #315541; font-size: 12px; font-weight: 600; }
+.admin-portal #rooms-database #room-db-fields :is(input:not([type=checkbox]), textarea, select) { min-height: 46px; padding: 10px 13px; border: 1px solid #cbdccd; border-radius: 13px; background: #fff; color: #1f3b2c; }
+.admin-portal #rooms-database #room-db-fields textarea { min-height: 88px; resize: vertical; }
+.admin-portal #rooms-database #room-db-fields :is(input, textarea, select):focus-visible { border-color: #84a98c; outline: 2px solid #b7d2bb; outline-offset: 2px; }
+.admin-portal #rooms-database .room-db-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px dashed #d4e3d5; }
+.admin-portal #rooms-database .room-db-actions .room-button { min-width: 100px; min-height: 42px; }
 .admin-portal #reservations-app #live-walkin-dialog { width: min(94vw, 760px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border-color: #d5e4d6; border-radius: 26px; scrollbar-color: #7ea186 #edf4ec; scrollbar-width: thin; }
 .admin-portal #reservations-app .rb-dialog-header { gap: 12px; padding-bottom: 18px; border-bottom: 1px dashed #cddfd0; }
 .admin-portal #reservations-app .rb-close { flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #d5e4d6; background: #f1f7ef; cursor: pointer; }
