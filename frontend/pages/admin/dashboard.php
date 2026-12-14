@@ -33,7 +33,7 @@ $pageTitle = $adminContext['pageTitle'];
 <div class="dashboard-bento dashboard-workspace" data-dashboard-live>
   <header class="dash-welcome">
     <div><p class="admin-card-kicker">YOUR PROPERTY AT A GLANCE</p><h1 id="dash-greeting">Welcome back, <em><?= htmlspecialchars($adminContext['firstName'], ENT_QUOTES, 'UTF-8') ?></em>!</h1></div>
-    <div class="dash-heading-tools"><time id="dash-date" class="dash-heading-date"></time><a class="dash-button primary" href="reservations-billing.php?action=walkin"><span aria-hidden="true">+</span> New Reservation</a></div>
+    <div class="dash-heading-tools"><time id="dash-date" class="dash-heading-date"></time></div>
   </header>
   <div id="dash-notice" role="status" aria-live="polite"></div>
   <div class="dash-board-grid">
@@ -54,13 +54,13 @@ $pageTitle = $adminContext['pageTitle'];
       <section class="dash-panel dash-calendar-card" aria-labelledby="calendar-title">
         <div class="dash-calendar-content"><div class="dash-panel-header"><h2 id="calendar-title">Calendar</h2><div class="analytics-periods" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="monthly" class="is-active" aria-pressed="true">Month</button><button type="button" data-calendar-view="weekly" aria-pressed="false">Week</button></div></div>
           <div class="dash-calendar-filters">
-            <label>Room<select id="dash-calendar-room"><option value="">All rooms</option></select></label>
-            <label>Package<select id="dash-calendar-package"><option value="overnight">Overnight</option><option value="day">10-Hour Day Promo</option><option value="night">10-Hour Night Promo</option></select></label>
+            <div class="dash-calendar-filter"><span id="dash-calendar-room-label">Room</span><div class="dropdown"><select id="dash-calendar-room" hidden aria-hidden="true" tabindex="-1"><option value="">All rooms</option></select><button type="button" class="dash-filter-trigger" id="dash-calendar-room-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="dash-calendar-room-label dash-calendar-room-value"><span id="dash-calendar-room-value">All rooms</span><span class="dash-filter-chevron" aria-hidden="true"></span></button><div class="dropdown-menu dash-filter-menu" id="dash-calendar-room-menu" aria-labelledby="dash-calendar-room-trigger"></div></div></div>
+            <div class="dash-calendar-filter"><span id="dash-calendar-package-label">Package</span><div class="dropdown"><select id="dash-calendar-package" hidden aria-hidden="true" tabindex="-1"><option value="overnight">Overnight</option><option value="day">10-Hour Day Promo</option><option value="night">10-Hour Night Promo</option></select><button type="button" class="dash-filter-trigger" id="dash-calendar-package-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="dash-calendar-package-label dash-calendar-package-value"><span id="dash-calendar-package-value">Overnight</span><span class="dash-filter-chevron" aria-hidden="true"></span></button><div class="dropdown-menu dash-filter-menu" id="dash-calendar-package-menu" aria-labelledby="dash-calendar-package-trigger"></div></div></div>
             <label>Number of nights<input id="dash-calendar-nights" type="number" min="1" max="60" step="1" value="1"></label>
           </div>
           <p class="dash-section-note" id="dash-calendar-availability" role="status">Select a room to see booked dates.</p>
-          <div class="dash-status-legend" aria-label="Booking status colors"><span data-status="pending">Pending</span><span data-status="confirmed">Confirmed</span><span data-status="checked-in">Checked-in</span><span data-status="review">For review</span><span data-status="completed">Completed</span></div>
-          <div class="dash-calendar-toolbar"><div><button type="button" data-calendar-nav="previous" class="dash-button secondary" aria-label="Previous calendar period">Previous</button><button type="button" data-calendar-nav="today" class="dash-button secondary">Today</button><button type="button" data-calendar-nav="next" class="dash-button secondary" aria-label="Next calendar period">Next</button></div><h3 id="dash-calendar-range" aria-live="polite"></h3></div><div class="dash-calendar-scroll"><div class="dash-calendar" id="dash-calendar" aria-label="Bookings calendar"></div></div></div>
+          <div class="dash-status-legend" aria-label="Booking status colors"><span data-status="pending">Pending</span><span data-status="confirmed">Confirmed</span><span data-status="checked-in">Checked-In</span><span data-status="review">For Review</span><span data-status="completed">Completed Check-Out</span></div>
+          <div class="dash-calendar-toolbar"><button type="button" data-calendar-nav="previous" class="dash-calendar-arrow" aria-label="Previous calendar period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><h3 id="dash-calendar-range" aria-live="polite"></h3><button type="button" data-calendar-nav="next" class="dash-calendar-arrow" aria-label="Next calendar period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><button type="button" data-calendar-nav="today" class="dash-calendar-today">Today</button></div><div class="dash-calendar-scroll"><div class="dash-calendar" id="dash-calendar" aria-label="Bookings calendar"></div></div></div>
       </section>
     </div>
     <aside class="dash-insights-column" aria-label="Property insights">
@@ -70,7 +70,7 @@ $pageTitle = $adminContext['pageTitle'];
         <section class="dash-breakdown-card" aria-labelledby="dash-breakdown-title"><h3 id="dash-breakdown-title">Revenue Breakdown</h3><div id="dash-breakdown"></div></section>
       </section>
       <section class="dash-panel dash-category-panel" aria-labelledby="dash-category-title"><header class="dash-panel-header"><div><h2 id="dash-category-title">Top Room Types</h2><p class="dash-section-note" id="dash-category-period">Bookings this day</p></div></header><div id="dash-categories" class="dash-category-figure" aria-live="polite"></div></section>
-      <section class="dash-panel dash-room-panel"><header class="dash-section-header"><h2>Room Status</h2><span id="dash-readiness"></span></header><div id="dash-availability"></div><div id="dash-rooms"></div></section>
+      <section class="dash-panel dash-room-panel"><header class="dash-section-header"><h2>Room Status</h2><span id="dash-readiness"></span></header><p class="dash-room-updated" id="dash-room-updated" aria-live="polite"></p><div id="dash-availability" hidden></div><div id="dash-rooms"></div></section>
     </aside>
   </div>
 </div>

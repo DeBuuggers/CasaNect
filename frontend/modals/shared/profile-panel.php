@@ -29,7 +29,7 @@
                 <div class="col-12"><label class="form-label" for="profile-phone">Contact number</label><input class="form-control" id="profile-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" autocomplete="tel-national" title="Enter 11 digits" aria-describedby="profile-phone-help" required><small class="profile-field-help" id="profile-phone-help">Enter your 11-digit mobile number.</small></div>
                 <div class="col-12"><div class="profile-address-heading"><strong>ADDRESS</strong></div></div>
                 <div class="col-12 col-sm-6"><label class="form-label" for="profile-barangay">Barangay <span>Optional</span></label><input class="form-control" id="profile-barangay" name="barangay" maxlength="100" autocomplete="address-level3"></div>
-                <div class="col-12 col-sm-6"><label class="form-label" for="profile-municipality">Municipality / City <span>Optional</span></label><input class="form-control" id="profile-municipality" name="municipality" maxlength="100" autocomplete="address-level2"></div>
+                <div class="col-12 col-sm-6"><label class="form-label" for="profile-municipality">Municipality / City</label><input class="form-control" id="profile-municipality" name="municipality" maxlength="100" autocomplete="address-level2"></div>
               </div>
               <p class="profile-feedback" id="profile-feedback" role="status" aria-live="polite"></p>
               <div class="d-flex justify-content-end"><button class="pill pill-green profile-save" type="submit">Save Changes</button></div>

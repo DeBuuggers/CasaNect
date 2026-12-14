@@ -1028,10 +1028,30 @@ button.admin-profile:hover,button.admin-profile[aria-expanded="true"]{background
 .admin-portal .admin-horizontal-brand { overflow:hidden; }
 .admin-portal .admin-horizontal-brand .admin-brand-mark { position:relative; width:116px; height:32px; overflow:hidden; }
 .admin-portal .admin-horizontal-brand .admin-brand-mark::before, .admin-portal .admin-horizontal-brand .admin-brand-mark::after { content:none; }
-.admin-portal .admin-horizontal-brand .admin-brand-mark img { position:absolute; top:50%; left:50%; width:164px; height:164px; max-width:none; opacity:1; object-fit:contain; transform:translate(-50%,-50%); }
+.admin-portal .admin-horizontal-brand .admin-brand-mark img { position:absolute; top:calc(50% - 2px); left:50%; width:135%; height:auto; max-width:none; opacity:1; object-fit:contain; transform:translate(-50%,-50%); }
 .admin-portal .admin-horizontal-nav { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#729680 transparent; }
 .admin-portal .admin-horizontal-nav .admin-nav-link:first-child { margin-left:auto; }
 .admin-portal .admin-horizontal-nav .admin-nav-link:last-child { margin-right:auto; }
+.admin-portal .admin-topbar { gap:8px clamp(8px, 1.5vw, 18px); padding:10px clamp(12px, 2vw, 26px); }
+.admin-portal .admin-horizontal-brand { padding:6px 2px; }
+.admin-portal .admin-horizontal-brand .admin-brand-mark { width:clamp(78px, 24vw, 116px); }
+.admin-portal .admin-topbar-actions { flex:0 1 250px; min-width:0; max-width:100%; flex-wrap:nowrap; justify-content:flex-end; gap:clamp(6px, 1vw, 10px); margin-left:auto; }
+.admin-portal .admin-global-search { flex:1 1 135px; width:auto; min-width:48px; max-width:200px; padding-inline:clamp(8px, 1.2vw, 15px); }
+.admin-portal .admin-notification-button, .admin-portal .admin-account { flex:0 0 auto; }
+.admin-portal .admin-horizontal-nav { flex:1 1 min(100%, 480px); max-width:100%; padding:2px 0 5px; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.admin-portal .admin-horizontal-nav::-webkit-scrollbar { height:5px; }
+.admin-portal .admin-horizontal-nav::-webkit-scrollbar-track { background:transparent; }
+.admin-portal .admin-horizontal-nav::-webkit-scrollbar-thumb { border-radius:999px; background:#a9c1ae; }
+.admin-portal .admin-horizontal-nav .admin-nav-link { min-height:40px; padding-inline:clamp(12px, 1.2vw, 16px); }
+.admin-portal .admin-account-menu { width:min(290px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); }
+.admin-portal .admin-nav-toggle { flex:0 0 40px; width:40px; height:40px; padding:0; border:1px solid rgba(31,59,44,.18); border-radius:50%; background:#fff; color:#1f3b2c; align-items:center; justify-content:center; flex-direction:column; gap:4px; transition:background-color .2s,color .2s,border-color .2s; }
+.admin-portal .admin-nav-toggle span { display:block; width:16px; height:2px; border-radius:999px; background:currentColor; }
+.admin-portal .admin-nav-toggle:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:#1f3b2c; background:#1f3b2c; color:#fff; }
+.admin-portal .admin-nav-toggle.d-lg-none { display:flex; }
+.admin-portal .admin-horizontal-nav.collapse:not(.show) { display:none; }
+.admin-portal .admin-horizontal-nav.collapse.show { flex-wrap:wrap; justify-content:flex-start; max-height:min(50dvh,320px); overflow-y:auto; }
+.admin-portal .admin-horizontal-nav.collapse.show .admin-nav-link:first-child, .admin-portal .admin-horizontal-nav.collapse.show .admin-nav-link:last-child { margin:0; }
+.admin-portal .admin-horizontal-nav.collapsing { display:block; overflow:hidden; }
 .admin-portal #rooms-database{padding-inline:clamp(16px,2.2vw,32px)}
 #rooms-database .room-filter-card{padding:clamp(22px,2.2vw,32px)}
 #rooms-database .room-filter-fields{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:0}
@@ -1210,3 +1230,4 @@ button.admin-profile:hover,button.admin-profile[aria-expanded="true"]{background
 #staff-database #content-list .sa-card{background:#f8faf7;margin-bottom:0}
 #staff-database #content-list .sa-card p{overflow-wrap:anywhere;white-space:pre-wrap}
 #staff-database .sa-error:not(:empty){grid-column:1/-1;padding:12px 16px;border-radius:12px;background:#fae7e4;color:#923c32}
+.dash-room-updated { display: inline-flex; max-width: 100%; margin: 8px 0 14px; padding: 6px 11px; border: 1px solid #d4e2d5; border-radius: 999px; background: #f1f6ef; color: #52705a; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }

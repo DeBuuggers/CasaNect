@@ -395,7 +395,12 @@
         row.dataset.search = `${booking.booking_reference} ${booking.guest_name} ${booking.room_number} ${booking.room_type}`.toLowerCase();
         [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value, index) => {
           const cell = document.createElement('td');
-          cell.textContent = value;
+          if (index === 6) {
+            const badge = document.createElement('span');
+            badge.className = `rb-status rb-status-${booking.status.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+            badge.textContent = value;
+            cell.append(badge);
+          } else cell.textContent = value;
           if (index === 6 && booking.status === 'Cancelled' && booking.cancellation_reason) {
             const reason = document.createElement('small'); reason.className = 'rb-cancellation-reason'; reason.textContent = `Reason: ${booking.cancellation_reason}`; cell.append(reason);
           }

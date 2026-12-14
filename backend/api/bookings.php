@@ -181,10 +181,9 @@ try {
         booking_response(200, ['reservations' => $rows]);
     }
     if ($action === 'admin_list' && $_SERVER['REQUEST_METHOD'] === 'GET' && in_array($user['role_name'], ['staff', 'manager', 'owner', 'super_admin'], true)) {
+        require_once __DIR__ . '/../helpers/reservation-list.php';
         $rows = with_database_role($user['role_name'], function (PDO $db) use ($user) {
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_reservations(CAST(? AS bigint), NULL::text, NULL::text, NULL::date, NULL::date, 200, 0)');
-            $stmt->execute([$user['user_id']]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return visible_staff_reservations($db, (int) $user['user_id'], 200);
         });
         booking_response(200, ['reservations' => $rows]);
     }

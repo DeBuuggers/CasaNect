@@ -14,7 +14,7 @@ require __DIR__ . '/../../includes/header.php';
       </div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button>
     </div>
     <p id="live-reservations-status" role="status">Loading reservations…</p>
-    <form id="live-reservation-filters" class="rb-filters"><div class="rb-filter-primary"><label class="rb-search"><span class="visually-hidden">Search bookings</span><input name="search" type="search" placeholder="Search guest, booking reference, or room"></label><label>View<select name="view"><option value="">All bookings</option><option value="arrivals">Arrivals today</option><option value="inhouse">In-house</option></select></label><label>Stay status<select name="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label><button type="reset" class="rb-button secondary">Reset filters</button></div></form>
+    <form id="live-reservation-filters" class="rb-filters"><div class="rb-filter-primary"><label class="rb-search"><span>Search reservations</span><input name="search" type="search" placeholder="Guest, booking reference, or room"></label><label>View<select name="view"><option value="">All bookings</option><option value="arrivals">Arrivals today</option><option value="inhouse">In-house</option></select></label><label>Stay status<select name="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label><button type="reset" class="rb-button secondary">Reset filters</button></div></form>
     <div class="rb-table-scroll table-responsive">
       <table class="rb-table">
         <thead>
@@ -83,25 +83,7 @@ require __DIR__ . '/../../includes/header.php';
     </form>
     <p id="live-walkin-status" role="status"></p>
   </dialog>
-  <section class="rb-card mt-4" id="discount-catalog" aria-labelledby="discount-catalog-title" hidden>
-    <div class="rb-section-heading"><div><p class="admin-card-kicker">RATES AND OFFERS</p><h2 id="discount-catalog-title">Discount Catalog</h2></div></div>
-    <form id="discount-catalog-form" class="rb-form-grid mt-3">
-      <label>Existing discount<select name="discount_id">
-          <option value="">Create a discount</option>
-        </select></label>
-      <label>Code<input name="code" required maxlength="50" pattern="[A-Za-z0-9_-]+"></label>
-      <label>Name<input name="name" required maxlength="100"></label>
-      <label>Percentage<input name="percent" type="number" min="0" max="100" step="0.01" value="0" required></label>
-      <label>Fixed amount<input name="fixed" type="number" min="0" step="0.01" value="0" required></label>
-      <div class="rb-discount-actions">
-        <label class="rb-discount-active"><input name="is_active" type="checkbox" checked> <span>Active discount</span></label>
-        <button type="submit" class="rb-button">Save discount</button>
-      </div>
-    </form>
-    <p id="discount-catalog-status" role="status">Enter either a percentage or fixed amount.</p>
-  </section>
 </div>
 <script src="../../assets/js/admin-bookings.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-bookings.js') ?>" defer></script>
-<script src="../../assets/js/admin-discounts.js" defer></script>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

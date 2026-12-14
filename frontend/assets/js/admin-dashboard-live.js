@@ -52,21 +52,9 @@
       cards.append(card);
     });
     analytics.append(chart, cards);
-    const rooms = data.rooms.filter(room => room.is_active), available = rooms.filter(room => room.status === 'Available').length;
-    get('dash-readiness').textContent = `${available} available`;
-    get('dash-availability').textContent = `${available} of ${rooms.length} active rooms available`;
-    const list = get('dash-rooms'); list.replaceChildren();
-    const roomStatusClass = { 'Available': 'available', 'Occupied': 'occupied', 'For Cleaning': 'cleaning', 'Out of Service': 'out-of-service' };
-    rooms.forEach(room => {
-      const row = element('article', 'dash-room-row');
-      const icon = element('span', 'dash-room-icon'); icon.setAttribute('aria-hidden', 'true');
-      const details = element('div', 'dash-room-details'); details.append(element('strong', '', `Room ${room.room_number}`), element('span', '', room.type_name));
-      const badge = element('span', 'dash-room-status', room.status); badge.dataset.status = roomStatusClass[room.status] || 'other';
-      row.append(icon, details, badge); list.append(row);
-    });
-    if (!rooms.length) list.append(element('p', 'dash-room-empty', 'No active rooms available.'));
-    const categories = new Map(); recent.filter(item => item.status !== 'Cancelled').forEach(item => { const room = rooms.find(r => String(r.room_number) === String(item.room_number)); const name = room?.type_name || 'Other'; categories.set(name, (categories.get(name) || 0) + 1); });
-    get('dash-category-period').textContent = 'Latest 200 bookings';
+    renderRoomStatus();
+    const categories = new Map(Object.entries(data.room_type_counts || {}));
+    get('dash-category-period').textContent = 'All bookings';
     const categoryList = get('dash-categories'); categoryList.replaceChildren();
     if (!categories.size) categoryList.append(element('p', '', 'No bookings yet.'));
     const categoryTotal = [...categories.values()].reduce((sum, count) => sum + count, 0);
@@ -81,6 +69,24 @@
       const fill = element('span', 'dash-category-fill'); fill.style.width = `${categoryTotal ? count / categoryTotal * 100 : 0}%`; track.append(fill);
       item.append(heading, track); categoryList.append(item);
     });
+  }
+  function renderRoomStatus() {
+    const rooms = data.rooms.filter(room => room.is_active), available = rooms.filter(room => room.status === 'Available').length;
+    get('dash-readiness').textContent = `${available} available`;
+    const list = get('dash-rooms'); list.replaceChildren();
+    const roomStatusClass = { 'Available': 'available', 'Occupied': 'occupied', 'For Cleaning': 'cleaning', 'Out of Service': 'out-of-service' };
+    rooms.forEach(room => {
+      const row = element('article', 'dash-room-row');
+      const icon = element('span', 'dash-room-icon'); icon.setAttribute('aria-hidden', 'true');
+      const details = element('div', 'dash-room-details'); details.append(element('strong', '', `Room ${room.room_number}`), element('span', '', room.type_name));
+      const badge = element('span', 'dash-room-status', room.status); badge.dataset.status = roomStatusClass[room.status] || 'other';
+      row.append(icon, details, badge); list.append(row);
+    });
+    if (!rooms.length) list.append(element('p', 'dash-room-empty', 'No active rooms available.'));
+    const timestamp = new Date();
+    const day = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric' }).format(timestamp);
+    const time = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true }).format(timestamp);
+    get('dash-room-updated').textContent = `${day} at ${time}`;
   }
   function renderRevenue() {
     const days = period === 'daily' ? 1 : period === 'weekly' ? 7 : 30, records = data.revenue_history.slice(-days), chart = get('dash-chart'); chart.replaceChildren();
@@ -182,14 +188,8 @@
       const button = element('button', 'dash-day-number', String(Number(key.slice(-2)))); button.type = 'button'; button.classList.toggle('is-unavailable', unavailable); button.setAttribute('aria-label', `${key}${unavailable ? ', unavailable for arrival' : ''}`); button.addEventListener('click', () => { selected = key; renderCalendar(); }); day.append(button);
       const events = element('div', 'dash-day-events');
       const dayItems = visibleReservations.filter(item => item.status !== 'Cancelled' && dateKey(item.scheduled_start) <= key && dateKey(item.scheduled_end) >= key);
-      dayItems.slice(0, 3).forEach(item => { const link = element('a', 'dash-calendar-pill', `Room ${item.room_number} · ${item.display_status}`); link.dataset.status = statusClass(item); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`; events.append(link); });
-      if (dayItems.length > 3) {
-        const details = get('dash-calendar-details');
-        const more = element(details ? 'button' : 'a', 'dash-more', `+${dayItems.length - 3} more`);
-        if (details) { more.type = 'button'; more.addEventListener('click', () => { selected = key; renderCalendar(); get('dash-calendar-details')?.focus(); }); }
-        else more.href = 'reservations-billing.php';
-        events.append(more);
-      }
+      dayItems.slice(0, 2).forEach(item => { const label = item.status === 'Completed' ? 'Completed' : item.display_status; const text = `Room ${item.room_number} · ${label}`; const link = element('a', 'dash-calendar-pill', text); link.title = text; link.dataset.status = statusClass(item); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`; events.append(link); });
+      if (dayItems.length > 2) { const more = element('a', 'dash-more', `+${dayItems.length - 2} more`); more.href = 'reservations-billing.php'; events.append(more); }
       day.append(events); calendar.append(day);
     }
     root.querySelectorAll('[data-calendar-view]').forEach(button => { const isActive = button.dataset.calendarView === calendarView; button.classList.toggle('is-active', isActive); button.setAttribute('aria-pressed', String(isActive)); });
@@ -226,6 +226,41 @@
     else { const d = new Date(`${anchor.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + (direction === 'next' ? 1 : -1)); anchor = d.toISOString().slice(0, 10); }
     renderCalendar();
   }));
-  fetch('../../../backend/api/dashboard.php').then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load dashboard.'); return result; }).then(result => { data = result; anchor = selected = data.revenue.business_date; data.rooms.filter(room => room.is_active).forEach(room => { const option = element('option', '', `Room ${room.room_number}`); option.value = String(room.room_id); get('dash-calendar-room').append(option); }); renderSummary(); renderBookings(); renderRevenue(); renderCalendar(); }).catch(error => { get('dash-notice').textContent = error.message || 'Could not load dashboard.'; });
+  function populateCalendarDropdown(name) {
+    const select = get(`dash-calendar-${name}`), menu = get(`dash-calendar-${name}-menu`), display = get(`dash-calendar-${name}-value`);
+    menu.replaceChildren();
+    [...select.options].forEach(option => {
+      const button = element('button', 'dropdown-item', option.textContent);
+      button.type = 'button';
+      button.classList.toggle('active', option.value === select.value);
+      if (option.value === select.value) button.setAttribute('aria-current', 'true');
+      button.addEventListener('click', () => {
+        select.value = option.value;
+        display.textContent = option.textContent;
+        menu.querySelectorAll('.dropdown-item').forEach(item => { item.classList.toggle('active', item === button); if (item === button) item.setAttribute('aria-current', 'true'); else item.removeAttribute('aria-current'); });
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      menu.append(button);
+    });
+  }
+  fetch('../../../backend/api/dashboard.php').then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load dashboard.'); return result; }).then(result => { data = result; anchor = selected = data.revenue.business_date; data.rooms.filter(room => room.is_active).forEach(room => { const option = element('option', '', `Room ${room.room_number}`); option.value = String(room.room_id); get('dash-calendar-room').append(option); }); populateCalendarDropdown('room'); populateCalendarDropdown('package'); renderSummary(); renderBookings(); renderRevenue(); renderCalendar(); }).catch(error => { get('dash-notice').textContent = error.message || 'Could not load dashboard.'; });
+  let refreshingRooms = false;
+  async function refreshRooms() {
+    if (!data || document.hidden || refreshingRooms) return;
+    refreshingRooms = true;
+    try {
+      const response = await fetch('../../../backend/api/dashboard.php?action=rooms', { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not refresh room status.');
+      data.rooms = result.rooms;
+      renderRoomStatus();
+    } catch {
+      get('dash-room-updated').textContent = 'Unable to refresh room status';
+    } finally {
+      refreshingRooms = false;
+    }
+  }
+  setInterval(refreshRooms, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRooms(); });
   setInterval(() => { if (data && !document.hidden && get('dash-calendar-room').value) { availabilityCache.clear(); renderCalendar(); } }, 30000);
 })();
