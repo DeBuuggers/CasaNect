@@ -4,6 +4,46 @@ const profileTitle = document.querySelector('#profile-panel-title');
 const titles = { menu: 'Your account', profile: 'My Profile', bookings: 'My Bookings', password: 'Change Password' };
 const requestedReservation = new URLSearchParams(window.location.search).get('reservation_id');
 let targetReservation = /^\d+$/.test(requestedReservation || '') ? requestedReservation : null;
+const cancelDialog = document.getElementById('profile-cancel-dialog');
+const cancelForm = document.getElementById('profile-cancel-form');
+const cancelReason = document.getElementById('profile-cancel-reason');
+const cancelError = document.getElementById('profile-cancel-error');
+const cancelBack = document.getElementById('profile-cancel-back');
+let cancellationBooking = null;
+
+function showCancellation(booking) {
+  cancellationBooking = booking;
+  cancelForm.reset();
+  cancelError.textContent = '';
+  document.getElementById('profile-cancel-reference').textContent = booking.booking_reference;
+  document.getElementById('profile-cancel-warning').hidden = Number(booking.paid) <= 0;
+  cancelDialog.showModal();
+  cancelReason.focus();
+}
+
+cancelDialog.addEventListener('cancel', event => event.preventDefault());
+cancelDialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); } });
+cancelDialog.addEventListener('close', () => { cancellationBooking = null; });
+cancelBack.addEventListener('click', () => cancelDialog.close());
+cancelReason.addEventListener('input', () => { cancelError.textContent = ''; });
+cancelForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const reason = cancelReason.value.trim();
+  if (!reason) { cancelError.textContent = 'Please enter a cancellation reason.'; cancelReason.focus(); return; }
+  if (!cancellationBooking) return;
+  const submit = cancelForm.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true; cancelBack.disabled = true; cancelReason.disabled = true; cancelError.textContent = '';
+  try {
+    const body = new URLSearchParams({ action: 'cancel', csrf: profilePanel.dataset.csrf, reservation_id: cancellationBooking.reservation_id, reason });
+    const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || 'Could not cancel booking.');
+    cancelDialog.close();
+    await loadBookings();
+  } catch (error) { cancelError.textContent = error.message || 'Could not cancel booking.'; }
+  finally { submit.disabled = false; cancelBack.disabled = false; cancelReason.disabled = false; }
+});
 
 function showBookingBill(data, money, receipt = false) {
   const dialog = document.createElement('dialog'); dialog.className = 'profile-bill-dialog';
@@ -81,7 +121,7 @@ async function loadBookings() {
       headingText.append(reference, title);
       const status = document.createElement('span');
       status.className = 'profile-status';
-      status.textContent = Number(booking.pending_amount) > 0 ? 'Payment pending verification' : booking.display_status;
+      status.textContent = Number(booking.pending_amount) > 0 ? 'Payment Pending Verification' : booking.display_status;
       if (booking.status === 'Cancelled') status.classList.add('is-cancelled');
       else if (booking.status === 'Pending' || Number(booking.pending_amount) > 0) status.classList.add('is-pending');
       heading.append(headingText, status);
@@ -142,19 +182,7 @@ async function loadBookings() {
       }
       if (booking.can_cancel) {
         const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'profile-booking-button is-destructive'; cancel.textContent = 'Cancel Booking';
-        cancel.addEventListener('click', async () => {
-          if (Number(booking.paid) > 0 && !confirm('This booking has a verified payment. Cancellation does not automatically issue a refund; contact the hotel about any refund. Continue?')) return;
-          const reason = prompt('Enter your cancellation reason:');
-          if (reason === null || !reason.trim()) return;
-          cancel.disabled = true;
-          cardError.textContent = '';
-          try {
-            const body = new URLSearchParams({ action: 'cancel', csrf: profilePanel.dataset.csrf, reservation_id: booking.reservation_id, reason });
-            const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body }); const result = await response.json();
-            if (!response.ok) throw new Error(result.message || 'Could not cancel booking.');
-            await loadBookings();
-          } catch (error) { cardError.textContent = error.message; cancel.disabled = false; }
-        });
+        cancel.addEventListener('click', () => showCancellation(booking));
         actions.append(cancel);
       }
       if (booking.can_request_early_checkout) {

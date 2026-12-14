@@ -37,7 +37,6 @@
           </div>
         </section>
         <section class="profile-bookings" data-profile-view="bookings" hidden>
-          <p class="profile-bookings-intro">Your stays, booking details, and payment updates in one place.</p>
           <div id="profile-bookings" aria-live="polite"></div>
         </section>
         <section class="profile-security" data-profile-view="password" hidden>
@@ -61,6 +60,20 @@
           </div>
         </section>
       </div>
+      <dialog class="profile-cancel-dialog" id="profile-cancel-dialog" aria-labelledby="profile-cancel-title" aria-describedby="profile-cancel-intro">
+        <form id="profile-cancel-form" novalidate>
+          <span class="profile-cancel-icon" aria-hidden="true">!</span>
+          <p class="eyebrow">Booking cancellation</p>
+          <h2 id="profile-cancel-title">Cancel your booking?</h2>
+          <p id="profile-cancel-intro">Please tell us why you would like to cancel this reservation.</p>
+          <span class="profile-cancel-reference" id="profile-cancel-reference"></span>
+          <p class="profile-cancel-warning" id="profile-cancel-warning" hidden>This booking has a verified payment. Cancellation does not automatically issue a refund. Please contact the hotel about any refund.</p>
+          <label for="profile-cancel-reason">Cancellation reason</label>
+          <textarea id="profile-cancel-reason" name="reason" rows="3" maxlength="1000" placeholder="Tell us your reason" required></textarea>
+          <p class="profile-cancel-error" id="profile-cancel-error" role="alert"></p>
+          <div class="profile-cancel-actions"><button type="button" class="profile-booking-button" id="profile-cancel-back">Keep Booking</button><button type="submit" class="profile-booking-button is-destructive">Confirm Cancellation</button></div>
+        </form>
+      </dialog>
     </div>
     <script src="../../assets/js/profile.js?v=<?= filemtime(__DIR__ . '/../../assets/js/profile.js') ?>" defer></script>
     <script src="../../assets/js/account.js?v=<?= filemtime(__DIR__ . '/../../assets/js/account.js') ?>" defer></script>

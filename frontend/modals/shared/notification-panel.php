@@ -6,7 +6,7 @@
             <h2 id="notification-title">Notifications</h2>
           </div>
         </div>
-        <div class="notification-toolbar flex-wrap"><span id="notification-count" aria-live="polite"></span><button type="button" id="clear-notifications">Mark All Read</button></div>
+        <div class="notification-toolbar flex-wrap"<?= empty($clientUser) ? ' hidden' : '' ?>><span id="notification-count" aria-live="polite"></span><div class="notification-toolbar-actions"><button type="button" id="clear-notifications">Mark All Read</button><button type="button" id="delete-all-notifications" class="notification-delete-all">Delete All</button></div></div>
         <p class="notification-error" id="notification-error" role="alert" hidden></p>
       </div>
       <div class="notification-scroll" id="notification-list" aria-label="Notification list"></div>

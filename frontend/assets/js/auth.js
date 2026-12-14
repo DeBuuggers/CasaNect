@@ -8,6 +8,11 @@ const welcomeSignup = document.querySelector('#welcome-signup');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let switchTimer;
 
+function setResult(element, message, isError = false) {
+  element.textContent = message;
+  element.classList.toggle('is-error', isError && Boolean(message));
+}
+
 function setVisible(element, visible) {
   element.hidden = !visible;
   element.inert = !visible;
@@ -41,7 +46,7 @@ if (shell) {
 
 if (new URLSearchParams(window.location.search).get('password_updated') === '1') {
   const feedback = document.querySelector('#user-login-form .auth-result, #admin-login-form .auth-result');
-  if (feedback) feedback.textContent = 'Your password has been changed. Please log in with your new password.';
+  if (feedback) setResult(feedback, 'Your password has been changed. Please log in with your new password.');
 }
 
 document.querySelectorAll('[data-password-toggle]').forEach((button) => {
@@ -69,6 +74,7 @@ function validateInput(input, form) {
   const emailFormat = /^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i;
   let message = '';
   if (input.required && !value) message = 'This field is required.';
+  else if (value && form.id === 'signup-form' && ['first_name', 'last_name'].includes(input.name) && /(?:^|[\s\-'’])\p{Ll}/u.test(value)) message = 'Start each name with a capital letter.';
   else if (value && input.type === 'email' && (input.validity.typeMismatch || (form.id === 'signup-form' && !emailFormat.test(value)))) message = 'Enter a valid email address, such as name@example.com.';
   else if (value && input.name === 'identifier' && !/^[0-9]{11}$/.test(value)) {
     const email = document.createElement('input');
@@ -86,9 +92,10 @@ document.querySelectorAll('.auth-form').forEach((form) => {
   const inputs = [...form.querySelectorAll('input:not([type="hidden"])')];
   inputs.forEach((input) => input.addEventListener('input', () => {
     if (form.id === 'signup-form' && input.name === 'phone') input.value = input.value.replace(/[^0-9]/g, '');
+    if (form.id === 'signup-form' && ['first_name', 'last_name'].includes(input.name) && input.value.trim()) validateInput(input, form);
     if (input.getAttribute('aria-invalid') === 'true') validateInput(input, form);
     if (input.name === 'password' && form.elements.confirm_password && form.elements.confirm_password.value) validateInput(form.elements.confirm_password, form);
-    form.querySelector('.auth-result').textContent = '';
+    setResult(form.querySelector('.auth-result'), '');
   }));
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -104,25 +111,32 @@ document.querySelectorAll('.auth-form').forEach((form) => {
     data.set('action', registering ? 'register' : 'login');
     if (!registering) data.set('portal', form.id === 'admin-login-form' ? 'admin' : 'client');
     submit.disabled = true;
-    result.textContent = registering ? 'Creating account...' : 'Signing in...';
+    setResult(result, registering ? 'Creating account...' : 'Signing in...');
     try {
       const response = await fetch('../../../backend/api/auth.php', { method: 'POST', body: data });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.message || 'Sign-in failed.');
+      if (!response.ok) {
+        const problem = new Error(body.message || 'Sign-in failed.');
+        problem.field = body.field;
+        throw problem;
+      }
       if (registering) {
         const identifier = form.elements.phone.value.trim();
+        setResult(result, '');
         form.reset();
         updatePasswordFeedback();
         switchView('login', true);
         document.querySelector('#user-identifier').value = identifier;
-        document.querySelector('#user-login-form .auth-result').textContent = body.message;
+        setResult(document.querySelector('#user-login-form .auth-result'), body.message);
         document.querySelector('#user-password').focus();
         submit.disabled = false;
       } else {
         window.location.assign(body.redirect === 'admin' ? '../admin/dashboard.php' : '../../../index.php');
       }
     } catch (error) {
-      result.textContent = error.message || 'Sign-in is temporarily unavailable.';
+      const input = registering && ['first_name', 'last_name', 'phone', 'email'].includes(error.field) ? form.elements[error.field] : null;
+      if (input) { setResult(result, ''); errorFor(input, error.message); input.focus(); }
+      else setResult(result, error.message || 'Sign-in is temporarily unavailable.', true);
       submit.disabled = false;
     }
   });

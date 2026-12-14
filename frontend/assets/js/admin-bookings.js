@@ -135,6 +135,12 @@
     [details.guest_name, `Room ${details.room_number}`, details.display_status].forEach(value => { const pill = document.createElement('span'); pill.textContent = value; summary.append(pill); });
     const closeTop = document.createElement('button'); closeTop.type = 'button'; closeTop.className = 'rb-live-folio-close'; closeTop.setAttribute('aria-label', 'Close booking details'); closeTop.textContent = '×'; closeTop.addEventListener('click', () => dialog.close());
     header.append(eyebrow, title, summary, closeTop); dialog.append(header);
+    if (details.status === 'Cancelled' && details.cancellation_reason) {
+      const notice = document.createElement('div'); notice.className = 'rb-cancellation-notice';
+      const label = document.createElement('strong'); label.textContent = 'Cancellation reason';
+      const reason = document.createElement('p'); reason.textContent = details.cancellation_reason;
+      notice.append(label, reason); dialog.append(notice);
+    }
     const dialogError = document.createElement('p'); dialogError.setAttribute('role', 'alert'); dialog.append(dialogError);
     const heading = document.createElement('h3'); heading.className = 'rb-live-folio-section-title'; heading.textContent = 'Folio items'; dialog.append(heading);
     const items = document.createElement('div'); items.className = 'rb-live-folio-items'; dialog.append(items);
@@ -207,7 +213,7 @@
       const heading = document.createElement('h3'); heading.textContent = 'Record desk payment'; form.append(heading);
       const method = document.createElement('select'); method.setAttribute('aria-label','Payment method');
       const field = (label, control) => { const wrapper = document.createElement('label'); wrapper.textContent = label; wrapper.append(control); form.append(wrapper); return wrapper; };
-      [['cash','Cash'],['card','Credit card'],['debit','Debit card']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; method.append(option); }); field('Payment method', method);
+      [['cash','Cash'],['card','Credit Card'],['debit','Debit Card']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; method.append(option); }); field('Payment method', method);
       const amount = document.createElement('input'); amount.type = 'number'; amount.min = '0.01'; amount.max = String(details.balance); amount.step = '0.01'; amount.value = String(details.balance); amount.required = true; amount.setAttribute('aria-label','Payment amount'); field('Amount', amount);
       const tendered = document.createElement('input'); tendered.type = 'number'; tendered.min = '0.01'; tendered.step = '0.01'; tendered.placeholder = 'Enter cash received'; tendered.setAttribute('aria-label','Cash received'); tendered.required = true; const tenderedField = field('Cash received', tendered);
       const reference = document.createElement('input'); reference.type = 'text'; reference.maxLength = 100; reference.placeholder = 'Optional'; reference.setAttribute('aria-label','Payment reference'); field('Reference', reference);
@@ -387,9 +393,12 @@
         row.dataset.status = booking.status;
         row.dataset.startDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(booking.scheduled_start));
         row.dataset.search = `${booking.booking_reference} ${booking.guest_name} ${booking.room_number} ${booking.room_type}`.toLowerCase();
-        [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value) => {
+        [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value, index) => {
           const cell = document.createElement('td');
           cell.textContent = value;
+          if (index === 6 && booking.status === 'Cancelled' && booking.cancellation_reason) {
+            const reason = document.createElement('small'); reason.className = 'rb-cancellation-reason'; reason.textContent = `Reason: ${booking.cancellation_reason}`; cell.append(reason);
+          }
           row.append(cell);
         });
         const actions = document.createElement('td');

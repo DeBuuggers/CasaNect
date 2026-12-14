@@ -10,7 +10,7 @@ require __DIR__ . '/../../includes/header.php';
     <div class="rb-section-heading">
       <div>
         <p class="admin-card-kicker">THE RESERVATIONS BOOK</p>
-        <h2 id="live-reservations-title">Reservations queue</h2>
+        <h2 id="live-reservations-title">Reservations Queue</h2>
       </div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button>
     </div>
     <p id="live-reservations-status" role="status">Loading reservations…</p>
@@ -84,7 +84,7 @@ require __DIR__ . '/../../includes/header.php';
     <p id="live-walkin-status" role="status"></p>
   </dialog>
   <section class="rb-card mt-4" id="discount-catalog" aria-labelledby="discount-catalog-title" hidden>
-    <div class="rb-section-heading"><div><p class="admin-card-kicker">RATES AND OFFERS</p><h2 id="discount-catalog-title">Discount catalog</h2></div></div>
+    <div class="rb-section-heading"><div><p class="admin-card-kicker">RATES AND OFFERS</p><h2 id="discount-catalog-title">Discount Catalog</h2></div></div>
     <form id="discount-catalog-form" class="rb-form-grid mt-3">
       <label>Existing discount<select name="discount_id">
           <option value="">Create a discount</option>

@@ -214,6 +214,10 @@
 .rb-live-folio-totals strong{color:#1b3b2b;font-size:15px}
 .rb-live-folio-totals .rb-live-folio-balance{padding:8px 12px;margin:-8px -4px;border-radius:10px;background:#dcecdf;color:#315c3e}
 .rb-live-folio-notice{padding:12px 15px;border-radius:10px;background:#fff5df;color:#78591e;line-height:1.5}
+.rb-live-folio .rb-cancellation-notice{margin:20px 0 0;padding:14px 16px;border:1px solid #efd6d0;border-radius:12px;background:#fdf1ee;color:#873f35;overflow-wrap:anywhere}
+.rb-live-folio .rb-cancellation-notice strong{font-size:12px}
+.rb-live-folio .rb-cancellation-notice p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap}
+#reservations-app .rb-cancellation-reason{max-width:220px;margin-top:8px;color:#963e35;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .rb-live-folio-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:20px 0}
 .rb-live-folio-option{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:15px;border:1px solid #e2ebe3;border-radius:14px}
 .rb-live-folio-option label,.rb-live-folio-payment label{display:flex;flex:1 1 150px;flex-direction:column;gap:7px;min-width:0;color:#5d7263;font-size:12px;font-weight:600}

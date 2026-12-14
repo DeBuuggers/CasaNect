@@ -31,14 +31,14 @@
         if (!item.is_archived) {
           const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'sa-button'; edit.textContent = 'Edit';
           edit.addEventListener('click', () => { form.elements.announcement_id.value = item.announcement_id; form.elements.type.value = item.announcement_type; form.elements.title.value = item.title; form.elements.body.value = item.body; form.elements.display_order.value = item.display_order; form.elements.publish_at.value = manilaInput(item.publish_at); form.elements.expires_at.value = manilaInput(item.expires_at); form.elements.title.focus(); });
-          const archive = document.createElement('button'); archive.type = 'button'; archive.className = 'sa-button'; archive.textContent = 'Archive';
+          const archive = document.createElement('button'); archive.type = 'button'; archive.className = 'sa-button sa-action-danger'; archive.textContent = 'Archive';
           archive.addEventListener('click', async () => {
             if (!confirm('Archive this content?')) return;
             archive.disabled = true;
             try { const data = new FormData(); data.set('action','archive'); data.set('announcement_id',item.announcement_id); const result = await send(data); await load(); status.textContent = result.message; }
             catch (error) { status.textContent = error.message; archive.disabled = false; }
           });
-          entry.append(edit, archive);
+          const actions = document.createElement('div'); actions.className = 'sa-actions'; actions.append(edit, archive); entry.append(actions);
         }
         list.append(entry);
       });

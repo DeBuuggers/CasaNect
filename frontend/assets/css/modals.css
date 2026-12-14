@@ -56,6 +56,18 @@
   font-size: 13px;
 }
 
+.notification-toolbar[hidden] {
+  display: none;
+}
+
+.notification-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
 .notification-toolbar>span {
   padding: 6px 10px;
   border-radius: 30px;
@@ -95,6 +107,17 @@
 
 .notification-toolbar button:disabled {
   opacity: .4;
+}
+
+.notification-toolbar .notification-delete-all {
+  background: #f9e4e1;
+  color: #9c3d35;
+}
+
+.notification-toolbar .notification-delete-all:not(:disabled):hover,
+.notification-toolbar .notification-delete-all:not(:disabled):focus-visible {
+  background: #a94038;
+  color: white;
 }
 
 .notification-error {
@@ -246,7 +269,11 @@
 }
 
 .notification-empty {
-  padding: 65px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(36px, 7vw, 65px) 16px;
   text-align: center;
 }
 
@@ -263,17 +290,28 @@
 }
 
 .notification-empty h3 {
+  margin: 0;
   font-size: 26px;
 }
 
 .notification-empty p {
-  margin-top: 8px;
+  max-width: 280px;
+  margin: 8px 0 0;
   color: #718076;
   font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.notification-empty-icon img {
+  width: 24px;
+  height: 24px;
 }
 
 .notification-empty a {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 12px;
   padding: 8px 18px;
   border-radius: 999px;
@@ -282,6 +320,14 @@
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.notification-empty a:hover,
+.notification-empty a:focus-visible {
+  background: #315e43;
+  color: white;
+  transform: scale(1.04);
 }
 
 .notification-load-more {
@@ -678,6 +724,25 @@
 .profile-bill-note { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #f7efdf; color: #805e2f; font-size: 12px; line-height: 1.5; }
 .profile-bookings-intro, .profile-booking-card p, .profile-bill-dialog p { text-align: left; }
 
+.profile-cancel-dialog { position: fixed; inset: 0; width: min(500px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(22px, 5vw, 32px); overflow-y: auto; border: 1px solid #e9d8d4; border-radius: 22px; background: white; color: #1f3b2c; box-shadow: 0 24px 70px rgba(12, 31, 20, .25); }
+.profile-cancel-dialog::backdrop { background: rgba(13, 31, 21, .55); backdrop-filter: blur(5px); }
+.profile-cancel-dialog form { display: flex; flex-direction: column; align-items: center; }
+.profile-cancel-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 15px; border-radius: 50%; background: #fbece9; color: #a24f43; font-size: 24px; font-weight: 600; }
+.profile-cancel-dialog .eyebrow { margin: 0 0 8px; text-align: center; }
+.profile-cancel-dialog h2 { margin: 0; color: #1f3b2c; font: 400 clamp(25px, 4vw, 30px)/1.2 Gambetta, serif; text-align: center; }
+.profile-cancel-dialog #profile-cancel-intro { max-width: 360px; margin: 10px 0 0; color: #718076; font-size: 13px; line-height: 1.6; text-align: center; }
+.profile-cancel-reference { max-width: 100%; margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: #eef5ec; color: #315e43; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.profile-cancel-dialog .profile-cancel-warning { width: 100%; margin: 18px 0 0; padding: 12px 14px; border: 1px solid #eed8ad; border-radius: 12px; background: #fff6e6; color: #805e2f; font-size: 12px; line-height: 1.6; text-align: left; }
+.profile-cancel-dialog label { align-self: stretch; margin: 20px 0 7px; color: #294a36; font-size: 13px; font-weight: 600; text-align: left; }
+.profile-cancel-dialog textarea { width: 100%; min-height: 96px; padding: 12px 14px; border: 1px solid #cbdccd; border-radius: 12px; background: #fbfcfa; color: #1f3b2c; font-size: 13px; line-height: 1.5; resize: vertical; }
+.profile-cancel-dialog textarea:focus-visible { outline: 2px solid #789681; outline-offset: 2px; }
+.profile-cancel-dialog .profile-cancel-error { align-self: stretch; margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: #fbeeea; color: #9e4d41; font-size: 12px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.profile-cancel-dialog .profile-cancel-error:empty { display: none; }
+.profile-cancel-actions { display: flex; align-self: stretch; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.profile-cancel-actions .profile-booking-button { flex: 1 1 160px; min-height: 44px; }
+.profile-cancel-actions .is-destructive { border-color: #a54d42; background: #a54d42; color: white; }
+.profile-cancel-actions .is-destructive:not(:disabled):hover { border-color: #873c33; background: #873c33; color: white; }
+
 .profile-dropdown-menu {
   width: min(230px, calc(100vw - 112px));
   min-width: 0;
@@ -738,8 +803,8 @@
   color: #1f3b2c;
 }
 
-.profile-dropdown-menu .dropdown-item[data-profile-dropdown="logout"]:hover,
-.profile-dropdown-menu .dropdown-item[data-profile-dropdown="logout"]:focus-visible {
+.profile-dropdown-menu .logout-form .dropdown-item:hover,
+.profile-dropdown-menu .logout-form .dropdown-item:focus-visible {
   background: #fbe9e9;
   color: #a64444;
 }

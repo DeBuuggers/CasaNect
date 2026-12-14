@@ -79,6 +79,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
   <?php if ($activeTab === 'dashboard'): ?>
     <link href="../../assets/css/admin-dashboard.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-dashboard.css') ?>" rel="stylesheet">
   <?php endif; ?>
+  <link href="../../assets/css/admin-client-theme.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-client-theme.css') ?>" rel="stylesheet">
   <?php
   foreach (['reservations-billing', 'rooms', 'guests', 'inventory', 'staff-access', 'cash-audit'] as $module): ?>
     <script src="../../assets/js/<?= $module ?>.js?v=<?= filemtime(__DIR__ . '/../assets/js/' . $module . '.js') ?>" defer></script>
@@ -107,9 +108,8 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
               <path d="m15 15 5 5" />
             </svg><input type="search" name="search" aria-label="Search room, guest or booking" placeholder="Search..."></form>
           <button type="button" class="admin-notification-button" id="admin-notification-bell" aria-controls="admin-notifications" aria-expanded="false" aria-haspopup="dialog" aria-label="Notifications"><span class="admin-icon icon-bell" aria-hidden="true"></span><span>Notifications</span><span id="admin-notification-badge" hidden></span></button>
-          <div class="admin-topbar-divider d-none d-sm-block"></div>
           <div class="admin-account">
-            <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account menu"><span class="admin-avatar"><?= htmlspecialchars(mb_substr($adminUser['first_name'], 0, 1) . mb_substr($adminUser['last_name'], 0, 1), ENT_QUOTES, 'UTF-8') ?></span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small data-admin-profile-role><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></small></span></button>
+            <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account menu"><span class="admin-profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg></span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small data-admin-profile-role><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></small></span></button>
             <div class="admin-account-menu" id="admin-account-menu" aria-label="Account and staff handover" hidden>
               <div class="admin-account-summary"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($adminUser['email'] ?? $adminUser['phone'], ENT_QUOTES, 'UTF-8') ?></small>
                 <div class="d-flex flex-wrap gap-2 mt-2"><span class="admin-account-pill"><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></span></div>

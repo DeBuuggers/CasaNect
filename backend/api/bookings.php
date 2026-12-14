@@ -261,7 +261,20 @@ try {
             $sql = 'CALL casanect.sp_review_early_checkout(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS boolean), CAST(? AS text))';
             $arguments[] = $approve ? 'true' : 'false'; $arguments[] = $reason;
         }
-        with_database_role($user['role_name'], function (PDO $db) use ($sql, $arguments): void { $stmt = $db->prepare($sql); $stmt->execute($arguments); });
+        with_database_role($user['role_name'], function (PDO $db) use ($sql, $arguments, $action, $user, $id): void {
+            $stmt = $db->prepare($sql);
+            $stmt->execute($arguments);
+            if ($action === 'cancel' && $user['role_name'] === 'guest') {
+                $stmt = $db->prepare('SELECT casanect.fn_get_reservation_detail(CAST(? AS bigint), CAST(? AS bigint))');
+                $stmt->execute([$user['user_id'], $id]);
+                $detail = json_decode((string) $stmt->fetchColumn(), true);
+                if (!$detail || empty($detail['booking_reference']) || !isset($detail['cancellation_reason']) || trim((string) $detail['cancellation_reason']) === '') throw new RuntimeException('Could not prepare the cancellation notification.');
+                $message = sprintf('Booking %s was cancelled. Reason: %s', $detail['booking_reference'], $detail['cancellation_reason']);
+                $db->exec('RESET ROLE');
+                $stmt = $db->prepare("SELECT casanect.int_notify_roles(ARRAY['owner','super_admin']::text[], 'booking_cancelled', 'Booking cancelled', CAST(? AS text), CAST(? AS bigint), 'reservation', CAST(? AS bigint), NULL::text, NULL::bigint)");
+                $stmt->execute([$message, $id, $id]);
+            }
+        });
         booking_response(200, ['message' => 'Booking updated.']);
     }
     if ($action !== 'create' || $_SERVER['REQUEST_METHOD'] !== 'POST' || $user['role_name'] !== 'guest') booking_response(403, ['message' => 'You cannot perform this action.']);

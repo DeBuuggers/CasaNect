@@ -69,51 +69,10 @@ $heroRoom = $featuredRooms[0] ?? null;
       <h2 id="announcements-heading" class="mb-4">News from <em>the house</em></h2>
       <p id="announcements-status" role="status">Loading announcements…</p>
       <div id="announcements-carousel" class="carousel slide announcements-carousel" data-bs-interval="false" data-bs-wrap="true" aria-label="Casa Eskenita announcements" hidden>
-        <div class="carousel-inner">
-          <div class="carousel-item active">
-            <article class="announcement-slide row g-0 align-items-stretch">
-              <div class="col-12 col-lg-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Promo</span></div>
-                <p class="announcement-label">3 nights or more</p>
-                <h3>Stay longer with our 3-night rates</h3>
-                <p>Enjoy a lower nightly room rate when you stay for three nights or more.</p>
-                <a class="pill pill-light" href="rooms.php">Book a Room <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
-              </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageFamilyRoom.png" alt="Example of a guest room"></div>
-            </article>
-          </div>
-          <div class="carousel-item">
-            <article class="announcement-slide row g-0 align-items-stretch">
-              <div class="col-12 col-lg-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Update</span></div>
-                <p class="announcement-label">Guest information</p>
-                <h3>Comforts for your stay</h3>
-                <p>Complimentary shampoo, body wash, and towels are available for guests, subject to stock.</p>
-                <a class="pill pill-light" href="about.php">Learn More <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
-              </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room"></div>
-            </article>
-          </div>
-          <div class="carousel-item">
-            <article class="announcement-slide row g-0 align-items-stretch">
-              <div class="col-12 col-lg-7 announcement-slide-copy">
-                <div class="d-flex align-items-center gap-2"><img class="announcement-icon" src="../../assets/img/icons/announcement.svg" alt=""><span class="promo-label">Notice</span></div>
-                <p class="announcement-label">Help Desk</p>
-                <h3>We're here to help</h3>
-                <p>Have questions or concerns about your stay? Get in touch with our team.</p>
-                <a class="pill pill-light" href="contact.php">Contact Us <span><img src="../../assets/img/icons/arrow.svg" alt=""></span></a>
-              </div>
-              <div class="col-md-5 announcement-slide-photo"><img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of a guest room"></div>
-            </article>
-          </div>
-        </div>
+        <div class="carousel-inner"></div>
         <button class="carousel-control-prev align-items-end align-items-md-center pb-2 pb-md-0 ms-3 ms-md-0" type="button" data-bs-target="#announcements-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous announcement</span></button>
         <button class="carousel-control-next align-items-end align-items-md-center pb-2 pb-md-0 me-3 me-md-0" type="button" data-bs-target="#announcements-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next announcement</span></button>
-        <div class="carousel-indicators">
-          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Announcement 1"></button>
-          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="1" aria-label="Announcement 2"></button>
-          <button type="button" data-bs-target="#announcements-carousel" data-bs-slide-to="2" aria-label="Announcement 3"></button>
-        </div>
+        <div class="carousel-indicators"></div>
       </div>
     </section>
     <section id="about" class="section-space">

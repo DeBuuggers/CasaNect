@@ -30,9 +30,9 @@
         const select = document.createElement('select');
         Object.entries(roles).forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = user.role_name === value; select.append(option); });
         roleCell.append(select); row.append(roleCell);
-        const state = document.createElement('td'); state.textContent = user.is_active ? 'Active' : 'Inactive'; row.append(state);
+        const state = document.createElement('td'); const stateLabel = document.createElement('span'); stateLabel.className = `sa-pill${user.is_active ? '' : ' inactive'}`; stateLabel.textContent = user.is_active ? 'Active' : 'Inactive'; state.append(stateLabel); row.append(state);
         const login = document.createElement('td'); login.textContent = user.last_login_at ? new Date(user.last_login_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'Never'; row.append(login);
-        const actions = document.createElement('td');
+        const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'sa-actions';
         const save = document.createElement('button'); save.type = 'button'; save.className = 'sa-button'; save.textContent = 'Save role';
         save.addEventListener('click', async () => {
           if (select.value === user.role_name) return;
@@ -44,7 +44,7 @@
             await load(); status.textContent = result.message;
           } catch (error) { status.textContent = error.message; save.disabled = false; }
         });
-        const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'sa-button'; toggle.textContent = user.is_active ? 'Deactivate' : 'Activate';
+        const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = `sa-button ${user.is_active ? 'sa-action-danger' : 'sa-action-positive'}`; toggle.textContent = user.is_active ? 'Deactivate' : 'Activate';
         toggle.disabled = user.is_active && String(user.user_id) === actorId;
         toggle.addEventListener('click', async () => {
           if (!confirm(`${toggle.textContent} this staff account?`)) return;
@@ -54,7 +54,7 @@
             const result = await call(data); await load(); status.textContent = result.message;
           } catch (error) { status.textContent = error.message; toggle.disabled = false; }
         });
-        actions.append(save, toggle); row.append(actions); rows.append(row);
+        actionGroup.append(save, toggle); actions.append(actionGroup); row.append(actions); rows.append(row);
       }
       status.textContent = result.staff.length ? `${result.staff.length} staff accounts` : 'No staff accounts found.';
     } catch (error) { status.textContent = error.message || 'Unable to load staff.'; }

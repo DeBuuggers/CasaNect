@@ -862,9 +862,10 @@
 .qr-payment-dialog .qr-payment { margin-top: 20px; }
 .qr-payment-dialog .qr-code-image { display: block; width: min(100%, 240px); max-height: 320px; margin: 18px auto; border-radius: 12px; object-fit: contain; }
 .qr-payment-dialog .qr-details .form-label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 600; }
+.qr-payment-dialog .qr-details input[type="text"] { width: 100%; min-height: 46px; border: 1px solid #cbd9cd; border-radius: 10px; background: white; color: #1f3b2c; }
 .qr-payment-dialog .qr-details input[type="file"] { max-width: 100%; padding: 8px; color: #64766a; font-size: 13px; }
 .qr-payment-dialog .qr-details input[type="file"]::file-selector-button { margin: 0 12px 0 0; padding: 8px 14px; border: 0; border-radius: 999px; background: #1f3b2c; color: white; cursor: pointer; }
-.qr-payment-dialog .qr-details p { margin: 7px 0 0; text-align: left; }
+.qr-payment-dialog .qr-details .qr-file-hint { display: inline-flex; max-width: 100%; margin: 10px 0 0; padding: 7px 12px; border: 1px solid #d5e3d7; border-radius: 999px; background: #e9f2e7; color: #315e43; font-style: normal; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
 .qr-payment-dialog .qr-result { margin: 16px 0 0; color: #315e43; font-size: 13px; line-height: 1.55; text-align: left; overflow-wrap: anywhere; }
 .qr-payment-dialog .qr-result:empty { display: none; }
 .qr-payment-dialog .qr-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

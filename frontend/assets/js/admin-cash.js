@@ -8,7 +8,7 @@
   async function request(url,options){const response=await fetch(url,options);const result=await response.json();if(!response.ok)throw new Error(result.message||'Cash request failed.');return result;}
   async function send(action,values){const body=values instanceof FormData?values:new FormData();if(!(values instanceof FormData))Object.entries(values||{}).forEach(([key,value])=>body.set(key,value));body.set('action',action);body.set('csrf',root.dataset.csrf);return request(endpoint,{method:'POST',body});}
   function cell(row,value){const td=document.createElement('td');td.textContent=String(value??'—');row.append(td);return td;}
-  function button(label,operation){const node=document.createElement('button');node.type='button';node.className='ca-button';node.textContent=label;node.addEventListener('click',async()=>{node.disabled=true;try{await operation();}catch(error){status.textContent=error.message;}finally{node.disabled=false;}});return node;}
+  function button(label,operation){const node=document.createElement('button');node.type='button';node.className=`ca-button${label==='Approve'?' ca-action-positive':label==='Reject'?' ca-action-danger':''}`;node.textContent=label;node.addEventListener('click',async()=>{node.disabled=true;try{await operation();}catch(error){status.textContent=error.message;}finally{node.disabled=false;}});return node;}
   async function execute(action,values){const result=await send(action,values);await load();status.textContent=result.message;}
   function reviewExpense(item,approve){
     return async()=>{
@@ -51,18 +51,18 @@
       if(!reportForm.elements.from.value)reportForm.elements.from.value=data.business_date;if(!reportForm.elements.to.value)reportForm.elements.to.value=data.business_date;
       shifts.replaceChildren();data.shifts.forEach(item=>{
         const row=document.createElement('tr');[item.cashier_name,item.business_date,money(item.opening_cash),item.status==='open'?'Open':`${money(item.expected_closing_cash)} / ${money(item.closing_cash)}`,item.discrepancy_amount==null?'—':money(item.discrepancy_amount),item.status].forEach(value=>cell(row,value));
-        const actions=cell(row,'');if(data.can_manage&&item.status==='closed')actions.append(button('Review',async()=>{const notes=prompt('Review notes (optional):','');if(notes!==null)await execute('review_shift',{shift_id:item.shift_id,notes});}));shifts.append(row);
+        const actions=cell(row,'');const group=document.createElement('div');group.className='ca-actions';actions.append(group);if(data.can_manage&&item.status==='closed')group.append(button('Review',async()=>{const notes=prompt('Review notes (optional):','');if(notes!==null)await execute('review_shift',{shift_id:item.shift_id,notes});}));shifts.append(row);
       });
       movements.replaceChildren();data.movements.forEach(item=>{
-        const row=document.createElement('tr');[item.business_date,item.movement_type,money(item.amount),item.description||item.category||item.reason,item.status].forEach(value=>cell(row,value));const actions=cell(row,'');
-        if(item.has_receipt){const link=document.createElement('a');link.href=`${endpoint}?action=receipt&movement_id=${encodeURIComponent(item.movement_id)}`;link.target='_blank';link.rel='noopener';link.textContent='View receipt';actions.append(link);}
-        if(data.can_manage&&item.movement_type==='expense'&&item.status==='pending'){actions.append(button('Approve',reviewExpense(item,true)),button('Reject',reviewExpense(item,false)));}movements.append(row);
+        const row=document.createElement('tr');[item.business_date,item.movement_type,money(item.amount),item.description||item.category||item.reason,item.status].forEach(value=>cell(row,value));const actions=cell(row,'');const group=document.createElement('div');group.className='ca-actions';actions.append(group);
+        if(item.has_receipt){const link=document.createElement('a');link.className='ca-button';link.href=`${endpoint}?action=receipt&movement_id=${encodeURIComponent(item.movement_id)}`;link.target='_blank';link.rel='noopener';link.textContent='View receipt';group.append(link);}
+        if(data.can_manage&&item.movement_type==='expense'&&item.status==='pending'){group.append(button('Approve',reviewExpense(item,true)),button('Reject',reviewExpense(item,false)));}movements.append(row);
       });
       await loadExtensions(true);
       status.textContent='Cash records loaded.';
     }catch(error){status.textContent=error.message||'Could not load cash records.';}
   }
-  function handleForm(form,action){form.addEventListener('submit',async event=>{event.preventDefault();const submit=form.querySelector('[type="submit"]');submit.disabled=true;try{const result=await send(action,new FormData(form));form.reset();await load();status.textContent=result.message;}catch(error){status.textContent=error.message;}finally{submit.disabled=false;}});}
+  function handleForm(form,action){form.addEventListener('submit',async event=>{event.preventDefault();const submit=form.querySelector('[type="submit"]');submit.disabled=true;try{const result=await send(action,new FormData(form));form.reset();await load();status.textContent=result.message;}catch(error){status.textContent=error.message;}finally{submit.disabled=form===expenseForm&&!data?.my_shift;}});}
   handleForm(openForm,'open');handleForm(closeForm,'close');handleForm(expenseForm,'expense');
   reportForm.addEventListener('submit',event=>{event.preventDefault();loadPaymentEvents().catch(error=>{reportStatus.textContent=error.message;});});
   document.getElementById('cash-lock-form').addEventListener('submit',async event=>{event.preventDefault();if(!confirm('Lock records for this business date?'))return;try{await execute('lock',{business_date:event.currentTarget.elements.business_date.value});}catch(error){status.textContent=error.message;}});

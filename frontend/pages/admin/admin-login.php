@@ -12,7 +12,6 @@
 </head>
 <body class="auth-body user-auth admin-auth">
   <header class="auth-header d-flex align-items-center justify-content-end gap-3">
-    <a class="auth-header-link" href="../client/login.php">Back to User Login</a>
   </header>
   <main class="auth-main container-fluid">
     <div class="auth-shell admin-shell">

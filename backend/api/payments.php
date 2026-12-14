@@ -142,8 +142,9 @@ try {
     if ($action !== 'submit' || $user['role_name'] !== 'guest') payment_response(403, ['message' => 'You cannot perform this action.']);
     $reservation = payment_id($_POST['reservation_id'] ?? null);
     $reference = $_POST['reference_number'] ?? '';
-    if (!is_string($reference) || mb_strlen(trim($reference)) > 100) throw new InvalidArgumentException('Enter a valid payment reference.');
-    $reference = trim($reference) ?: 'SCREENSHOT-' . bin2hex(random_bytes(16));
+    if (!is_string($reference) || trim($reference) === '') throw new InvalidArgumentException('Enter your transaction reference number.');
+    $reference = trim($reference);
+    if (mb_strlen($reference, 'UTF-8') > 100) throw new InvalidArgumentException('The transaction reference must be 100 characters or fewer.');
     $file = $_FILES['proof'] ?? null;
     $extension = image_upload_extension($file);
     $result = with_database_role('guest', function (PDO $db) use ($user, $reservation, $reference, $file, $extension, &$storedPath) {

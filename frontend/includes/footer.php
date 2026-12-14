@@ -1,5 +1,5 @@
 <?php if ($adminPage ?? false): ?>
-  <footer class="admin-content-footer"><span>Casa Eskenita | Admin portal</span><span><?= ['reservations' => 'Reservations & Billing', 'rooms' => 'Rooms & Housekeeping', 'guests' => 'Guest Records', 'inventory' => 'Stock & Supplies', 'cash-audit' => 'Financial Operations', 'staff' => 'Access Governance'][$activeTab ?? 'dashboard'] ?? 'Daily property summary' ?></span></footer>
+  <footer class="admin-content-footer"><div class="admin-footer-brand"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="Casa Eskenita"><span>Casa Eskenita | Admin portal</span></div><span class="admin-footer-section"><?= ['reservations' => 'Reservations & Billing', 'rooms' => 'Rooms & Housekeeping', 'guests' => 'Guest Records', 'inventory' => 'Stock & Supplies', 'cash-audit' => 'Financial Operations', 'staff' => 'Access Governance'][$activeTab ?? 'dashboard'] ?? 'Daily property summary' ?></span></footer>
   </main>
   </div>
   </div>

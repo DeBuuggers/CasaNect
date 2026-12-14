@@ -42,6 +42,11 @@ if ($action === 'register') {
     if (isset($_SESSION['user'])) respond(409, ['message' => 'Please log out before creating an account.']);
     try {
         $details = account_details($_POST);
+        foreach (['first_name', 'last_name'] as $nameField) {
+            if (preg_match('/(?:^|[\s\-\x{2019}\x{0027}])\p{Ll}/u', $details[$nameField])) {
+                respond(422, ['message' => 'Start each name with a capital letter.', 'field' => $nameField]);
+            }
+        }
         $municipality = $_POST['municipality'] ?? null;
         $barangay = $_POST['barangay'] ?? '';
         if (!is_string($municipality) || trim($municipality) === '' || mb_strlen(trim($municipality)) > 100) {
@@ -62,7 +67,12 @@ if ($action === 'register') {
     } catch (InvalidArgumentException $e) {
         respond(422, ['message' => $e->getMessage()]);
     } catch (PDOException $e) {
-        if ($e->getCode() === '23505') respond(409, ['message' => 'This email address or phone number is already registered.']);
+        if ($e->getCode() === '23505') {
+            $constraint = $e->errorInfo[2] ?? '';
+            if (preg_match('/\b(?:uq_users_phone|users_phone_key)\b/i', $constraint)) respond(409, ['message' => 'This phone number is already registered.', 'field' => 'phone']);
+            if (preg_match('/\b(?:uq_users_email_lower|users_email_key)\b/i', $constraint)) respond(409, ['message' => 'This email address is already registered.', 'field' => 'email']);
+            respond(409, ['message' => 'This email address or phone number is already registered.']);
+        }
         if ($e->getCode() === '23514') respond(422, ['message' => 'Please check the information you entered.']);
         error_log('Registration failed: ' . $e->getMessage());
         respond(503, ['message' => 'Registration is temporarily unavailable. Please try again later.']);
@@ -72,7 +82,7 @@ if ($action === 'register') {
     }
 }
 if ($action !== 'login') respond(400, ['message' => 'Invalid request.']);
-if (isset($_SESSION['user'])) respond(409, ['message' => 'Please log out of the current account before signing in again.']);
+$previousUser = $_SESSION['user'] ?? null;
 $identifier = $_POST['identifier'] ?? '';
 $password = $_POST['password'] ?? '';
 $portal = $_POST['portal'] ?? '';
@@ -98,6 +108,16 @@ try {
         $stmt = $db->prepare('CALL casanect.sp_record_session_event(CAST(? AS bigint), ?)');
         $stmt->execute([$user['user_id'], 'login']);
     });
+    if (is_array($previousUser) && isset($previousUser['user_id'], $previousUser['role_name']) && (string) $previousUser['user_id'] !== (string) $user['user_id']) {
+        try {
+            with_database_role($previousUser['role_name'], function (PDO $db) use ($previousUser): void {
+                $stmt = $db->prepare('CALL casanect.sp_record_session_event(CAST(? AS bigint), ?)');
+                $stmt->execute([$previousUser['user_id'], 'logout']);
+            });
+        } catch (Throwable $e) {
+            error_log('Previous session logout event failed: ' . $e->getMessage());
+        }
+    }
     session_regenerate_id(true);
     $_SESSION['user'] = $user;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));

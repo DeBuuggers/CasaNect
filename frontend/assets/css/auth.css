@@ -229,6 +229,38 @@
   margin-top: 16px;
 }
 
+.auth-error:not(:empty),
+.auth-result.is-error:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #efc9c4;
+  border-radius: 16px;
+  background: #fcedea;
+  color: #913b32;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.auth-error:not(:empty)::before,
+.auth-result.is-error:not(:empty)::before {
+  content: '!';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #a84339;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .auth-switch-inline {
   margin: 24px 0 0;
   color: #6d7c71;
