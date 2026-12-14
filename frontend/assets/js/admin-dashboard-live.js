@@ -10,6 +10,7 @@
   const availabilityCache = new Map();
   const shift = (key, days) => { const d = new Date(`${key}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
   const active = item => ['Pending', 'Confirmed', 'Checked-In', 'To Be Reviewed'].includes(item.status);
+  const statusClass = item => ({ 'Pending': 'pending', 'Confirmed': 'confirmed', 'Checked-In': 'checked-in', 'To Be Reviewed': 'review', 'Completed': 'completed' })[item.status] || 'other';
   function renderBookings() {
     const view = get('dash-booking-view').value, today = data.revenue.business_date;
     const items = data.reservations.filter(item => view === 'all' || (view === 'active' ? active(item) : active(item) && dateKey(item.scheduled_start) === today));
@@ -45,15 +46,43 @@
   }
   function renderRevenue() {
     const days = period === 'daily' ? 1 : period === 'weekly' ? 7 : 30, records = data.revenue_history.slice(-days), chart = get('dash-chart'); chart.replaceChildren();
-    const total = records.reduce((sum, record) => sum + Number(record.total), 0);
-    chart.append(element('strong', 'dash-revenue-total', money(total)));
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 600 220'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Verified payments by business date');
-    const max = Math.max(1, ...records.map(record => Number(record.total)));
-    records.forEach((record, index) => { const bar = document.createElementNS(svg.namespaceURI, 'rect'), slot = 540 / Math.max(records.length, 1), width = Math.min(28, Math.max(2, slot - 3)); const height = Number(record.total) / max * 170; bar.setAttribute('x', 30 + index * slot + (slot - width) / 2); bar.setAttribute('y', 190 - height); bar.setAttribute('width', width); bar.setAttribute('height', height); bar.setAttribute('fill', '#5C836B'); const title = document.createElementNS(svg.namespaceURI, 'title'); title.textContent = `${record.business_date}: ${money(record.total)}`; bar.append(title); svg.append(bar); });
-    chart.append(svg, element('p', 'dash-chart-caption', `Verified payments · ${records[0]?.business_date || '—'}${records.length > 1 ? ` to ${records.at(-1).business_date}` : ''}`));
+    const total = records.reduce((sum, record) => sum + (Number(record.total) || 0), 0);
+    const summary = element('div', 'dash-revenue-summary'); summary.append(element('span', '', 'TOTAL VERIFIED'), element('strong', 'dash-revenue-total', money(total))); chart.append(summary);
+    const points = period === 'daily'
+      ? [['Cash', 'cash', '#2E6947'], ['Credit', 'card', '#6187A5'], ['Debit', 'debit', '#A78754'], ['QR Code', 'qrph', '#7E6DA5']].map(([label, key, color]) => ({ label, color, value: Number(records[0]?.[key]) || 0 }))
+      : records.map(record => ({ label: new Intl.DateTimeFormat('en-PH', { month:'short', day:'numeric', timeZone:'UTC' }).format(new Date(`${record.business_date}T12:00:00Z`)), color:'#5C836B', value:Number(record.total) || 0 }));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 600 260'); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${period === 'daily' ? 'Verified payments by method' : 'Verified payments by date'}. ${points.map(point => `${point.label}: ${money(point.value)}`).join('; ')}`);
+    const addSvg = (tag, attrs, text) => { const node = document.createElementNS(svg.namespaceURI, tag); Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value))); if (text !== undefined) node.textContent = text; svg.append(node); return node; };
+    const max = Math.max(0, ...points.map(point => point.value)), rawStep = max > 0 ? max / 4 : 1, magnitude = 10 ** Math.floor(Math.log10(rawStep)), step = Math.ceil(rawStep / magnitude) * magnitude, ceiling = step * 4;
+    const compact = new Intl.NumberFormat('en-PH', { notation:'compact', maximumFractionDigits:1 });
+    for (let i = 0; i <= 4; i++) {
+      const y = 205 - i * 44;
+      addSvg('line', { x1:70, x2:585, y1:y, y2:y, class:'dash-chart-gridline' });
+      addSvg('text', { x:60, y:y + 4, 'text-anchor':'end', class:'dash-chart-axis' }, `₱${compact.format(i * step)}`);
+    }
+    const slot = 515 / Math.max(points.length, 1), labelInterval = period === 'monthly' ? Math.ceil(points.length / 6) : 1;
+    points.forEach((point, index) => {
+      const width = Math.min(period === 'daily' ? 62 : 26, Math.max(3, slot * .58)), x = 70 + index * slot + (slot - width) / 2, height = Math.max(0, point.value) / ceiling * 176;
+      if (period === 'daily') addSvg('rect', { x, y:29, width, height:176, rx:5, class:'dash-chart-track', 'aria-hidden':'true' });
+      if (height > 0) { const bar = addSvg('rect', { x, y:205 - height, width, height, rx:Math.min(5, width / 2), fill:point.color, class:'dash-chart-bar', tabindex:0, 'aria-label':`${point.label}: ${money(point.value)}` }); const title = document.createElementNS(svg.namespaceURI, 'title'); title.textContent = `${point.label}: ${money(point.value)}`; bar.append(title); }
+      if (index % labelInterval === 0 || (period === 'monthly' && index === points.length - 1)) addSvg('text', { x:x + width / 2, y:229, 'text-anchor':'middle', class:'dash-chart-axis' }, point.label);
+    });
+    chart.append(svg, element('p', 'dash-chart-caption', `${period === 'daily' ? 'Payment methods' : 'Verified payments'} · ${records[0]?.business_date || '—'}${records.length > 1 ? ` to ${records.at(-1).business_date}` : ''}`));
+    if (max === 0) chart.append(element('p', 'dash-chart-empty', 'No verified payments for this period.'));
     chart.append(element('p', 'dash-chart-caption', `Completed refunds: ${money(records.reduce((sum, record) => sum + Number(record.refunds), 0))}`));
     const breakdown = get('dash-breakdown'); breakdown.replaceChildren();
-    [['Cash', 'cash'], ['Credit card', 'card'], ['Debit card', 'debit'], ['QRPh', 'qrph']].forEach(([label, key]) => breakdown.append(element('p', '', `${label}: ${money(records.reduce((sum, record) => sum + Number(record[key]), 0))}`)));
+    const methods = [['Cash', 'cash'], ['Credit card', 'card'], ['Debit card', 'debit'], ['QR Code Payment', 'qrph']].map(([label, key]) => ({ label, key, value: records.reduce((sum, record) => sum + (Number(record[key]) || 0), 0) }));
+    const methodTotal = methods.reduce((sum, method) => sum + method.value, 0);
+    methods.forEach(method => {
+      const row = element('div', 'dash-method'); row.dataset.method = method.key;
+      const heading = element('div', 'dash-method-heading');
+      const name = element('span', 'dash-method-name', method.label); name.prepend(element('i', 'dash-method-dot'));
+      heading.append(name, element('strong', '', money(method.value)));
+      const track = element('div', 'dash-method-track'), fill = element('span', 'dash-method-fill');
+      fill.style.width = `${methodTotal > 0 ? Math.min(100, Math.max(0, method.value / methodTotal * 100)) : 0}%`;
+      track.setAttribute('aria-hidden', 'true'); track.append(fill); row.append(heading, track); breakdown.append(row);
+    });
     root.querySelectorAll('[data-dash-period]').forEach(button => { const selectedPeriod = button.dataset.dashPeriod === period; button.classList.toggle('is-active', selectedPeriod); button.setAttribute('aria-pressed', String(selectedPeriod)); });
   }
   function calendarMonthData(month, room, packageValue, nights) {
@@ -111,12 +140,24 @@
       const unavailable = Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_booked);
       const button = element('button', 'dash-day-number', String(Number(key.slice(-2)))); button.type = 'button'; button.classList.toggle('is-unavailable', unavailable); button.setAttribute('aria-label', `${key}${unavailable ? ', unavailable for arrival' : ''}`); button.addEventListener('click', () => { selected = key; renderCalendar(); }); day.append(button);
       const events = element('div', 'dash-day-events');
-      visibleReservations.filter(item => item.status !== 'Cancelled' && dateKey(item.scheduled_start) <= key && dateKey(item.scheduled_end) >= key).slice(0, 3).forEach(item => { const link = element('a', 'dash-calendar-pill confirmed', `Room ${item.room_number} · ${item.display_status}`); link.href = 'reservations-billing.php'; events.append(link); }); day.append(events); calendar.append(day);
+      const dayItems = visibleReservations.filter(item => item.status !== 'Cancelled' && dateKey(item.scheduled_start) <= key && dateKey(item.scheduled_end) >= key);
+      dayItems.slice(0, 3).forEach(item => { const link = element('a', 'dash-calendar-pill', `Room ${item.room_number} · ${item.display_status}`); link.dataset.status = statusClass(item); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`; events.append(link); });
+      if (dayItems.length > 3) { const more = element('button', 'dash-more', `+${dayItems.length - 3} more`); more.type = 'button'; more.addEventListener('click', () => { selected = key; renderCalendar(); get('dash-calendar-details').focus(); }); events.append(more); }
+      day.append(events); calendar.append(day);
     }
-    const details = get('dash-calendar-details'); details.replaceChildren(element('h3', '', selected));
+    const details = get('dash-calendar-details'); details.replaceChildren();
     const matches = visibleReservations.filter(item => item.status !== 'Cancelled' && dateKey(item.scheduled_start) <= selected && dateKey(item.scheduled_end) >= selected);
-    details.append(element('p', '', matches.length ? `${matches.length} stays among the latest 200 bookings.` : 'No stays found among the latest 200 bookings.'));
-    matches.forEach(item => details.append(element('p', 'dash-detail-row', `${item.booking_reference} · ${item.guest_name} · Room ${item.room_number} · ${item.display_status}`)));
+    const heading = element('div', 'dash-agenda-heading');
+    const selectedDate = element('div'); selectedDate.append(element('span', 'dash-agenda-label', 'SELECTED DATE'), element('h3', '', date(`${selected}T12:00:00+08:00`)));
+    heading.append(selectedDate, element('span', 'dash-agenda-count', `${matches.length} ${matches.length === 1 ? 'stay' : 'stays'}`)); details.append(heading);
+    if (!matches.length) details.append(element('p', 'dash-agenda-empty', 'No stays found for this date among the latest 200 bookings.'));
+    matches.forEach(item => {
+      const row = element('article', 'dash-agenda-item'); row.dataset.status = statusClass(item);
+      const body = element('div', 'dash-agenda-item-copy'); body.append(element('strong', '', item.guest_name), element('p', '', `Room ${item.room_number} · ${item.booking_reference}`));
+      const badge = element('span', 'dash-agenda-status', item.display_status); badge.dataset.status = statusClass(item);
+      const link = element('a', 'dash-agenda-link', 'View booking'); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`;
+      row.append(body, badge, link); details.append(row);
+    });
     root.querySelectorAll('[data-calendar-view]').forEach(button => { const isActive = button.dataset.calendarView === calendarView; button.classList.toggle('is-active', isActive); button.setAttribute('aria-pressed', String(isActive)); });
   }
   get('dash-booking-view').addEventListener('change', renderBookings);
@@ -132,5 +173,5 @@
   }));
   [['Cash drawer', 'cash-audit.php'], ['Inventory', 'inventory.php'], ['Guest directory', 'guests.php']].forEach(([label, href]) => { const link = element('a', 'dash-utility-link', label); link.href = href; get('dash-shortcuts').append(link); });
   fetch('../../../backend/api/dashboard.php').then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load dashboard.'); return result; }).then(result => { data = result; anchor = selected = data.revenue.business_date; data.rooms.filter(room => room.is_active).forEach(room => { const option = element('option', '', `Room ${room.room_number}`); option.value = String(room.room_id); get('dash-calendar-room').append(option); }); renderSummary(); renderBookings(); renderRevenue(); renderCalendar(); }).catch(error => { get('dash-notice').textContent = error.message || 'Could not load dashboard.'; });
-  setInterval(() => { if (data && !document.hidden && root.querySelector('.dash-calendar-disclosure')?.open && get('dash-calendar-room').value) { availabilityCache.clear(); renderCalendar(); } }, 30000);
+  setInterval(() => { if (data && !document.hidden && get('dash-calendar-room').value) { availabilityCache.clear(); renderCalendar(); } }, 30000);
 })();

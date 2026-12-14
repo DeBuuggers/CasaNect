@@ -79,12 +79,12 @@ require __DIR__ . '/../../includes/header.php';
           <option value="cash">Cash at hotel</option>
           <option value="card_debit">Card at hotel</option>
         </select></label>
-      <button type="submit" class="rb-button">Create reservation</button>
+      <div class="rb-walkin-actions"><button type="submit" class="rb-button">Create reservation</button></div>
     </form>
     <p id="live-walkin-status" role="status"></p>
   </dialog>
-  <details class="rb-card mt-4" id="discount-catalog" hidden>
-    <summary>Discount catalog</summary>
+  <section class="rb-card mt-4" id="discount-catalog" aria-labelledby="discount-catalog-title" hidden>
+    <div class="rb-section-heading"><div><p class="admin-card-kicker">RATES AND OFFERS</p><h2 id="discount-catalog-title">Discount catalog</h2></div></div>
     <form id="discount-catalog-form" class="rb-form-grid mt-3">
       <label>Existing discount<select name="discount_id">
           <option value="">Create a discount</option>
@@ -93,11 +93,13 @@ require __DIR__ . '/../../includes/header.php';
       <label>Name<input name="name" required maxlength="100"></label>
       <label>Percentage<input name="percent" type="number" min="0" max="100" step="0.01" value="0" required></label>
       <label>Fixed amount<input name="fixed" type="number" min="0" step="0.01" value="0" required></label>
-      <label><input name="is_active" type="checkbox" checked> Active</label>
-      <button type="submit" class="rb-button">Save discount</button>
+      <div class="rb-discount-actions">
+        <label class="rb-discount-active"><input name="is_active" type="checkbox" checked> <span>Active discount</span></label>
+        <button type="submit" class="rb-button">Save discount</button>
+      </div>
     </form>
     <p id="discount-catalog-status" role="status">Enter either a percentage or fixed amount.</p>
-  </details>
+  </section>
 </div>
 <script src="../../assets/js/admin-bookings.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-bookings.js') ?>" defer></script>
 <script src="../../assets/js/admin-discounts.js" defer></script>

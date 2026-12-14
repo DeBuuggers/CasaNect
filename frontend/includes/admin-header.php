@@ -93,15 +93,15 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
   <div class="admin-app" data-admin-app>
     <div class="admin-main-column">
       <header class="admin-topbar admin-horizontal-header">
-        <a class="admin-horizontal-brand" href="dashboard.php" aria-label="CasaEskenita dashboard"><span class="admin-brand-mark"><img src="../../assets/img/logo/casaeskenita_icon.png" alt="CasaEskenita" height="34"></span></a>
-        <nav class="admin-nav admin-horizontal-nav" aria-label="Admin sections">
+        <a class="admin-horizontal-brand" href="dashboard.php" aria-label="CasaNect dashboard"><span class="admin-brand-mark"><img src="../../assets/img/logo/CasaNect.png" alt="CasaNect"></span></a>
+        <nav class="admin-nav admin-horizontal-nav order-3 order-lg-0" aria-label="Admin sections">
           <?php foreach ($adminTabs as $key => $label): ?>
             <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>" <?= $activeTab === $key ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>">
               <span><?= htmlspecialchars(['reservations' => 'Reservations', 'cash-audit' => 'Cash & Expenses', 'staff' => 'Staff Access'][$key] ?? $label, ENT_QUOTES, 'UTF-8') ?></span>
             </a>
           <?php endforeach; ?>
         </nav>
-        <div class="admin-topbar-actions">
+        <div class="admin-topbar-actions order-2 order-lg-0">
           <form class="admin-global-search" action="reservations-billing.php" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="10" cy="10" r="6" />
               <path d="m15 15 5 5" />
@@ -169,5 +169,5 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
       <main class="admin-content" id="main-content">
         <div class="admin-toast-stack" id="admin-toast-stack" aria-live="polite" aria-atomic="false"></div>
         <?php
-        return ['activeTab' => $activeTab, 'pageTitle' => $pageTitle];
+        return ['activeTab' => $activeTab, 'pageTitle' => $pageTitle, 'firstName' => $adminUser['first_name']];
         ?>
