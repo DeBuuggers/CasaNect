@@ -10,9 +10,10 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'list') {
         $search = api_string($_GET['search'] ?? '', 'search', 100, false);
         $archived = api_bool($_GET['include_archived'] ?? 'false');
-        $guests = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $search, $archived) {
-            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_guests(CAST(? AS bigint), CAST(? AS text), CAST(? AS boolean), 200, 0)');
-            $stmt->execute([$actor['user_id'], $search, $archived ? 'true' : 'false']);
+        $offset = api_nonnegative_int($_GET['offset'] ?? 0);
+        $guests = with_database_role($actor['role_name'], function (PDO $db) use ($actor, $search, $archived, $offset) {
+            $stmt = $db->prepare('SELECT * FROM casanect.fn_get_guests(CAST(? AS bigint), CAST(? AS text), CAST(? AS boolean), 200, CAST(? AS integer))');
+            $stmt->execute([$actor['user_id'], $search, $archived ? 'true' : 'false', $offset]);
             $guests = $stmt->fetchAll(PDO::FETCH_ASSOC);
             if (!$guests) return $guests;
             $ids = array_column($guests, 'guest_id');

@@ -183,7 +183,7 @@ try {
     if ($action === 'admin_list' && $_SERVER['REQUEST_METHOD'] === 'GET' && in_array($user['role_name'], ['staff', 'manager', 'owner', 'super_admin'], true)) {
         require_once __DIR__ . '/../helpers/reservation-list.php';
         $rows = with_database_role($user['role_name'], function (PDO $db) use ($user) {
-            return visible_staff_reservations($db, (int) $user['user_id'], 200);
+            return visible_staff_reservations($db, (int) $user['user_id']);
         });
         booking_response(200, ['reservations' => $rows]);
     }
@@ -201,7 +201,7 @@ try {
             $phone = api_string($_POST['phone'] ?? '', 'phone number', 11);
             if (!preg_match('/^[0-9]{11}$/D', $phone)) throw new InvalidArgumentException('Enter an 11-digit phone number.');
             $email = api_string($_POST['email'] ?? '', 'email address', 254, false);
-            if ($email !== null && !filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Enter a valid email address.');
+            if ($email !== null && (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/iD', $email))) throw new InvalidArgumentException('Enter a valid email address.');
         }
         $created = with_database_role($user['role_name'], function (PDO $db) use ($user, $data, $payment, $guestId, $first, $last, $phone, $email) {
             $stmt = $db->prepare('SELECT * FROM casanect.fn_check_room_availability(CAST(? AS integer),CAST(? AS text),CAST(? AS date),CAST(? AS integer),CAST(? AS integer),CAST(? AS integer[]))');

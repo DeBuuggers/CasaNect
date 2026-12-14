@@ -17,9 +17,162 @@
   const filters = document.getElementById('live-reservation-filters');
   filters.elements.search.value = new URLSearchParams(location.search).get('search') || '';
   filters.elements.view.value = new URLSearchParams(location.search).get('view') || '';
-  document.getElementById('walkin-open').addEventListener('click', () => walkinDialog.showModal());
+  let walkinGuests = [];
+  let walkinOptionsReady = false;
+  const walkinDropdowns = new Map();
+  function setupWalkinDropdown(select) {
+    const wrapper = document.createElement('div'); wrapper.className = 'rb-walkin-dropdown';
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'rb-walkin-dropdown-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-label', select.closest('label').firstChild.textContent.trim());
+    const text = document.createElement('span'); const arrow = document.createElement('span'); arrow.className = 'rb-walkin-chevron'; arrow.setAttribute('aria-hidden', 'true');
+    trigger.append(text, arrow);
+    const menu = document.createElement('div'); menu.className = 'rb-walkin-dropdown-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true;
+    wrapper.append(trigger, menu); select.after(wrapper); select.hidden = true; select.required = false;
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const open = () => {
+      render(); menu.classList.remove('opens-up'); menu.hidden = false;
+      const field = trigger.getBoundingClientRect(), dialogBounds = walkinDialog.getBoundingClientRect();
+      if (dialogBounds.bottom - field.bottom < Math.min(menu.offsetHeight, 160) && field.top - dialogBounds.top > dialogBounds.bottom - field.bottom) menu.classList.add('opens-up');
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+    const render = () => {
+      text.textContent = select.selectedOptions[0]?.textContent || 'Select an Option';
+      menu.replaceChildren();
+      [...select.options].forEach(option => {
+        const item = document.createElement('button'); item.type = 'button'; item.className = 'rb-walkin-dropdown-option';
+        item.setAttribute('role', 'option'); item.setAttribute('aria-selected', String(option.selected)); item.disabled = option.disabled; item.textContent = option.textContent;
+        item.addEventListener('click', () => { select.value = option.value; select.dispatchEvent(new Event('change', { bubbles: true })); close(); trigger.focus(); });
+        menu.append(item);
+      });
+      trigger.disabled = select.disabled;
+    };
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden;
+      walkinDropdowns.forEach(dropdown => dropdown.close());
+      if (opening) open();
+    });
+    wrapper.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); trigger.focus(); }
+      if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        if (menu.hidden) open();
+        const items = [...menu.querySelectorAll('button:not(:disabled)')];
+        if (items.length) { const current = items.indexOf(document.activeElement); items[(current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      }
+    });
+    select.addEventListener('change', render);
+    walkinDropdowns.set(select, { render, close }); render();
+  }
+  walkin.querySelectorAll('select').forEach(setupWalkinDropdown);
+  const childAges = document.getElementById('walkin-child-ages');
+  const checkoutSection = document.getElementById('walkin-checkout-field');
+  const nightsNote = document.getElementById('walkin-nights');
+  const isoDate = date => date.toISOString().slice(0, 10);
+  const asUTC = value => new Date(`${value}T00:00:00Z`);
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const dateText = value => value ? `${value.slice(5, 7)}/${value.slice(8, 10)}/${value.slice(0, 4)}` : 'MM/DD/YYYY';
+  function updateWalkinDates() {
+    const checkin = walkin.elements.date.value, checkout = walkin.elements.checkout_date.value;
+    const overnight = walkin.elements.package.value === 'overnight';
+    checkoutSection.hidden = !overnight;
+    document.getElementById('walkin-checkin-value').textContent = dateText(checkin);
+    document.getElementById('walkin-checkout-value').textContent = dateText(checkout);
+    const count = checkin && checkout ? Math.round((asUTC(checkout) - asUTC(checkin)) / 86400000) : 0;
+    walkin.elements.nights.value = overnight && count > 0 && count <= 60 ? String(count) : '1';
+    nightsNote.hidden = !overnight;
+    nightsNote.textContent = count > 0 && count <= 60 ? `${count} ${count === 1 ? 'night' : 'nights'}` : 'Select check-in and check-out dates.';
+  }
+  function closeWalkinCalendars() {
+    walkin.querySelectorAll('.rb-walkin-calendar').forEach(calendar => { calendar.hidden = true; });
+    walkin.querySelectorAll('[data-date-trigger]').forEach(trigger => trigger.setAttribute('aria-expanded', 'false'));
+  }
+  walkin.querySelectorAll('[data-date-trigger]').forEach(trigger => {
+    const name = trigger.dataset.dateTrigger, field = walkin.elements[name], calendar = walkin.querySelector(`[data-calendar="${name}"]`);
+    let month;
+    function draw() {
+      calendar.replaceChildren();
+      const header = document.createElement('div'); header.className = 'rb-walkin-calendar-header';
+      const prev = document.createElement('button'), next = document.createElement('button'), title = document.createElement('strong');
+      prev.type = next.type = 'button'; prev.textContent = '‹'; next.textContent = '›'; prev.setAttribute('aria-label', 'Previous month'); next.setAttribute('aria-label', 'Next month');
+      title.textContent = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(month);
+      prev.addEventListener('click', () => { month.setUTCMonth(month.getUTCMonth() - 1); draw(); });
+      next.addEventListener('click', () => { month.setUTCMonth(month.getUTCMonth() + 1); draw(); });
+      header.append(prev, title, next); calendar.append(header);
+      const grid = document.createElement('div'); grid.className = 'rb-walkin-calendar-grid';
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => { const label = document.createElement('span'); label.textContent = day; grid.append(label); });
+      const lastDay = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+      const leadingDays = month.getUTCDay();
+      const cells = Math.ceil((leadingDays + lastDay) / 7) * 7;
+      for (let index = 0; index < cells; index++) {
+        const dateObject = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), index - leadingDays + 1));
+        const dateValue = isoDate(dateObject);
+        const item = document.createElement('button'); item.type = 'button'; item.textContent = String(dateObject.getUTCDate());
+        item.classList.toggle('is-other-month', dateObject.getUTCMonth() !== month.getUTCMonth());
+        const checkin = walkin.elements.date.value;
+        const difference = checkin ? Math.round((asUTC(dateValue) - asUTC(checkin)) / 86400000) : 0;
+        item.disabled = name === 'date' ? dateValue < today() : !checkin || difference < 1 || difference > 60;
+        item.classList.toggle('is-selected', dateValue === field.value);
+        item.setAttribute('aria-label', new Intl.DateTimeFormat('en-PH', { dateStyle: 'full', timeZone: 'UTC' }).format(asUTC(dateValue)));
+        item.addEventListener('click', () => {
+          field.value = dateValue;
+          if (name === 'date' && walkin.elements.checkout_date.value) {
+            const days = Math.round((asUTC(walkin.elements.checkout_date.value) - asUTC(dateValue)) / 86400000);
+            if (days < 1 || days > 60) walkin.elements.checkout_date.value = '';
+          }
+          updateWalkinDates(); closeWalkinCalendars(); trigger.focus();
+        });
+        grid.append(item);
+      }
+      calendar.append(grid);
+    }
+    trigger.addEventListener('click', () => {
+      const show = calendar.hidden; closeWalkinCalendars(); walkinDropdowns.forEach(dropdown => dropdown.close());
+      if (!show) return;
+      const base = field.value || walkin.elements.date.value || today();
+      month = asUTC(`${base.slice(0, 7)}-01`); draw(); calendar.hidden = false;
+      const bounds = trigger.getBoundingClientRect(), container = walkinDialog.querySelector('.rb-walkin-scroll').getBoundingClientRect();
+      calendar.classList.toggle('opens-up', container.bottom - bounds.bottom < calendar.offsetHeight && bounds.top - container.top > container.bottom - bounds.bottom);
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.rb-walkin-date-field')) closeWalkinCalendars(); });
+  walkin.addEventListener('keydown', event => { if (event.key === 'Escape' && walkin.querySelector('.rb-walkin-calendar:not([hidden])')) { event.preventDefault(); event.stopPropagation(); closeWalkinCalendars(); } });
+  function renderChildAges() {
+    const countField = walkin.elements.children_count;
+    const count = Math.min(20, Math.max(0, Number.parseInt(countField.value, 10) || 0));
+    const oldValues = [...childAges.querySelectorAll('select')].map(select => select.value);
+    childAges.querySelectorAll('select').forEach(select => walkinDropdowns.delete(select));
+    childAges.replaceChildren(); childAges.hidden = count === 0;
+    for (let i = 0; i < count; i++) {
+      const label = document.createElement('label'); label.append(document.createTextNode(`Child ${i + 1} Age`));
+      const select = document.createElement('select'); select.append(new Option('Select Age', ''));
+      for (let age = 1; age <= 11; age++) select.append(new Option(`${age} ${age === 1 ? 'Month' : 'Months'}`, String(age)));
+      for (let age = 1; age <= 17; age++) select.append(new Option(`${age} ${age === 1 ? 'Year' : 'Years'}`, String(age * 12)));
+      select.value = oldValues[i] || ''; label.append(select); childAges.append(label); setupWalkinDropdown(select);
+    }
+  }
+  walkin.elements.children_count.addEventListener('input', renderChildAges);
+  const validateWalkinContact = input => {
+    const value = input.value.trim();
+    const invalid = !input.readOnly && (input.name === 'phone' ? value && !/^[0-9]{11}$/.test(value) : value && !/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i.test(value));
+    document.getElementById(`walkin-${input.name}-error`).textContent = invalid ? (input.name === 'phone' ? 'Enter exactly 11 digits.' : 'Enter a valid email address, such as name@example.com.') : '';
+    input.setCustomValidity(invalid ? (input.name === 'phone' ? 'Enter exactly 11 digits.' : 'Enter a valid email address.') : '');
+    input.setAttribute('aria-invalid', String(Boolean(invalid)));
+  };
+  ['phone', 'email'].forEach(name => {
+    const input = walkin.elements[name];
+    input.addEventListener('input', () => { if (name === 'phone') input.value = input.value.replace(/[^0-9]/g, ''); validateWalkinContact(input); });
+    input.addEventListener('blur', () => validateWalkinContact(input));
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.rb-walkin-dropdown')) walkinDropdowns.forEach(dropdown => dropdown.close()); });
+  async function openWalkin() {
+    walkinDialog.showModal();
+    await loadWalkinOptions();
+  }
+  document.getElementById('walkin-open').addEventListener('click', openWalkin);
   document.getElementById('walkin-close').addEventListener('click', () => walkinDialog.close());
-  if (new URLSearchParams(location.search).get('action') === 'walkin') walkinDialog.showModal();
+  if (new URLSearchParams(location.search).get('action') === 'walkin') openWalkin();
   function filterRows() {
     const search = filters.elements.search.value.trim().toLowerCase(), selected = filters.elements.status.value, view = filters.elements.view.value;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -30,39 +183,73 @@
   filters.addEventListener('submit', event => event.preventDefault());
   filters.addEventListener('reset', () => setTimeout(filterRows));
   async function loadWalkinOptions() {
+    const submit = walkin.querySelector('[type="submit"]');
+    walkinOptionsReady = false;
+    submit.disabled = true;
+    walkinStatus.textContent = 'Loading rooms and guests…';
     try {
-      const responses = await Promise.all([fetch('../../../backend/api/rooms.php'), fetch('../../../backend/api/guests.php')]);
-      if (responses.some(response => !response.ok)) throw new Error('Could not load rooms or guests.');
-      const [roomData, guestData] = await Promise.all(responses.map(response => response.json()));
+      async function loadGuests() {
+        const guests = [];
+        let page;
+        do {
+          const response = await fetch(`../../../backend/api/guests.php?offset=${guests.length}`, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Could not load guests. Please try again.');
+          const data = await response.json(); page = data.guests; guests.push(...page);
+        } while (page.length === 200);
+        return guests;
+      }
+      const [roomResponse, guests] = await Promise.all([fetch('../../../backend/api/rooms.php', { cache: 'no-store' }), loadGuests()]);
+      if (!roomResponse.ok) throw new Error('Could not load rooms. Please try again.');
+      const roomData = await roomResponse.json();
       const roomSelect = walkin.elements.room_id, guestSelect = walkin.elements.guest_id;
-      roomSelect.replaceChildren();
+      const selectedRoom = roomSelect.value, selectedGuest = guestSelect.value;
+      roomSelect.replaceChildren(new Option('Select a Room', ''));
       roomData.rooms.filter(room => room.is_active && room.status !== 'Out of Service').forEach(room => { const option = document.createElement('option'); option.value = room.room_id; option.textContent = `Room ${room.room_number} · ${room.type_name}`; roomSelect.append(option); });
       guestSelect.querySelectorAll('option:not(:first-child)').forEach(option => option.remove());
-      guestData.guests.filter(guest => !guest.is_archived).forEach(guest => { const option = document.createElement('option'); option.value = guest.guest_id; option.textContent = `${guest.first_name} ${guest.last_name} · ${guest.phone}`; guestSelect.append(option); });
+      walkinGuests = guests.filter(guest => !guest.is_archived);
+      walkinGuests.forEach(guest => { const option = document.createElement('option'); option.value = guest.guest_id; option.textContent = `${guest.first_name} ${guest.last_name} · ${guest.phone}`; guestSelect.append(option); });
+      roomSelect.value = [...roomSelect.options].some(option => option.value === selectedRoom) ? selectedRoom : '';
+      guestSelect.value = [...guestSelect.options].some(option => option.value === selectedGuest) ? selectedGuest : '';
+      if (selectedGuest && !guestSelect.value) ['first_name','last_name','phone','email'].forEach(name => { walkin.elements[name].value = ''; });
+      walkinDropdowns.forEach(dropdown => dropdown.render());
+      updateWalkinFields();
+      walkinStatus.textContent = roomSelect.options.length > 1 ? '' : 'No active rooms are available to select.';
+      walkinOptionsReady = roomSelect.options.length > 1;
+      submit.disabled = !walkinOptionsReady;
     } catch (error) { walkinStatus.textContent = error.message || 'Could not load rooms or guests.'; }
   }
   function updateWalkinFields() {
     const existing = Boolean(walkin.elements.guest_id.value);
     ['first_name','last_name','phone'].forEach(name => { walkin.elements[name].required = !existing; });
+    ['first_name','last_name','phone','email'].forEach(name => { walkin.elements[name].readOnly = existing; });
     const promo = walkin.elements.package.value !== 'overnight';
-    if (promo) walkin.elements.nights.value = '1';
-    walkin.elements.nights.readOnly = promo;
+    if (promo) walkin.elements.checkout_date.value = '';
+    updateWalkinDates();
   }
-  walkin.elements.guest_id.addEventListener('change', updateWalkinFields);
+  walkin.elements.guest_id.addEventListener('change', () => {
+    const guest = walkinGuests.find(item => String(item.guest_id) === walkin.elements.guest_id.value);
+    ['first_name','last_name','phone','email'].forEach(name => { walkin.elements[name].value = guest?.[name] || ''; });
+    updateWalkinFields();
+    ['phone', 'email'].forEach(name => validateWalkinContact(walkin.elements[name]));
+  });
   walkin.elements.package.addEventListener('change', updateWalkinFields);
   walkin.addEventListener('submit', async event => {
     event.preventDefault();
-    const ages = walkin.elements.child_ages.value.trim();
-    const children = ages ? ages.split(',').map(age => age.trim()) : [];
-    if (children.some(age => !/^\d+$/.test(age) || Number(age) > 17)) { walkinStatus.textContent = 'Enter child ages between 0 and 17.'; return; }
+    if (!walkin.elements.room_id.value) { walkinStatus.textContent = 'Please select a room.'; walkinDropdowns.get(walkin.elements.room_id).render(); return; }
+    const checkin = walkin.elements.date.value, checkout = walkin.elements.checkout_date.value;
+    const days = checkin && checkout ? Math.round((asUTC(checkout) - asUTC(checkin)) / 86400000) : 0;
+    if (!checkin || checkin < today() || (walkin.elements.package.value === 'overnight' && (days < 1 || days > 60))) { walkinStatus.textContent = 'Please select valid check-in and check-out dates for your stay.'; return; }
+    const ageFields = [...childAges.querySelectorAll('select')];
+    if (ageFields.some(field => !field.value)) { walkinStatus.textContent = 'Please select an age for each child.'; return; }
+    const children = ageFields.map(field => String(Math.floor(Number(field.value) / 12)));
     const button = walkin.querySelector('[type="submit"]'); button.disabled = true;
     try {
       const body = new FormData(walkin); body.set('action', 'walkin'); body.set('csrf', paymentSection.dataset.csrf); children.forEach(age => body.append('ages[]', age));
       const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body }); const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not create reservation.');
-      walkin.reset(); updateWalkinFields(); await Promise.all([load(), loadWalkinOptions()]); walkinStatus.textContent = `Reservation created: ${result.booking.p_booking_reference}.`;
+      walkin.reset(); renderChildAges(); updateWalkinFields(); await Promise.all([load(), loadWalkinOptions()]); walkinStatus.textContent = `Reservation created: ${result.booking.p_booking_reference}.`;
     } catch (error) { walkinStatus.textContent = error.message || 'Could not create reservation.'; }
-    finally { button.disabled = false; }
+    finally { button.disabled = !walkinOptionsReady; }
   });
   async function changeBooking(action, booking, values = {}) {
     const body = new URLSearchParams({ action, csrf: paymentSection.dataset.csrf, reservation_id: booking.reservation_id });
@@ -381,12 +568,21 @@
       if (!response.ok) throw new Error(data.message || 'Could not load reservations.');
       rows.replaceChildren();
       const kpis = document.getElementById('live-reservation-kpis'); kpis.replaceChildren();
-      [['Pending', 'Pending'], ['Confirmed', 'Confirmed'], ['In-house', 'Checked-In'], ['Checkout review', 'To Be Reviewed']].forEach(([label, state]) => {
+      const statusCards = [['Pending', 'Pending'], ['Confirmed', 'Confirmed'], ['In-house', 'Checked-In'], ['Checkout review', 'To Be Reviewed']];
+      const activeCount = data.reservations.filter(item => statusCards.some(([, state]) => item.status === state)).length;
+      statusCards.forEach(([label, state]) => {
         const col = document.createElement('div'); col.className = 'col-6 col-xl-3';
         const card = document.createElement('article'); card.className = 'rb-kpi';
-        const heading = document.createElement('span'); heading.textContent = label;
-        const count = document.createElement('strong'); count.textContent = String(data.reservations.filter(item => item.status === state).length);
-        card.append(heading, count); col.append(card); kpis.append(col);
+        const number = data.reservations.filter(item => item.status === state).length;
+        const percentage = activeCount ? Math.round(number / activeCount * 100) : 0;
+        const info = document.createElement('div'); info.className = 'rb-kpi-info';
+        const heading = document.createElement('span'); heading.className = 'rb-kpi-label'; heading.textContent = label;
+        const detail = document.createElement('small'); detail.textContent = `${percentage}% of active bookings`;
+        info.append(heading, detail);
+        const ring = document.createElement('div'); ring.className = 'rb-kpi-ring';
+        ring.style.setProperty('--ring-progress', `${percentage}%`);
+        const count = document.createElement('strong'); count.textContent = String(number);
+        ring.append(count); card.append(info, ring); col.append(card); kpis.append(col);
       });
       data.reservations.forEach((booking) => {
         const row = document.createElement('tr');
@@ -395,15 +591,13 @@
         row.dataset.search = `${booking.booking_reference} ${booking.guest_name} ${booking.room_number} ${booking.room_type}`.toLowerCase();
         [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value, index) => {
           const cell = document.createElement('td');
+          cell.dataset.label = ['Reference', 'Guest', 'Room', 'Stay', 'Payment', 'Total / Balance', 'Status'][index];
           if (index === 6) {
             const badge = document.createElement('span');
             badge.className = `rb-status rb-status-${booking.status.toLowerCase().replace(/[^a-z]+/g, '-')}`;
             badge.textContent = value;
             cell.append(badge);
           } else cell.textContent = value;
-          if (index === 6 && booking.status === 'Cancelled' && booking.cancellation_reason) {
-            const reason = document.createElement('small'); reason.className = 'rb-cancellation-reason'; reason.textContent = `Reason: ${booking.cancellation_reason}`; cell.append(reason);
-          }
           row.append(cell);
         });
         const actions = document.createElement('td');
@@ -441,11 +635,16 @@
           actions.append(actionButton('Approve early checkout', async () => { if (await askConfirm('Approve this early checkout request?')) await changeBooking('review_early', booking, { approve: 'true', reason: '' }); }));
           actions.append(actionButton('Decline early checkout', async () => { const reason = await askInput('Reason for declining:'); if (reason?.trim()) await changeBooking('review_early', booking, { approve: 'false', reason }); }));
         }
-        styleQueueActions(actions); row.append(actions);
+        styleQueueActions(actions);
+        const actionGroup = actions.firstElementChild;
+        const actionMenu = document.createElement('details'); actionMenu.className = 'rb-booking-actions-menu';
+        const actionHeading = document.createElement('summary'); actionHeading.textContent = 'Actions';
+        actionMenu.append(actionHeading, actionGroup); actions.append(actionMenu);
+        actions.className = 'rb-booking-actions-cell'; row.append(actions);
         rows.append(row);
       });
       filterRows();
-      status.textContent = data.reservations.length ? `${data.reservations.length} most recent reservations` : 'No reservations yet.';
+      status.textContent = data.reservations.length ? `${data.reservations.length} reservations` : 'No reservations yet.';
     } catch (error) { status.textContent = error.message || 'Could not load reservations.'; }
   }
   document.getElementById('live-reservations-refresh').addEventListener('click', load);
@@ -455,5 +654,4 @@
   loadPayments();
   if (targetReservation && !targetPayment) showDetails({ reservation_id:targetReservation }).catch(error => { status.textContent = error.message; });
   updateWalkinFields();
-  loadWalkinOptions();
 })();
