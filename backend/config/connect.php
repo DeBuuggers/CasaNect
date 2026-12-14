@@ -5,7 +5,7 @@ declare(strict_types=1);
 $localConfigPath = dirname(__DIR__, 2) . '/.env';
 $localConfig = is_file($localConfigPath) ? parse_ini_file($localConfigPath, false, INI_SCANNER_RAW) : false;
 if (!is_array($localConfig)) {
-	throw new RuntimeException('Database configuration is missing or invalid. Copy .env.example to .env and fill in the local settings.');
+	throw new RuntimeException('Database configuration is missing or invalid');
 }
 $dbhost = $localConfig['DB_HOSTS'] ?? 'localhost';
 $dbport = $localConfig['DB_PORT'] ?? '5432';
