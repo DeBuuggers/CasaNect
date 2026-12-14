@@ -14,9 +14,9 @@ require __DIR__ . '/../../includes/header.php';
       </div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button>
     </div>
     <p id="live-reservations-status" role="status">Loading reservations…</p>
-    <form id="live-reservation-filters" class="rb-filters"><div class="rb-filter-primary"><label class="rb-search"><span class="visually-hidden">Search bookings</span><input name="search" type="search" placeholder="Search guest, booking reference, or room"></label><label>View<select name="view"><option value="">All bookings</option><option value="arrivals">Arrivals today</option><option value="inhouse">In-house</option></select></label><label>Stay status<select name="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label><button type="reset" class="rb-button secondary">Reset filters</button></div></form>
-    <div class="rb-table-scroll table-responsive">
-      <table class="rb-table">
+    <form id="live-reservation-filters" class="rb-filters"><div class="rb-filter-primary"><label class="rb-search"><span>Search reservations</span><input name="search" type="search" placeholder="Guest, booking reference, or room"></label><label>View<select name="view"><option value="">All bookings</option><option value="arrivals">Arrivals today</option><option value="inhouse">In-house</option></select></label><label>Stay status<select name="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label><button type="reset" class="rb-button secondary">Reset filters</button></div></form>
+    <div class="rb-booking-list">
+      <table class="rb-table rb-booking-table">
         <thead>
           <tr>
             <th>Reference</th>
@@ -60,48 +60,41 @@ require __DIR__ . '/../../includes/header.php';
     <button type="button" class="rb-button secondary" id="qr-payments-more" hidden>Load older payments</button>
   </section>
   <dialog id="live-walkin-dialog" aria-labelledby="live-walkin-title">
-    <header class="rb-dialog-header"><div><p class="admin-card-kicker">FRONT DESK</p><h2 id="live-walkin-title">New Reservation</h2></div><button type="button" class="rb-close" id="walkin-close" aria-label="Close">&times;</button></header>
+    <div class="rb-walkin-scroll">
+    <header class="rb-dialog-header"><div><p class="admin-card-kicker">FRONT DESK</p><h2 id="live-walkin-title">New Reservation</h2><p class="rb-walkin-intro">Enter the guest and stay details to create a reservation.</p></div><button type="button" class="rb-close" id="walkin-close" aria-label="Close">&times;</button></header>
     <form id="live-walkin-form" class="rb-form-grid mt-3">
-      <label>Existing guest (optional)<select name="guest_id" id="live-walkin-guest">
-          <option value="">New guest</option>
+      <fieldset class="rb-walkin-section"><legend>Guest Information</legend><div class="rb-walkin-section-fields">
+      <label>Existing Guest (Optional)<select name="guest_id" id="live-walkin-guest">
+          <option value="">New Guest</option>
         </select></label>
-      <label>First name<input name="first_name" maxlength="100"></label><label>Last name<input name="last_name" maxlength="100"></label>
-      <label>Phone<input name="phone" type="tel" pattern="[0-9]{11}" maxlength="11"></label><label>Email (optional)<input name="email" type="email"></label>
-      <label>Room<select name="room_id" id="live-walkin-room" required></select></label>
+      <label>First Name<input name="first_name" maxlength="100"></label><label>Last Name<input name="last_name" maxlength="100"></label>
+      <label>Phone Number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" aria-describedby="walkin-phone-error"><small id="walkin-phone-error" class="rb-walkin-field-error" aria-live="polite"></small></label><label>Email (Optional)<input name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="walkin-email-error"><small id="walkin-email-error" class="rb-walkin-field-error" aria-live="polite"></small></label>
+      </div></fieldset>
+      <fieldset class="rb-walkin-section"><legend>Stay Details</legend><div class="rb-walkin-section-fields">
+      <label>Room<select name="room_id" id="live-walkin-room" required><option value="">Select a Room</option></select></label>
       <label>Package<select name="package">
           <option value="overnight">Overnight</option>
-          <option value="day">10-hour day</option>
-          <option value="night">10-hour night</option>
+          <option value="day">10-Hour Day</option>
+          <option value="night">10-Hour Night</option>
         </select></label>
-      <label>Check-in date<input name="date" type="date" required></label><label>Nights<input name="nights" type="number" min="1" max="60" value="1" required></label>
-      <label>Adults<input name="adults" type="number" min="1" max="20" value="2" required></label><label>Child ages in years<input name="child_ages" placeholder="e.g. 3, 8"></label>
-      <label>Payment option<select name="payment">
-          <option value="cash">Cash at hotel</option>
-          <option value="card_debit">Card at hotel</option>
+      <div class="rb-walkin-date-field"><span id="walkin-checkin-label">Check-In Date</span><input type="hidden" name="date"><button type="button" class="rb-walkin-date-trigger" data-date-trigger="date" aria-labelledby="walkin-checkin-label walkin-checkin-value" aria-expanded="false"><span id="walkin-checkin-value">MM/DD/YYYY</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button><div class="rb-walkin-calendar" data-calendar="date" hidden></div></div>
+      <div class="rb-walkin-date-field" id="walkin-checkout-field"><span id="walkin-checkout-label">Check-Out Date</span><input type="hidden" name="checkout_date"><button type="button" class="rb-walkin-date-trigger" data-date-trigger="checkout_date" aria-labelledby="walkin-checkout-label walkin-checkout-value" aria-expanded="false"><span id="walkin-checkout-value">MM/DD/YYYY</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg></button><div class="rb-walkin-calendar" data-calendar="checkout_date" hidden></div></div>
+      <input type="hidden" name="nights" value="1"><p class="rb-walkin-nights" id="walkin-nights" aria-live="polite">Select check-in and check-out dates.</p>
+      <label>Adults<input name="adults" type="number" min="1" max="20" value="2" required></label><label>Children<input name="children_count" type="number" min="0" max="20" value="0" required></label>
+      <div id="walkin-child-ages" class="rb-walkin-child-ages" hidden></div>
+      </div></fieldset>
+      <fieldset class="rb-walkin-section"><legend>Payment Details</legend><div class="rb-walkin-section-fields">
+      <label>Payment Option<select name="payment">
+          <option value="cash">Cash</option>
+          <option value="card_debit">Debit/Credit Card</option>
         </select></label>
-      <div class="rb-walkin-actions"><button type="submit" class="rb-button">Create reservation</button></div>
+      </div></fieldset>
+      <div class="rb-walkin-actions"><button type="submit" class="rb-button">Create Reservation</button></div>
     </form>
     <p id="live-walkin-status" role="status"></p>
+    </div>
   </dialog>
-  <section class="rb-card mt-4" id="discount-catalog" aria-labelledby="discount-catalog-title" hidden>
-    <div class="rb-section-heading"><div><p class="admin-card-kicker">RATES AND OFFERS</p><h2 id="discount-catalog-title">Discount Catalog</h2></div></div>
-    <form id="discount-catalog-form" class="rb-form-grid mt-3">
-      <label>Existing discount<select name="discount_id">
-          <option value="">Create a discount</option>
-        </select></label>
-      <label>Code<input name="code" required maxlength="50" pattern="[A-Za-z0-9_-]+"></label>
-      <label>Name<input name="name" required maxlength="100"></label>
-      <label>Percentage<input name="percent" type="number" min="0" max="100" step="0.01" value="0" required></label>
-      <label>Fixed amount<input name="fixed" type="number" min="0" step="0.01" value="0" required></label>
-      <div class="rb-discount-actions">
-        <label class="rb-discount-active"><input name="is_active" type="checkbox" checked> <span>Active discount</span></label>
-        <button type="submit" class="rb-button">Save discount</button>
-      </div>
-    </form>
-    <p id="discount-catalog-status" role="status">Enter either a percentage or fixed amount.</p>
-  </section>
 </div>
 <script src="../../assets/js/admin-bookings.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-bookings.js') ?>" defer></script>
-<script src="../../assets/js/admin-discounts.js" defer></script>
 
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

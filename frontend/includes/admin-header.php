@@ -95,7 +95,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
     <div class="admin-main-column">
       <header class="admin-topbar admin-horizontal-header">
         <a class="admin-horizontal-brand" href="dashboard.php" aria-label="CasaNect dashboard"><span class="admin-brand-mark"><img src="../../assets/img/logo/CasaNect.png" alt="CasaNect"></span></a>
-        <nav class="admin-nav admin-horizontal-nav order-3 order-lg-0" aria-label="Admin sections">
+        <nav class="admin-nav admin-horizontal-nav collapse d-lg-flex order-3 order-lg-0" id="admin-navigation" aria-label="Admin sections">
           <?php foreach ($adminTabs as $key => $label): ?>
             <a class="admin-nav-link<?= $activeTab === $key ? ' is-active' : '' ?>" href="<?= $adminRoutes[$key] ?? 'dashboard.php?tab=' . rawurlencode($key) ?>" <?= $activeTab === $key ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>">
               <span><?= htmlspecialchars(['reservations' => 'Reservations', 'cash-audit' => 'Cash & Expenses', 'staff' => 'Staff Access'][$key] ?? $label, ENT_QUOTES, 'UTF-8') ?></span>
@@ -121,6 +121,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
               <p id="admin-account-error" role="alert" hidden></p>
             </div>
           </div>
+          <button class="admin-nav-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#admin-navigation" aria-controls="admin-navigation" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
         </div>
       </header>
 

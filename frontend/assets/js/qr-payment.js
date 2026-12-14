@@ -174,6 +174,9 @@
     data.set('csrf', panel.dataset.csrf);
     data.set('reservation_id', booking.reservation_id);
     submitting = true;
+    clearInterval(interval);
+    timer.textContent = 'Submitting';
+    timer.setAttribute('aria-label', 'Submitting payment proof');
     updateButton();
     result.textContent = 'Submitting payment proof…';
     try {
@@ -199,8 +202,12 @@
       submitting = false;
       if (!submitted) {
         const failure = result.textContent;
+        timer.setAttribute('aria-label', 'Payment time remaining');
         updateTimer();
-        if (!expired) result.textContent = failure;
+        if (!expired) {
+          result.textContent = failure;
+          interval = setInterval(updateTimer, 1000);
+        }
       }
       updateButton();
     }
