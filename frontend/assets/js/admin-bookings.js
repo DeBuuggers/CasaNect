@@ -7,6 +7,7 @@
   const paymentRows = document.getElementById('qr-payments-rows');
   const paymentStatus = document.getElementById('qr-payments-status');
   const paymentMore = document.getElementById('qr-payments-more');
+  let currentPaymentDialog = null;
   let paymentCursor = null;
   const initialParams = new URLSearchParams(location.search);
   let targetPayment = /^\d+$/.test(initialParams.get('payment_id') || '') ? initialParams.get('payment_id') : null;
@@ -173,15 +174,82 @@
   document.getElementById('walkin-open').addEventListener('click', openWalkin);
   document.getElementById('walkin-close').addEventListener('click', () => walkinDialog.close());
   if (new URLSearchParams(location.search).get('action') === 'walkin') openWalkin();
+  const reservationFilterDropdowns = [];
+  filters.querySelectorAll('select').forEach(select => {
+    const wrapper = document.createElement('div'); wrapper.className = 'rb-filter-dropdown';
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'rb-filter-trigger';
+    trigger.setAttribute('aria-label', select.closest('label').querySelector('span').textContent);
+    trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+    const value = document.createElement('span'), arrow = document.createElement('span'); arrow.className = 'rb-filter-chevron'; arrow.setAttribute('aria-hidden', 'true');
+    trigger.append(value, arrow);
+    const menu = document.createElement('div'); menu.className = 'rb-filter-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true;
+    wrapper.append(trigger, menu); select.after(wrapper); select.hidden = true;
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    const render = () => {
+      value.textContent = select.selectedOptions[0]?.textContent || '';
+      menu.replaceChildren();
+      [...select.options].forEach(option => {
+        const item = document.createElement('button'); item.type = 'button'; item.setAttribute('role', 'option'); item.setAttribute('aria-selected', String(option.selected)); item.textContent = option.textContent;
+        item.addEventListener('click', () => { select.value = option.value; select.dispatchEvent(new Event('change', { bubbles: true })); close(); trigger.focus(); });
+        menu.append(item);
+      });
+    };
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden; reservationFilterDropdowns.forEach(dropdown => dropdown.close());
+      if (opening) { render(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
+    });
+    wrapper.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); trigger.focus(); }
+      if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        if (menu.hidden) { render(); menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
+        const items = [...menu.querySelectorAll('button')], current = items.indexOf(document.activeElement);
+        if (items.length) items[(current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+    select.addEventListener('change', render);
+    reservationFilterDropdowns.push({ close, render }); render();
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.rb-filter-dropdown')) reservationFilterDropdowns.forEach(dropdown => dropdown.close()); });
+  let reservationPage = 1;
+  const pagePrevious = document.getElementById('reservation-page-prev');
+  const pageNext = document.getElementById('reservation-page-next');
   function filterRows() {
     const search = filters.elements.search.value.trim().toLowerCase(), selected = filters.elements.status.value, view = filters.elements.view.value;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    rows.querySelectorAll('tr').forEach(row => { const outsideView = view === 'arrivals' ? row.dataset.startDate !== today || !['Pending', 'Confirmed'].includes(row.dataset.status) : view === 'inhouse' ? !['Checked-In', 'To Be Reviewed'].includes(row.dataset.status) : false; row.hidden = Boolean(outsideView || (selected && row.dataset.status !== selected) || (search && !row.dataset.search.includes(search))); });
+    const allRows = [...rows.querySelectorAll('tr')];
+    const matching = allRows.filter(row => {
+      const outsideView = view === 'arrivals' ? row.dataset.startDate !== today || !['Pending', 'Confirmed'].includes(row.dataset.status) : view === 'inhouse' ? !['Checked-In', 'To Be Reviewed'].includes(row.dataset.status) : false;
+      return !(outsideView || (selected && row.dataset.status !== selected) || (search && !row.dataset.search.includes(search)));
+    });
+    const size = 10, pages = Math.max(1, Math.ceil(matching.length / size));
+    reservationPage = Math.min(reservationPage, pages);
+    const start = (reservationPage - 1) * size;
+    const visible = new Set(matching.slice(start, start + size));
+    allRows.forEach(row => { row.hidden = !visible.has(row); });
+    document.querySelector('.rb-booking-list').hidden = matching.length === 0;
+    document.getElementById('reservation-empty').hidden = matching.length !== 0;
+    document.getElementById('reservation-pagination').hidden = matching.length === 0;
+    document.getElementById('reservation-page-info').textContent = matching.length ? `Showing ${start + 1}–${Math.min(start + size, matching.length)} of ${matching.length}` : 'No matching reservations';
+    document.getElementById('reservation-page-number').textContent = `${reservationPage} / ${pages}`;
+    pagePrevious.disabled = reservationPage <= 1; pageNext.disabled = reservationPage >= pages;
   }
-  filters.addEventListener('input', filterRows);
-  filters.addEventListener('change', filterRows);
+  const resetReservationPage = () => { reservationPage = 1; filterRows(); };
+  const clearReservationSearch = document.getElementById('reservation-search-clear');
+  const updateReservationSearchClear = () => { clearReservationSearch.hidden = !filters.elements.search.value; };
+  filters.elements.search.addEventListener('input', updateReservationSearchClear);
+  clearReservationSearch.addEventListener('click', () => {
+    filters.elements.search.value = '';
+    filters.elements.search.dispatchEvent(new Event('input', { bubbles: true }));
+    filters.elements.search.focus();
+  });
+  updateReservationSearchClear();
+  filters.addEventListener('input', resetReservationPage);
+  filters.addEventListener('change', resetReservationPage);
   filters.addEventListener('submit', event => event.preventDefault());
-  filters.addEventListener('reset', () => setTimeout(filterRows));
+  filters.addEventListener('reset', () => setTimeout(() => { reservationFilterDropdowns.forEach(dropdown => { dropdown.close(); dropdown.render(); }); updateReservationSearchClear(); resetReservationPage(); }));
+  pagePrevious.addEventListener('click', () => { reservationPage--; filterRows(); });
+  pageNext.addEventListener('click', () => { reservationPage++; filterRows(); });
   async function loadWalkinOptions() {
     const submit = walkin.querySelector('[type="submit"]');
     walkinOptionsReady = false;
@@ -273,7 +341,9 @@
     return new Promise(resolve => {
       const isInput = initialValue !== null;
       const dialog = document.createElement('dialog'); dialog.className = 'rb-prompt-dialog';
-      const title = document.createElement('h2'); title.textContent = isInput ? 'Enter details' : 'Please confirm';
+      const title = document.createElement('h2');
+      const emphasis = document.createElement('em'); emphasis.textContent = isInput ? 'Details' : 'Confirm';
+      title.append(document.createTextNode(isInput ? 'Enter ' : 'Please '), emphasis);
       const form = document.createElement('form');
       const description = document.createElement(isInput ? 'label' : 'p'); description.textContent = message;
       let input;
@@ -299,9 +369,9 @@
     group.className = 'rb-queue-actions';
     const tones = {
       'Confirm': 'positive', 'Check in': 'positive', 'Approve early checkout': 'positive',
-      'Approve': 'positive', 'Restore booking': 'positive', 'Confirm funds received': 'positive', 'Record completed refund': 'positive',
-      'Cancel': 'danger', 'Reject': 'danger', 'Decline early checkout': 'danger', 'Cancel refund authorization': 'danger',
-      'Guests': 'info', 'Add hours': 'info', 'Extend nights': 'info', 'Authorize full refund': 'attention'
+      'Approve': 'positive', 'Restore Booking': 'positive', 'Confirm Funds Received': 'positive', 'Record Completed Refund': 'positive',
+      'Cancel': 'danger', 'Reject': 'danger', 'Decline early checkout': 'danger', 'Cancel Refund Authorization': 'danger',
+      'Guests': 'info', 'Add hours': 'info', 'Extend nights': 'info', 'Authorize Full Refund': 'attention'
     };
     Array.from(cell.children).forEach(element => {
       const tone = tones[element.textContent.trim()];
@@ -310,7 +380,72 @@
     });
     cell.append(group);
   }
-  async function showDetails(booking) {
+  async function loadBookingGuest(guestId) {
+    let offset = 0;
+    while (true) {
+      const response = await fetch(`../../../backend/api/guests.php?action=list&include_archived=true&offset=${offset}`, { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not load the guest.');
+      const guest = data.guests.find(item => String(item.guest_id) === String(guestId));
+      if (guest) return guest;
+      if (data.guests.length < 200) throw new Error('Guest record not found.');
+      offset += data.guests.length;
+    }
+  }
+  let activeBookingPanel = null;
+  function showBookingActions(booking, extraActions, trigger) {
+    if (activeBookingPanel?.trigger === trigger) { activeBookingPanel.close(); return; }
+    activeBookingPanel?.close();
+    const dialog = document.createElement('div'); dialog.className = 'rb-booking-action-dialog'; dialog.id = 'rb-booking-actions-panel';
+    dialog.setAttribute('role', 'region'); dialog.setAttribute('aria-label', `Actions for ${booking.booking_reference}`);
+    trigger.setAttribute('aria-expanded', 'true'); trigger.setAttribute('aria-controls', dialog.id);
+    const reposition = () => {
+      if (!trigger.isConnected) { closePanel(); return; }
+      const anchor = trigger.getBoundingClientRect(), width = dialog.offsetWidth, height = dialog.offsetHeight;
+      const left = Math.max(12, Math.min(window.innerWidth - width - 12, anchor.right - width));
+      const below = window.innerHeight - anchor.bottom - 12;
+      const top = below >= height || anchor.top < below ? Math.min(anchor.bottom + 8, window.innerHeight - height - 12) : Math.max(12, anchor.top - height - 8);
+      dialog.style.left = `${left}px`; dialog.style.top = `${Math.max(12, top)}px`;
+    };
+    const dismissOutside = event => { if (!dialog.contains(event.target) && !trigger.contains(event.target) && !document.querySelector('dialog[open]')) closePanel(); };
+    const handleKey = event => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) { closePanel(); trigger.focus(); } };
+    const closePanel = () => {
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', dismissOutside); document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('resize', reposition); window.removeEventListener('scroll', reposition, true);
+      dialog.remove();
+      if (activeBookingPanel?.trigger === trigger) activeBookingPanel = null;
+    };
+    activeBookingPanel = { trigger, close: closePanel };
+    const buttons = document.createElement('div'); buttons.className = 'rb-booking-action-buttons';
+    const details = document.createElement('button'); details.type = 'button'; details.className = 'rb-booking-action-details'; details.textContent = 'Details';
+    details.addEventListener('click', () => { closePanel(); showDetails(booking, extraActions).catch(error => { status.textContent = error.message || 'Could not load details.'; }); });
+    const flag = document.createElement('button'); flag.type = 'button'; flag.className = 'rb-booking-action-flag'; flag.textContent = 'Loading Flag…'; flag.disabled = true;
+    const message = document.createElement('p'); message.className = 'rb-booking-action-message'; message.setAttribute('role', 'status');
+    buttons.append(flag, details); dialog.append(buttons, message);
+    document.getElementById('reservations-app').append(dialog); reposition();
+    document.addEventListener('click', dismissOutside); document.addEventListener('keydown', handleKey);
+    window.addEventListener('resize', reposition); window.addEventListener('scroll', reposition, true);
+    loadBookingGuest(booking.guest_id).then(guest => {
+      flag.disabled = Boolean(guest.is_archived);
+      flag.textContent = guest.is_flagged ? 'Remove Flag' : 'Flag';
+      if (guest.is_archived) message.textContent = 'This guest is archived.';
+      flag.addEventListener('click', async () => {
+        const reason = guest.is_flagged ? '' : await askInput('Enter a reason for flagging this guest:', '');
+        if (reason === null || (!guest.is_flagged && !reason.trim())) return;
+        if (guest.is_flagged && !await askConfirm('Remove the flag from this guest?')) return;
+        flag.disabled = true;
+        try {
+          const body = new URLSearchParams({ action: 'flag', csrf: paymentSection.dataset.csrf, guest_id: String(guest.guest_id), is_flagged: String(!guest.is_flagged), reason: reason.trim() });
+          const response = await fetch('../../../backend/api/guests.php', { method: 'POST', body });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message || 'Could not update the flag.');
+          closePanel(); await load(); status.textContent = result.message;
+        } catch (error) { message.textContent = error.message || 'Could not update the flag.'; flag.disabled = false; }
+      });
+    }).catch(error => { flag.textContent = 'Flag'; message.textContent = error.message || 'Could not load the guest.'; });
+  }
+  async function showDetails(booking, extraActions = null) {
     const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`);
     const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load booking.');
     const details = result.booking, dialog = document.createElement('dialog'); dialog.className = 'rb-live-folio';
@@ -322,6 +457,12 @@
     [details.guest_name, `Room ${details.room_number}`, details.display_status].forEach(value => { const pill = document.createElement('span'); pill.textContent = value; summary.append(pill); });
     const closeTop = document.createElement('button'); closeTop.type = 'button'; closeTop.className = 'rb-live-folio-close'; closeTop.setAttribute('aria-label', 'Close booking details'); closeTop.textContent = '×'; closeTop.addEventListener('click', () => dialog.close());
     header.append(eyebrow, title, summary, closeTop); dialog.append(header);
+    if (extraActions?.children.length) {
+      const actionsSection = document.createElement('section'); actionsSection.className = 'rb-live-reservation-actions';
+      const actionsTitle = document.createElement('h3'); actionsTitle.textContent = 'Reservation Actions';
+      extraActions.onclick = event => { if (event.target.closest('button')) dialog.close(); };
+      actionsSection.append(actionsTitle, extraActions); dialog.append(actionsSection);
+    }
     if (details.status === 'Cancelled' && details.cancellation_reason) {
       const notice = document.createElement('div'); notice.className = 'rb-cancellation-notice';
       const label = document.createElement('strong'); label.textContent = 'Cancellation reason';
@@ -448,6 +589,54 @@
     }
     dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
   }
+  function showPaymentActions(payment, method, state, actionGroup) {
+    currentPaymentDialog?.close();
+    const dialog = document.createElement('dialog'); dialog.className = 'rb-payment-dialog';
+    dialog.setAttribute('aria-labelledby', 'rb-payment-dialog-title');
+    const header = document.createElement('header'); header.className = 'rb-payment-dialog-header';
+    const heading = document.createElement('div');
+    const kicker = document.createElement('p'); kicker.className = 'rb-payment-dialog-kicker'; kicker.textContent = 'PAYMENT VERIFICATION';
+    const title = document.createElement('h2'); title.id = 'rb-payment-dialog-title'; title.textContent = 'Payment Details';
+    heading.append(kicker, title);
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'rb-payment-dialog-close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×'; close.addEventListener('click', () => dialog.close());
+    header.append(heading, close); dialog.append(header);
+    const summary = document.createElement('div'); summary.className = 'rb-payment-dialog-summary';
+    [['Booking', payment.booking_reference], ['Guest', payment.guest_name], ['Payment Method', method], ['Amount', money(payment.amount)], ['Transaction Reference', payment.reference_number || '—'], ['Status', state]].forEach(([label, value]) => {
+      const row = document.createElement('div'), caption = document.createElement('span'), text = document.createElement('strong');
+      caption.textContent = label; text.textContent = value; row.append(caption, text); summary.append(row);
+    });
+    dialog.append(summary);
+    const proof = document.createElement('section'); proof.className = 'rb-payment-dialog-proof';
+    const proofTitle = document.createElement('h3'); proofTitle.textContent = 'Payment Screenshot'; proof.append(proofTitle);
+    if (payment.method === 'qrph' && payment.has_proof) {
+      const url = `../../../backend/api/payments.php?action=proof&reservation_id=${encodeURIComponent(payment.reservation_id)}&payment_id=${encodeURIComponent(payment.payment_id)}`;
+      const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.setAttribute('aria-label', 'Open payment screenshot in a new tab');
+      const image = document.createElement('img'); image.src = url; image.alt = 'Payment screenshot';
+      image.addEventListener('error', () => { link.hidden = true; const error = document.createElement('p'); error.className = 'rb-payment-dialog-proof-note'; error.textContent = 'Unable to load the payment screenshot. Please try again.'; proof.append(error); });
+      link.append(image); proof.append(link);
+    } else {
+      const note = document.createElement('p'); note.className = 'rb-payment-dialog-proof-note';
+      note.textContent = payment.method === 'qrph' ? 'No screenshot is available for this payment.' : 'No screenshot is required for this payment method.';
+      proof.append(note);
+    }
+    dialog.append(proof);
+    const notice = document.createElement('p'); notice.className = 'rb-payment-dialog-notice'; notice.setAttribute('role', 'status'); dialog.append(notice);
+    if (['verified', 'rejected'].includes(payment.status)) {
+      actionGroup.replaceChildren();
+      const result = document.createElement('button'); result.type = 'button'; result.disabled = true;
+      result.setAttribute('aria-disabled', 'true');
+      result.className = `rb-payment-result rb-payment-result-${payment.status}`;
+      result.textContent = payment.status === 'verified' ? 'Approved' : 'Rejected';
+      actionGroup.append(result);
+    }
+    if (actionGroup.children.length) {
+      actionGroup.classList.add('rb-payment-dialog-actions'); dialog.append(actionGroup);
+    }
+    const observer = new MutationObserver(() => { notice.textContent = paymentStatus.textContent; });
+    observer.observe(paymentStatus, { childList: true, characterData: true, subtree: true });
+    dialog.addEventListener('close', () => { observer.disconnect(); if (currentPaymentDialog === dialog) currentPaymentDialog = null; dialog.remove(); });
+    currentPaymentDialog = dialog; document.getElementById('reservations-app').append(dialog); dialog.showModal();
+  }
   async function loadPayments(append = false) {
     if (append && !paymentCursor) return;
     paymentMore.disabled = true;
@@ -458,6 +647,7 @@
       const response = await fetch(`../../../backend/api/payments.php?${params}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load payments.');
+      if (!append && currentPaymentDialog?.open) currentPaymentDialog.close();
       const payments = result.payments;
       if (!append) paymentRows.replaceChildren();
       paymentCursor = result.next_before_id; paymentMore.hidden = !paymentCursor;
@@ -466,9 +656,17 @@
         row.dataset.paymentId = payment.payment_id;
         row.tabIndex = -1;
         const expiredProof = payment.method === 'qrph' && payment.status === 'cancelled' && payment.status_reason === 'Payment hold expired' && payment.reservation_status === 'Cancelled' && payment.has_proof;
-        const state = payment.status === 'refunded' && payment.refund_reference ? `Refunded · reference ${payment.refund_reference}` : expiredProof && payment.refund_authorized_at ? 'Refund authorized; not yet recorded' : expiredProof && payment.late_reviewed_at ? 'Funds confirmed; booking cancelled' : payment.status;
-        [payment.booking_reference, payment.guest_name, payment.method.toUpperCase(), money(payment.amount), payment.reference_number, state].forEach(value => {
-          const cell = document.createElement('td'); cell.textContent = value || '—'; row.append(cell);
+        const state = payment.status === 'refunded' && payment.refund_reference ? `Refunded · Reference ${payment.refund_reference}` : expiredProof && payment.refund_authorized_at ? 'Refund Authorized; Not Yet Recorded' : expiredProof && payment.late_reviewed_at ? 'Funds Confirmed; Booking Cancelled' : String(payment.status || '').replace(/\b[a-z]/g, letter => letter.toUpperCase());
+        const method = ({ qrph: 'QR Code Payment', cash: 'Cash', card: 'Credit Card', debit: 'Debit Card' })[payment.method] || payment.method;
+        [payment.booking_reference, payment.guest_name, method, money(payment.amount), payment.reference_number, state].forEach((value, index) => {
+          const cell = document.createElement('td');
+          if ([0, 2, 3, 5].includes(index) || (index === 4 && value)) {
+            const pill = document.createElement('span');
+            const type = index === 0 ? 'reference' : index === 2 ? `method method-${payment.method}` : index === 3 ? 'amount' : index === 4 ? (value.toLowerCase() === 'not provided' ? 'transaction-missing' : 'transaction') : `status status-${payment.status}`;
+            pill.className = `rb-payment-pill ${type.split(' ').map(part => `rb-payment-${part}`).join(' ')}`;
+            pill.textContent = index === 4 && value.toLowerCase() === 'not provided' ? 'Not Provided' : (value || '—'); cell.append(pill);
+          } else cell.textContent = value || '—';
+          row.append(cell);
         });
         if (payment.late_reviewed_at) {
           const details = document.createElement('small');
@@ -486,16 +684,11 @@
           row.lastElementChild.append(document.createElement('br'), details);
         }
         const actions = document.createElement('td');
-        if (payment.method === 'qrph' && payment.has_proof) {
-          const proof = document.createElement('a');
-          proof.href = `../../../backend/api/payments.php?action=proof&reservation_id=${encodeURIComponent(payment.reservation_id)}&payment_id=${encodeURIComponent(payment.payment_id)}`;
-          proof.target = '_blank'; proof.rel = 'noopener'; proof.textContent = 'View proof'; actions.append(proof);
-        }
-        if (payment.status === 'pending' || (expiredProof && !payment.refund_authorized_at)) {
+        if (payment.status === 'pending' && payment.reservation_status !== 'Cancelled') {
           const verify = document.createElement('button');
-          verify.type = 'button'; verify.className = 'rb-button secondary ms-2'; verify.textContent = expiredProof ? 'Restore booking' : 'Approve';
+          verify.type = 'button'; verify.className = 'rb-button secondary'; verify.textContent = 'Approve';
           verify.addEventListener('click', async () => {
-            if (!await askConfirm(expiredProof ? 'Verify this payment and restore the booking if the original room and reserved add-ons are available?' : 'Confirm that you checked this payment?')) return;
+            if (!await askConfirm('Verify this payment? Once approved, it will be marked as verified and applied to the booking balance.')) return;
             verify.disabled = true;
             try {
               const body = new URLSearchParams({ action: 'verify', csrf: paymentSection.dataset.csrf, payment_id: payment.payment_id, reservation_id: payment.reservation_id });
@@ -514,7 +707,7 @@
             if (!response.ok) throw new Error(result.message || 'Could not reject payment.');
             await Promise.all([loadPayments(),load()]); paymentStatus.textContent = result.message;
           }, paymentStatus));
-          if (expiredProof && !payment.late_reviewed_at) actions.append(actionButton('Confirm funds received', async () => {
+          if (expiredProof && !payment.late_reviewed_at) actions.append(actionButton('Confirm Funds Received', async () => {
             if (!await askConfirm('Have you confirmed that the hotel received this payment? This does not record a refund.')) return;
             const note = await askInput('How did you confirm the payment was received?'); if (!note?.trim()) return;
             const body = new URLSearchParams({ action:'review_expired_qrph', csrf:paymentSection.dataset.csrf, payment_id:payment.payment_id, note });
@@ -530,28 +723,38 @@
             if (!response.ok) throw new Error(reply.message || 'Could not update the refund.');
             await Promise.all([loadPayments(),load()]); paymentStatus.textContent = reply.message;
           };
-          if (!payment.refund_authorized_at) actions.append(actionButton('Authorize full refund', async () => {
+          if (!payment.refund_authorized_at) actions.append(actionButton('Authorize Full Refund', async () => {
             const reason = await askInput('Why is the original room or reserved add-on unavailable?'); if (!reason?.trim()) return;
             if (!await askConfirm(`Authorize a full refund of ${money(payment.amount)}? The booking cannot be restored while this authorization is active. No refund is recorded yet.`)) return;
             await refundAction('authorize_refund', reason);
           }, paymentStatus));
           else {
-            actions.append(actionButton('Record completed refund', async () => {
+            actions.append(actionButton('Record Completed Refund', async () => {
               const reference = await askInput('Completed refund transaction reference:'); if (!reference?.trim()) return;
               const reason = await askInput('Refund reason:'); if (!reason?.trim()) return;
               if (!await askConfirm(`Confirm that the full ${money(payment.amount)} has actually been returned to the guest?`)) return;
               await refundAction('record_refund', reason, reference);
             }, paymentStatus));
-            actions.append(actionButton('Cancel refund authorization', async () => {
+            actions.append(actionButton('Cancel Refund Authorization', async () => {
               if (!await askConfirm('Cancel authorization only if no refund has been sent. Continue?')) return;
               const reason = await askInput('Reason for cancelling the authorization:'); if (!reason?.trim()) return;
               await refundAction('cancel_refund_authorization', reason);
             }, paymentStatus));
           }
         }
-        styleQueueActions(actions); row.append(actions); paymentRows.append(row);
+        styleQueueActions(actions);
+        const actionGroup = actions.firstElementChild;
+        [...actionGroup.children].forEach(button => {
+          if (!['Approve', 'Reject'].includes(button.textContent.trim())) button.remove();
+        });
+        const view = document.createElement('button'); view.type = 'button'; view.className = 'rb-payment-view'; view.textContent = 'View Actions';
+        view.addEventListener('click', () => showPaymentActions(payment, method, state, actionGroup));
+        actions.replaceChildren(view);
+        row.append(actions); paymentRows.append(row);
       });
-      paymentStatus.textContent = paymentRows.children.length ? `${paymentRows.children.length} payments shown` : 'No payments yet.';
+      document.getElementById('qr-payments-table').hidden = paymentRows.children.length === 0;
+      document.getElementById('qr-payments-empty').hidden = paymentRows.children.length !== 0;
+      paymentStatus.textContent = '';
       if (targetPayment) {
         const target = paymentRows.querySelector('[data-payment-id]');
         if (target) { target.scrollIntoView({ block:'center' }); target.focus({ preventScroll:true }); }
@@ -589,19 +792,31 @@
         row.dataset.status = booking.status;
         row.dataset.startDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(booking.scheduled_start));
         row.dataset.search = `${booking.booking_reference} ${booking.guest_name} ${booking.room_number} ${booking.room_type}`.toLowerCase();
-        [booking.booking_reference, booking.guest_name, `Room ${booking.room_number} · ${booking.room_type}`, `${date(booking.scheduled_start)} – ${date(booking.scheduled_end)}`, booking.payment_option === 'qrph' ? (Number(booking.pending_amount) > 0 ? 'QRPh awaiting verification' : 'QRPh') : 'Pay at hotel', `${money(booking.total)} / ${money(booking.balance)}`, booking.display_status].forEach((value, index) => {
+        const paymentLabel = ({ cash: 'Cash', card_debit: 'Debit/Credit Card', qrph: 'QR Code Payment' })[booking.payment_option] || 'Pay at Hotel';
+        const titleCase = value => String(value || '').replace(/qrph/gi, 'QR Code Payment').replace(/\b[a-z]/g, letter => letter.toUpperCase());
+        const fields = [
+          ['Reference ID', booking.booking_reference, 'reference'],
+          ['Guest', booking.guest_name, ''],
+          ['Room', `Room ${booking.room_number} (${titleCase(booking.room_type)})`, 'room'],
+          ['Check-In', date(booking.scheduled_start), ''],
+          ['Check-Out', date(booking.scheduled_end), ''],
+          ['Payment', paymentLabel, `payment payment-${booking.payment_option}`],
+          ['Total', money(booking.total), 'amount total'],
+          ['Balance', money(booking.balance), Number(booking.balance) > 0 ? 'amount balance-due' : 'amount balance-paid'],
+          ['Status', titleCase(String(booking.display_status || '').replace(/pay at hotel/gi, paymentLabel)), 'status']
+        ];
+        fields.forEach(([label, value, kind]) => {
           const cell = document.createElement('td');
-          cell.dataset.label = ['Reference', 'Guest', 'Room', 'Stay', 'Payment', 'Total / Balance', 'Status'][index];
-          if (index === 6) {
+          cell.dataset.label = label;
+          if (kind) {
             const badge = document.createElement('span');
-            badge.className = `rb-status rb-status-${booking.status.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+            badge.className = kind === 'status' ? `rb-status rb-status-${booking.status.toLowerCase().replace(/[^a-z]+/g, '-')}` : `rb-booking-pill ${kind.split(' ').map(part => `rb-booking-${part}`).join(' ')}`;
             badge.textContent = value;
             cell.append(badge);
           } else cell.textContent = value;
           row.append(cell);
         });
         const actions = document.createElement('td');
-        actions.append(actionButton('Details', () => showDetails(booking)));
         if (booking.status === 'Pending') actions.append(actionButton('Confirm', async () => { if (await askConfirm('Confirm this fully paid reservation?')) await changeBooking('confirm', booking); }));
         if (booking.status === 'Confirmed') actions.append(actionButton('Check in', async () => { if (await askConfirm('Check in this guest?')) await changeBooking('check_in', booking); }));
         if (['Pending','Confirmed'].includes(booking.status)) actions.append(actionButton('Cancel', async () => {
@@ -637,9 +852,9 @@
         }
         styleQueueActions(actions);
         const actionGroup = actions.firstElementChild;
-        const actionMenu = document.createElement('details'); actionMenu.className = 'rb-booking-actions-menu';
-        const actionHeading = document.createElement('summary'); actionHeading.textContent = 'Actions';
-        actionMenu.append(actionHeading, actionGroup); actions.append(actionMenu);
+        const actionHeading = document.createElement('button'); actionHeading.type = 'button'; actionHeading.className = 'rb-booking-actions-trigger'; actionHeading.textContent = '•••'; actionHeading.setAttribute('aria-label', `Actions for ${booking.booking_reference}`); actionHeading.setAttribute('aria-expanded', 'false');
+        actionHeading.addEventListener('click', () => showBookingActions(booking, actionGroup, actionHeading));
+        actions.replaceChildren(actionHeading);
         actions.className = 'rb-booking-actions-cell'; row.append(actions);
         rows.append(row);
       });

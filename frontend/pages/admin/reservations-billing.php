@@ -13,18 +13,28 @@ require __DIR__ . '/../../includes/header.php';
         <h2 id="live-reservations-title">Reservations Queue</h2>
       </div><button type="button" class="rb-button secondary" id="live-reservations-refresh">Refresh</button>
     </div>
-    <p id="live-reservations-status" role="status">Loading reservations…</p>
-    <form id="live-reservation-filters" class="rb-filters"><div class="rb-filter-primary"><label class="rb-search"><span>Search reservations</span><input name="search" type="search" placeholder="Guest, booking reference, or room"></label><label>View<select name="view"><option value="">All bookings</option><option value="arrivals">Arrivals today</option><option value="inhouse">In-house</option></select></label><label>Stay status<select name="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label><button type="reset" class="rb-button secondary">Reset filters</button></div></form>
-    <div class="rb-booking-list">
+    <p id="live-reservations-status" class="visually-hidden" role="status">Loading reservations…</p>
+    <form id="live-reservation-filters" class="rb-filters">
+      <p class="rb-filter-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg> Filter Reservations</p>
+      <div class="rb-filter-primary">
+        <label class="rb-search"><span>Search Reservations</span><span class="rb-search-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input name="search" type="search" placeholder="Guest, booking reference, or room"><button type="button" id="reservation-search-clear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></span></label>
+        <label><span>View</span><select name="view"><option value="">All Bookings</option><option value="arrivals">Arrivals Today</option><option value="inhouse">In-House</option></select></label>
+        <label><span>Status</span><select name="status"><option value="">All Statuses</option><option>Pending</option><option>Confirmed</option><option>Checked-In</option><option>To Be Reviewed</option><option>Completed</option><option>Cancelled</option></select></label>
+        <button type="reset" class="rb-button secondary">Reset Filters</button>
+      </div>
+    </form>
+    <div class="rb-booking-list" tabindex="0" aria-label="Reservations table; scroll horizontally for more columns">
       <table class="rb-table rb-booking-table">
         <thead>
           <tr>
-            <th>Reference</th>
+            <th>Reference ID</th>
             <th>Guest</th>
             <th>Room</th>
-            <th>Stay</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
             <th>Payment</th>
-            <th>Total / Balance</th>
+            <th>Total</th>
+            <th>Balance</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -32,8 +42,10 @@ require __DIR__ . '/../../includes/header.php';
         <tbody id="live-reservations-rows"></tbody>
       </table>
     </div>
+    <div id="reservation-empty" class="rb-booking-empty" role="status" hidden>No Matching Reservations</div>
+    <nav id="reservation-pagination" class="rb-booking-pagination" aria-label="Reservation pages"><span id="reservation-page-info" aria-live="polite"></span><div><button type="button" id="reservation-page-prev">Previous</button><span id="reservation-page-number"></span><button type="button" id="reservation-page-next">Next</button></div></nav>
   </section>
-  <section class="rb-card rb-queue mt-4" aria-labelledby="qr-payments-title" data-qr-payments data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+  <section class="rb-card rb-queue rb-payments mt-4" aria-labelledby="qr-payments-title" data-qr-payments data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
     <div class="rb-section-heading">
       <div>
         <p class="admin-card-kicker">PAYMENT VERIFICATION</p>
@@ -41,15 +53,15 @@ require __DIR__ . '/../../includes/header.php';
       </div><button type="button" class="rb-button secondary" id="qr-payments-refresh">Refresh</button>
     </div>
     <p id="qr-payments-status" role="status">Loading payments…</p>
-    <div class="rb-table-scroll table-responsive">
-      <table class="rb-table">
+    <div class="rb-table-scroll table-responsive" id="qr-payments-table" tabindex="0" aria-label="Payments table; scroll horizontally for more columns">
+      <table class="rb-table rb-payments-table">
         <thead>
           <tr>
-            <th>Booking</th>
+            <th>Booking ID</th>
             <th>Guest</th>
             <th>Method</th>
             <th>Amount</th>
-            <th>Transaction reference</th>
+            <th>Transaction Number</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -57,7 +69,8 @@ require __DIR__ . '/../../includes/header.php';
         <tbody id="qr-payments-rows"></tbody>
       </table>
     </div>
-    <button type="button" class="rb-button secondary" id="qr-payments-more" hidden>Load older payments</button>
+    <div id="qr-payments-empty" class="rb-booking-empty" hidden>No Payments to Show</div>
+    <button type="button" class="rb-button secondary" id="qr-payments-more" hidden>Load Older Payments</button>
   </section>
   <dialog id="live-walkin-dialog" aria-labelledby="live-walkin-title">
     <div class="rb-walkin-scroll">
@@ -86,7 +99,7 @@ require __DIR__ . '/../../includes/header.php';
       <fieldset class="rb-walkin-section"><legend>Payment Details</legend><div class="rb-walkin-section-fields">
       <label>Payment Option<select name="payment">
           <option value="cash">Cash</option>
-          <option value="card_debit">Debit/Credit Card</option>
+          <option value="card_debit">Credit/Debit Card</option>
         </select></label>
       </div></fieldset>
       <div class="rb-walkin-actions"><button type="submit" class="rb-button">Create Reservation</button></div>
