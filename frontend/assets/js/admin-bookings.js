@@ -923,6 +923,15 @@
   document.getElementById('live-reservations-refresh').addEventListener('click', load);
   document.getElementById('qr-payments-refresh').addEventListener('click', () => { targetPayment = null; loadPayments(); });
   paymentMore.addEventListener('click', () => loadPayments(true));
+  let autoRefreshing = false;
+  async function refreshReservationsWhenIdle() {
+    if (document.hidden || autoRefreshing || document.querySelector('dialog[open]')) return;
+    autoRefreshing = true;
+    try { await load(); } finally { autoRefreshing = false; }
+  }
+  window.addEventListener('focus', refreshReservationsWhenIdle);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReservationsWhenIdle(); });
+  setInterval(refreshReservationsWhenIdle, 30000);
   load();
   loadPayments();
   updateWalkinFields();
