@@ -622,7 +622,7 @@
       const section = document.createElement('section'); section.className = 'rb-stay-charges'; chargeSection = section;
       const title = document.createElement('h3'); title.textContent = 'Stay Charges & Check-Out'; section.append(title);
       const rates = details.charge_rates || {};
-      const note = document.createElement('p'); note.className = 'rb-stay-charges-intro'; note.textContent = 'Manage stay extensions and complete the room inspection before check-out.'; section.append(note);
+      const note = document.createElement('p'); note.className = 'rb-stay-charges-intro'; note.textContent = 'Manage extensions and complete the room inspection. At least one hour must remain for cleaning before the next check-in.'; section.append(note);
       const prices = document.createElement('div'); prices.className = 'rb-stay-charge-rates';
       [['Extra Hour', rates.ADD_EXTENSION, ' / hour'], ['Lost Key', rates.LOST_KEY, '']].forEach(([name, price, unit]) => { const item = document.createElement('div'), label = document.createElement('span'), amount = document.createElement('strong'); label.textContent = name; amount.textContent = price != null ? money(price) + unit : 'Rate Unavailable'; item.append(label, amount); prices.append(item); });
       section.append(prices);
