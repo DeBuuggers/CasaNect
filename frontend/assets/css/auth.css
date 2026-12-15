@@ -283,7 +283,7 @@
   align-items: flex-end;
   padding: clamp(36px, 5vw, 64px);
   color: white;
-  background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .32)), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .32)), url('../img/Exterior.JPG') center / cover;
   transition: transform .45s ease;
 }
 
@@ -342,7 +342,7 @@
   align-items: flex-end;
   padding: clamp(36px, 5vw, 64px);
   color: white;
-  background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .4)), url('../img/property/imgHome.png') center / cover;
+  background: linear-gradient(0deg, rgba(19, 42, 29, .92), rgba(19, 42, 29, .4)), url('../img/Exterior.JPG') center / cover;
 }
 
 .admin-form-wrap {
@@ -462,7 +462,7 @@
 
 .user-auth .auth-welcome {
   align-items: flex-end;
-  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../img/Exterior.JPG') center / cover;
 }
 
 .user-auth .auth-welcome-content {
@@ -488,7 +488,7 @@
   min-height: 150px;
   padding: 26px 30px;
   color: white;
-  background: linear-gradient(90deg, rgba(18, 40, 28, .9), rgba(18, 40, 28, .35)), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  background: linear-gradient(90deg, rgba(18, 40, 28, .9), rgba(18, 40, 28, .35)), url('../img/Exterior.JPG') center / cover;
 }
 
 .auth-mobile-label {
@@ -521,7 +521,7 @@
 }
 
 .user-auth .auth-shell {
-  background: url('../img/property/imgHome.png') center / cover;
+  background: url('../img/Exterior.JPG') center / cover;
 }
 
 .user-auth {
@@ -535,7 +535,7 @@
   inset: -18px;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(rgba(28, 48, 34, .24), rgba(28, 48, 34, .24)), url('../img/property/imgHome.png') center / cover;
+  background: linear-gradient(rgba(28, 48, 34, .24), rgba(28, 48, 34, .24)), url('../img/Exterior.JPG') center / cover;
   filter: blur(7px);
 }
 
@@ -764,7 +764,7 @@
 .admin-auth .admin-welcome {
   align-items: center;
   padding: clamp(36px, 5vw, 64px);
-  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  background: linear-gradient(0deg, rgba(18, 40, 28, .91), rgba(18, 40, 28, .14) 75%), url('../img/Exterior.JPG') center / cover;
 }
 
 .admin-auth .admin-welcome .auth-brand-logo {

@@ -45,7 +45,7 @@ try {
             }
             $types = $stmt->fetchAll(PDO::FETCH_ASSOC);
             foreach ($rooms as &$room) {
-                $room['photos'] = json_decode($room['photos'], true);
+                $room['photos'] = public_room_photos($room, json_decode($room['photos'], true) ?: []);
                 $room['amenities'] = json_decode($room['amenities'], true);
             }
             unset($room);

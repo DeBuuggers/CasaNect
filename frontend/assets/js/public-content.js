@@ -30,7 +30,6 @@
       const indicators = carousel.querySelector('.carousel-indicators');
       inner.replaceChildren(); indicators.replaceChildren();
       if (!result.content.length) { status.textContent = 'No announcements at this time.'; return; }
-      const photos = ['imgImageFamilyRoom.png', 'imgImageStandardQueen.png', 'imgImageDeluxeTwin.png'];
       result.content.forEach((item, index) => {
         const content = announcementCopy(item);
         const slide = document.createElement('div'); slide.className = `carousel-item${index === 0 ? ' active' : ''}`;
@@ -48,7 +47,7 @@
         const arrowWrap = document.createElement('span'); const arrow = document.createElement('img'); arrow.src = '../../assets/img/icons/arrow.svg'; arrow.alt = ''; arrowWrap.append(arrow); link.append(arrowWrap);
         copy.append(badge, eyebrow, title, body, link);
         const photo = document.createElement('div'); photo.className = 'col-md-5 announcement-slide-photo';
-        const img = document.createElement('img'); img.src = `../../assets/img/rooms/${photos[index % photos.length]}`; img.alt = ''; photo.append(img);
+        const img = document.createElement('img'); img.src = '../../assets/img/Exterior.JPG'; img.alt = ''; photo.append(img);
         article.append(copy, photo); slide.append(article); inner.append(slide);
         const indicator = document.createElement('button'); indicator.type = 'button'; indicator.dataset.bsTarget = '#announcements-carousel'; indicator.dataset.bsSlideTo = index; indicator.setAttribute('aria-label', `Announcement ${index + 1}`); if (!index) { indicator.className = 'active'; indicator.setAttribute('aria-current', 'true'); } indicators.append(indicator);
       });

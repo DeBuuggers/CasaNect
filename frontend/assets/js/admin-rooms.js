@@ -9,7 +9,7 @@
   const filterDropdowns = [];
   const money = value => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(value));
   filters.elements.search.value = new URLSearchParams(location.search).get('search') || '';
-  const roomImages = { 'Standard Room': 'imgImageStandardQueen.png', 'Standard Deluxe': 'imgImageDeluxeTwin.png', 'Garden Suite': 'imgImageEskenitaSuite.png' };
+  const roomImages = { 'Standard Room': 'Room102.JPG', 'Standard Deluxe': 'Room103.JPG', 'Garden Suite': 'Room108.jpg' };
   const propertyRooms = ['101', '102', '103', '104', '201', '202', '203', '108'];
   let types = [], canManage = false;
   filters.querySelectorAll('select').forEach(select => {
@@ -215,7 +215,7 @@
         const card = document.createElement('article'); card.className = 'operations-room-card';
         card.dataset.search = `${room.room_number} ${room.type_name}`.toLowerCase(); card.dataset.status = room.status; card.dataset.type = room.type_name;
         const cover = document.createElement('div'); cover.className = 'room-card-cover';
-        const fallback = `../../assets/img/rooms/${roomImages[room.type_name] || 'imgImageStandardQueen.png'}`;
+        const fallback = '../../assets/img/Exterior.JPG';
         const img = document.createElement('img'); img.alt = room.photos?.length ? `${room.type_name} in Room ${room.room_number}` : `Representative ${room.type_name} photo`; img.loading = 'lazy';
         img.addEventListener('error', () => { if (img.dataset.fallback) return; img.dataset.fallback = 'true'; img.alt = `Representative ${room.type_name} photo`; img.src = fallback; });
         img.src = room.photos?.[0] || fallback; cover.append(img);
@@ -244,10 +244,9 @@
         const card = document.createElement('article'); card.className = 'room-type-card';
         const cover = document.createElement('div'); cover.className = 'room-type-cover';
         const image = document.createElement('img'); image.loading = 'lazy'; image.alt = `Representative ${type.type_name} photo`;
-        const fallback = `../../assets/img/rooms/${roomImages[type.type_name] || 'imgImageStandardQueen.png'}`;
-        const sampleRoom = data.rooms.find(room => room.is_active && room.type_name === type.type_name && propertyRooms.includes(String(room.room_number)) && room.photos?.length);
+        const fallback = `../../assets/img/${roomImages[type.type_name] || 'Exterior.JPG'}`;
         image.addEventListener('error', () => { if (image.dataset.fallback) return; image.dataset.fallback = 'true'; image.src = fallback; });
-        image.src = sampleRoom?.photos[0] || fallback; cover.append(image);
+        image.src = fallback; cover.append(image);
         const state = document.createElement('span'); state.className = `room-type-status${type.is_active ? '' : ' is-inactive'}`; state.textContent = type.is_active ? 'Active' : 'Inactive'; cover.append(state); card.append(cover);
         const body = document.createElement('div'); body.className = 'room-type-body';
         const head = document.createElement('div'); head.className = 'room-type-heading';

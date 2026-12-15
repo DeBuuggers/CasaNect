@@ -542,7 +542,7 @@
   padding: clamp(28px, 5vw, 56px);
   border-radius: 32px;
   color: white;
-  background: linear-gradient(90deg, rgba(20, 44, 31, .96), rgba(20, 44, 31, .62)), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center / cover;
+  background: linear-gradient(90deg, rgba(20, 44, 31, .96), rgba(20, 44, 31, .62)), url('../img/banner.JPG') center / cover;
 }
 
 .booking-heading .eyebrow {

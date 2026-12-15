@@ -25,7 +25,7 @@
       <div class="about-story-card"><div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6 order-2 order-lg-1">
           <div class="about-story-image">
-            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room">
+            <img src="../../assets/img/Exterior.JPG" alt="Casa Eskenita exterior">
           </div>
         </div>
         <div class="col-lg-6 order-1 order-lg-2">
@@ -81,33 +81,33 @@
       </div>
       <div class="row g-3">
         <div class="col-6 col-lg-4">
-          <figure class="about-gallery-item"><img src="../../assets/img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png" alt="Illustrative hotel exterior">
+          <figure class="about-gallery-item"><img src="../../assets/img/Exterior.JPG" alt="Casa Eskenita exterior">
             <figcaption>The Exterior</figcaption>
           </figure>
         </div>
         <div class="col-6 col-lg-4">
-          <figure class="about-gallery-item"><img src="../../assets/img/rooms/imgImageFamilyRoom.png" alt="Illustrative hotel interior">
+          <figure class="about-gallery-item"><img src="../../assets/img/Interior.JPG" alt="Casa Eskenita interior">
             <figcaption>The Interior</figcaption>
           </figure>
         </div>
         <div class="col-6 col-lg-4">
-          <figure class="about-gallery-item"><img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a Standard Room">
+          <figure class="about-gallery-item"><img src="../../assets/img/Room102.JPG" alt="Standard Room 102">
             <figcaption>Standard Room</figcaption>
           </figure>
         </div>
         <div class="col-6 col-lg-4">
-          <figure class="about-gallery-item"><img src="../../assets/img/rooms/imgImageDeluxeTwin.png" alt="Example of a Standard Deluxe room">
+          <figure class="about-gallery-item"><img src="../../assets/img/Room103.JPG" alt="Standard Deluxe Room 103">
             <figcaption>Standard Deluxe</figcaption>
           </figure>
         </div>
         <div class="col-6 col-lg-4">
-          <figure class="about-gallery-item"><img src="../../assets/img/rooms/imgImageEskenitaSuite.png" alt="Example of a Garden Suite">
+          <figure class="about-gallery-item"><img src="../../assets/img/Room108.jpg" alt="Garden Suite Room 108">
             <figcaption>Garden Suite</figcaption>
           </figure>
         </div>
         <div class="col-6 col-lg-4">
           <figure class="about-gallery-item">
-            <img src="../../assets/img/property/parking-illustration.png" alt="Illustrative image of a parking area">
+            <img src="../../assets/img/Parking.JPG" alt="Casa Eskenita parking area">
             <figcaption>Parking</figcaption>
           </figure>
         </div>

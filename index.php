@@ -79,7 +79,7 @@ $heroRoom = $featuredRooms[0] ?? null;
       <div class="row g-4 g-lg-5 align-items-stretch">
         <div class="col-lg-5 d-none d-lg-block">
           <div class="about-photo">
-            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room">
+            <img src="../../assets/img/Exterior.JPG" alt="Casa Eskenita exterior">
           </div>
         </div>
         <div class="col-lg-7">
@@ -87,7 +87,7 @@ $heroRoom = $featuredRooms[0] ?? null;
           <h2>Your comfort <em>begins</em> here</h2>
           <p class="section-copy">Casa Eskenita is a house-like hotel in Sto. Tomas City, offering cozy rooms and a welcoming place to stay for work, travel, or time with family.</p>
           <div class="about-photo about-photo-mobile d-lg-none mt-4">
-            <img src="../../assets/img/rooms/imgImageStandardQueen.png" alt="Example of a guest room">
+            <img src="../../assets/img/Exterior.JPG" alt="Casa Eskenita exterior">
           </div>
           <div class="row g-3 mt-4">
             <div class="col-sm-6">

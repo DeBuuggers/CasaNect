@@ -2,7 +2,7 @@
   margin-top: 24px;
   border-radius: 32px;
   overflow: hidden;
-  background: linear-gradient(to top, rgba(21, 41, 31, .85), transparent 27%), linear-gradient(to right, rgba(21, 41, 31, .95), rgba(21, 41, 31, .6) 50%, rgba(21, 41, 31, .05)), url('../img/property/imgImageCasaEskenitaGuesthouseAtGoldenHour.png') center/cover;
+  background: linear-gradient(to top, rgba(21, 41, 31, .85), transparent 27%), linear-gradient(to right, rgba(21, 41, 31, .95), rgba(21, 41, 31, .6) 50%, rgba(21, 41, 31, .05)), url('../img/banner.JPG') center/cover;
   color: white;
 }
 
