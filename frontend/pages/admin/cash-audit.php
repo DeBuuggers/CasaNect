@@ -12,7 +12,7 @@ require __DIR__ . '/../../includes/header.php';
     <form id="cash-open-form" hidden><label>Opening Cash<input name="amount" type="number" min="0" step="0.01" required></label><button type="submit" class="ca-button primary">Open Shift</button></form>
     <form id="cash-close-form" hidden><label>Counted Closing Cash<input name="amount" type="number" min="0" step="0.01" required></label><label>Discrepancy Reason (If Needed)<input name="reason" maxlength="500"></label><button type="submit" class="ca-button primary">Close Shift</button></form>
   </section>
-  <section class="ca-card"><h2>Cash Shifts</h2><div class="table-responsive"><table><thead><tr><th>Cashier</th><th>Date</th><th>Opening</th><th>Expected / Counted</th><th>Difference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cash-shifts"></tbody></table></div></section></div>
+  <section class="ca-card"><h2>Cash Shifts</h2><div class="table-responsive"><table><thead><tr><th>Shift</th><th>Cashier</th><th>Date</th><th>Opening</th><th>Expected / Counted</th><th>Difference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cash-shifts"></tbody></table></div></section></div>
   <div data-cash-panel="expenses" hidden><section class="ca-card"><h2>Submit an Expense</h2><form id="cash-expense-form" enctype="multipart/form-data">
     <label>Category<input name="category" required maxlength="100"></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label>
     <label>Description (Optional)<input name="description" maxlength="1000"></label><label>Receipt Image<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></label><button type="submit" class="ca-button primary">Submit for Review</button>
