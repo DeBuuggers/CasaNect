@@ -16,6 +16,7 @@ backend/uploads/qrph-proofs/*
 backend/uploads/expense-receipts/*
 frontend/assets/img/rooms/uploads/*
 *.[sS][qQ][lL]
+!backend/helpers/backup db/backup_db.sql
 !backend/migrations/optional_account_email.sql
 !backend/migrations/guest_signup_address.sql
 *.[mM][dD]
