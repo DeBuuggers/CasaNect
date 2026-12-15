@@ -158,7 +158,29 @@
       select.value = oldValues[i] || ''; label.append(select); childAges.append(label); setupWalkinDropdown(select);
     }
   }
-  walkin.elements.children_count.addEventListener('input', renderChildAges);
+  function updateGuestCapacity(changed = '') {
+    const adults = walkin.elements.adults, children = walkin.elements.children_count;
+    const capacity = Number(walkin.elements.room_id.selectedOptions[0]?.dataset.capacity);
+    const validCapacity = Number.isInteger(capacity) && capacity > 0;
+    adults.disabled = children.disabled = !validCapacity;
+    document.getElementById('walkin-capacity').textContent = validCapacity
+      ? `Maximum ${capacity} ${capacity === 1 ? 'guest' : 'guests'}, including adults and children.`
+      : walkin.elements.room_id.value ? 'Room capacity is unavailable. Please reload the room list.' : 'Select a room to see its guest capacity.';
+    if (!validCapacity) return;
+    let adultCount = Math.max(1, Math.min(capacity, Number.parseInt(adults.value, 10) || 1));
+    let childCount = Math.max(0, Number.parseInt(children.value, 10) || 0);
+    if (changed === 'adults') adultCount = Math.min(adultCount, Math.max(1, capacity - childCount));
+    else childCount = Math.min(childCount, capacity - adultCount);
+    if (adults.value !== '' || changed !== 'adults') adults.value = String(adultCount);
+    if (children.value !== '' || changed !== 'children') children.value = String(childCount);
+    adults.max = String(capacity - childCount);
+    children.max = String(capacity - adultCount);
+    renderChildAges();
+  }
+  walkin.elements.room_id.addEventListener('change', () => updateGuestCapacity());
+  walkin.elements.adults.addEventListener('input', () => updateGuestCapacity('adults'));
+  walkin.elements.children_count.addEventListener('input', () => updateGuestCapacity('children'));
+  [walkin.elements.adults, walkin.elements.children_count].forEach(input => input.addEventListener('blur', () => updateGuestCapacity()));
   const validateWalkinContact = input => {
     const value = input.value.trim();
     const invalid = !input.readOnly && (input.name === 'phone' ? value && !/^[0-9]{11}$/.test(value) : value && !/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i.test(value));
@@ -277,7 +299,7 @@
       const roomSelect = walkin.elements.room_id, guestSelect = walkin.elements.guest_id;
       const selectedRoom = roomSelect.value, selectedGuest = guestSelect.value;
       roomSelect.replaceChildren(new Option('Select a Room', ''));
-      roomData.rooms.filter(room => room.is_active && room.status !== 'Out of Service').forEach(room => { const option = document.createElement('option'); option.value = room.room_id; option.textContent = `Room ${room.room_number} · ${room.type_name}`; roomSelect.append(option); });
+      roomData.rooms.filter(room => room.is_active && room.status !== 'Out of Service').forEach(room => { const option = document.createElement('option'); const type = roomData.types.find(item => String(item.room_type_id) === String(room.room_type_id)); option.value = room.room_id; option.textContent = `Room ${room.room_number} · ${room.type_name}`; if (type) option.dataset.capacity = type.max_occupancy; roomSelect.append(option); });
       guestSelect.querySelectorAll('option:not(:first-child)').forEach(option => option.remove());
       walkinGuests = guests.filter(guest => !guest.is_archived);
       walkinGuests.forEach(guest => { const option = document.createElement('option'); option.value = guest.guest_id; option.textContent = `${guest.first_name} ${guest.last_name} · ${guest.phone}`; guestSelect.append(option); });
@@ -286,6 +308,7 @@
       if (selectedGuest && !guestSelect.value) ['first_name','last_name','phone','email'].forEach(name => { walkin.elements[name].value = ''; });
       walkinDropdowns.forEach(dropdown => dropdown.render());
       updateWalkinFields();
+      updateGuestCapacity();
       walkinStatus.textContent = roomSelect.options.length > 1 ? '' : 'No active rooms are available to select.';
       walkinOptionsReady = roomSelect.options.length > 1;
       submit.disabled = !walkinOptionsReady;
@@ -309,6 +332,7 @@
   walkin.addEventListener('submit', async event => {
     event.preventDefault();
     if (!walkin.elements.room_id.value) { walkinStatus.textContent = 'Please select a room.'; walkinDropdowns.get(walkin.elements.room_id).render(); return; }
+    if (walkin.elements.adults.disabled) { walkinStatus.textContent = 'Room capacity is unavailable. Please reload the room list.'; return; }
     const checkin = walkin.elements.date.value, checkout = walkin.elements.checkout_date.value;
     const days = checkin && checkout ? Math.round((asUTC(checkout) - asUTC(checkin)) / 86400000) : 0;
     if (!checkin || checkin < today() || (walkin.elements.package.value === 'overnight' && (days < 1 || days > 60))) { walkinStatus.textContent = 'Please select valid check-in and check-out dates for your stay.'; return; }
@@ -320,7 +344,7 @@
       const body = new FormData(walkin); body.set('action', 'walkin'); body.set('csrf', paymentSection.dataset.csrf); children.forEach(age => body.append('ages[]', age));
       const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body }); const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not create reservation.');
-      walkin.reset(); renderChildAges(); updateWalkinFields(); await Promise.all([load(), loadWalkinOptions()]); walkinStatus.textContent = `Reservation created: ${result.booking.p_booking_reference}.`;
+      walkin.reset(); renderChildAges(); updateWalkinFields(); updateGuestCapacity(); await Promise.all([load(), loadWalkinOptions()]); walkinStatus.textContent = `Reservation created: ${result.booking.p_booking_reference}.`;
     } catch (error) { walkinStatus.textContent = error.message || 'Could not create reservation.'; }
     finally { button.disabled = !walkinOptionsReady; }
   });
@@ -503,7 +527,7 @@
       const receipt = document.createElement('select'); receipt.setAttribute('aria-label', 'Receipt type');
       const physicalFee = catalog.physical_receipt_fee_percent;
       const physicalLabel = physicalFee === null ? 'Physical Receipt (Fee Unavailable)' : `Physical Receipt (+${Number(physicalFee)}%)`;
-      [['digital','Digital Receipt'],['physical',physicalLabel]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; if (value === 'physical' && physicalFee === null) option.disabled = true; receipt.append(option); });
+      [['digital','None'],['physical',physicalLabel]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = details.bill?.receipt_type === value; if (value === 'physical' && physicalFee === null) option.disabled = true; receipt.append(option); });
       const receiptGroup = document.createElement('div'); receiptGroup.className = 'rb-live-folio-option';
       const receiptLabel = document.createElement('label'); receiptLabel.textContent = 'Receipt Type'; receiptLabel.append(receipt);
       receiptGroup.append(receiptLabel, actionButton('Save Receipt Option', () => changeFolio({ action: 'receipt', receipt_type: receipt.value }), dialogError)); options.append(receiptGroup);
@@ -527,7 +551,7 @@
     } else if (details.bill) {
       const optionsHeading = document.createElement('h3'); optionsHeading.className = 'rb-live-folio-section-title'; optionsHeading.textContent = 'Bill Options'; dialog.append(optionsHeading);
       const options = document.createElement('div'); options.className = 'rb-live-folio-options';
-      [['Receipt Type', details.bill.receipt_type === 'physical' ? 'Physical Receipt' : details.bill.receipt_type === 'digital' ? 'Digital Receipt' : 'Not Provided'], ['Verified Discount', savedDiscount ? savedDiscountName : 'None']].forEach(([label, value]) => { const group = document.createElement('div'); group.className = 'rb-live-folio-option rb-live-folio-readonly'; const caption = document.createElement('span'); caption.textContent = label; const text = document.createElement('strong'); text.textContent = value; group.append(caption, text); options.append(group); });
+      [['Receipt Type', details.bill.receipt_type === 'physical' ? 'Physical Receipt' : details.bill.receipt_type === 'digital' ? 'None' : 'Not Provided'], ['Verified Discount', savedDiscount ? savedDiscountName : 'None']].forEach(([label, value]) => { const group = document.createElement('div'); group.className = 'rb-live-folio-option rb-live-folio-readonly'; const caption = document.createElement('span'); caption.textContent = label; const text = document.createElement('strong'); text.textContent = value; group.append(caption, text); options.append(group); });
       dialog.append(options);
     }
     if (canChange) {
@@ -553,6 +577,29 @@
       const title = document.createElement('h3'); title.textContent = 'Add-On Charges';
       const notice = document.createElement('p'); notice.className = 'rb-folio-addon-info'; notice.textContent = 'Add-ons cannot be added to this reservation because its bill can no longer be changed.';
       section.append(title, notice); dialog.append(section);
+    }
+    if (canChange) {
+      const section = document.createElement('section'); section.className = 'rb-live-folio-addons';
+      const title = document.createElement('h3'); title.textContent = 'Additional Charges'; section.append(title);
+      const rates = details.charge_rates || {};
+      const note = document.createElement('p'); note.className = 'rb-folio-addon-info';
+      note.textContent = `Extra Hour: ${rates.ADD_EXTENSION != null ? money(rates.ADD_EXTENSION) + ' per hour' : 'Rate unavailable'} · Lost Key: ${rates.LOST_KEY != null ? money(rates.LOST_KEY) : 'Rate unavailable'}. A lost key is recorded during Check-Out Inspection.`;
+      section.append(note);
+      if (details.status === 'Checked-In') {
+        const extend = actionButton('Extend Stay', async () => {
+          const response = await fetch('../../../backend/api/bookings.php?action=hourly_rate');
+          const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load the hourly rate.');
+          const hours = await askInput(`Additional hours (1–24) at ${money(result.hourly_rate)} per hour:`, '1'); if (hours === null) return;
+          if (!/^[1-9]\d*$/.test(hours.trim()) || Number(hours) > 24) throw new Error('Enter 1 to 24 whole hours.');
+          const checkout = new Date(new Date(details.scheduled_end).getTime() + Number(hours) * 3600000);
+          if (!await askConfirm(`Extend check-out to ${date(checkout)}?\nHourly charge: ${money(Number(hours) * Number(result.hourly_rate))} before any bill adjustments.`)) return;
+          const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+          await changeBooking('extend_hours', booking, { hours: hours.trim(), expected_rate: String(result.hourly_rate), operation_key: key });
+          dialog.close(); await showDetails(booking);
+        }, dialogError);
+        section.append(extend);
+      }
+      dialog.append(section);
     }
     if (canChange && Number(details.balance) > 0 && Number(details.pending_amount) === 0) {
       const form = document.createElement('form'); form.className = 'rb-live-folio-payment';
@@ -594,10 +641,10 @@
         notice.textContent = 'Approve the early checkout request before inspection or checkout.';
         dialog.append(notice);
       } else if (!details.inspection) {
-        const form = document.createElement('form');
-        const title = document.createElement('h3'); title.textContent = 'Checkout inspection'; form.append(title);
+        const form = document.createElement('form'); form.className = 'rb-live-folio-addons';
+        const title = document.createElement('h3'); title.textContent = 'Check-Out Inspection'; form.append(title);
         const key = document.createElement('select'); key.required = true; key.setAttribute('aria-label','Key returned');
-        [['','Key returned?'],['true','Yes'],['false','No — lost key fee applies']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; key.append(option); }); form.append(key);
+        [['','Key returned?'],['true','Yes'],['false',`No — Lost Key (${details.charge_rates?.LOST_KEY != null ? money(details.charge_rates.LOST_KEY) : 'fee applies'})`]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; key.append(option); }); form.append(key);
         const condition = document.createElement('select'); condition.setAttribute('aria-label','Room condition');
         [['good','Good'],['needs_attention','Needs attention'],['damaged','Damaged']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; condition.append(option); }); form.append(condition);
         const notes = document.createElement('textarea'); notes.maxLength = 1000; notes.placeholder = 'Inspection notes (optional)'; notes.setAttribute('aria-label','Inspection notes'); form.append(notes);
@@ -808,7 +855,7 @@
         const count = document.createElement('strong'); count.textContent = String(number);
         ring.append(count); card.append(info, ring); col.append(card); kpis.append(col);
       });
-      data.reservations.forEach((booking) => {
+      [...data.reservations].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).forEach((booking) => {
         const row = document.createElement('tr');
         row.dataset.status = booking.status;
         row.dataset.startDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(booking.scheduled_start));
@@ -850,17 +897,6 @@
           const ages = children.trim() ? children.split(',').map(age => age.trim()) : [];
           if (!/^\d+$/.test(adults.trim()) || ages.some(age => !/^\d+$/.test(age))) throw new Error('Enter whole-number guest counts and ages.');
           await changeBooking('guests', booking, { adults: adults.trim(), ages });
-        }));
-        if (booking.status === 'Checked-In') actions.append(actionButton('Add hours', async () => {
-          const response = await fetch('../../../backend/api/bookings.php?action=hourly_rate');
-          const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load the hourly rate.');
-          const hours = await askInput(`Additional hours (1–24) at ${money(result.hourly_rate)} per hour:`, '1'); if (hours === null) return;
-          if (!/^[1-9]\d*$/.test(hours.trim()) || Number(hours) > 24) throw new Error('Enter 1 to 24 whole hours.');
-          const checkout = new Date(new Date(booking.scheduled_end).getTime() + Number(hours) * 3600000);
-          const charge = Number(hours) * Number(result.hourly_rate);
-          if (!await askConfirm(`Extend checkout to ${date(checkout)}?\nHourly charge: ${money(charge)} before any bill adjustments.`)) return;
-          const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-          await changeBooking('extend_hours', booking, { hours: hours.trim(), expected_rate: String(result.hourly_rate), operation_key: key });
         }));
         if (['Confirmed','Checked-In','To Be Reviewed'].includes(booking.status) && booking.package_code === 'OVERNIGHT') actions.append(actionButton('Extend nights', async () => {
           const nights = await askInput('Additional nights:', '1'); if (nights === null) return;

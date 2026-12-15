@@ -120,7 +120,7 @@
     chart.append(svg, meta);
     if (max === 0) chart.append(element('p', 'dash-chart-empty', 'No verified payments for this period.'));
     const breakdown = get('dash-breakdown'); breakdown.replaceChildren();
-    const methods = [['Cash', 'cash'], ['Credit card', 'card'], ['Debit card', 'debit'], ['QR Code Payment', 'qrph']].map(([label, key]) => ({ label, key, value: records.reduce((sum, record) => sum + (Number(record[key]) || 0), 0) }));
+    const methods = [['Cash', 'cash'], ['Credit Card', 'card'], ['Debit Card', 'debit'], ['QR Code Payment', 'qrph']].map(([label, key]) => ({ label, key, value: records.reduce((sum, record) => sum + (Number(record[key]) || 0), 0) }));
     const methodTotal = methods.reduce((sum, method) => sum + method.value, 0);
     methods.forEach(method => {
       const row = element('div', 'dash-method'); row.dataset.method = method.key;

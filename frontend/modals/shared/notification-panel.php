@@ -1,4 +1,4 @@
-    <div class="dropdown-menu dropdown-menu-lg-end notification-panel" id="notification-panel" data-authenticated="<?= !empty($clientUser) ? 'true' : 'false' ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="notification-title">
+    <div class="dropdown-menu dropdown-menu-lg-end notification-panel" id="notification-panel" data-authenticated="<?= !empty($clientUser) ? 'true' : 'false' ?>" data-user-id="<?= htmlspecialchars((string) ($clientUser['user_id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="notification-title">
       <div class="notification-header">
         <div class="d-flex justify-content-between align-items-start gap-3">
           <div>

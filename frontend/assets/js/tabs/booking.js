@@ -14,6 +14,12 @@
   const calendarError = document.querySelector('#calendar-error') || error;
   const nextButton = document.querySelector('#next-step');
   const backButton = document.querySelector('#back-step');
+  const loggedIn = booking.dataset.loggedIn === 'true';
+  function loginForBooking() {
+    const login = new URL('login.php', window.location.href);
+    login.searchParams.set('booking_room', booking.dataset.number);
+    window.location.assign(login.href);
+  }
   let step = 1;
   let currentQuote = null;
   let selectedNights = 1;
@@ -22,6 +28,12 @@
   let chargeRequestId = 0;
   let chargeTimer;
   const calendarCache = new Map();
+  const quoteIsOpen = quote => quote?.booking_open === true;
+  function manilaToday() {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const part = type => parts.find(item => item.type === type).value;
+    return `${part('year')}-${part('month')}-${part('day')}`;
+  }
 
   function bookingParameters() {
     const parameters = new URLSearchParams({
@@ -45,8 +57,8 @@
     const response = await fetch(`../../../backend/api/bookings.php?action=quote&${parameters}`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Could not check availability.');
-    if (!data.quote.is_available || new Date(data.quote.starts_at) <= new Date()) {
-      const problem = new Error(data.quote.unavailable_reason || 'Choose a future check-in time.');
+    if (!data.quote.is_available || !quoteIsOpen(data.quote)) {
+      const problem = new Error(data.quote.unavailable_reason || 'The selected stay has already ended.');
       problem.dateUnavailable = true;
       throw problem;
     }
@@ -56,6 +68,7 @@
 
   document.querySelectorAll('input[name="package"]').forEach((input) => input.addEventListener('change', updatePackage));
   nextButton.addEventListener('click', async () => {
+    if (step === 1 && !loggedIn) { loginForBooking(); return; }
     if (!validateStep()) return;
     nextButton.disabled = true;
     if (step === 2) dateRequestId++;
@@ -75,13 +88,11 @@
   backButton.addEventListener('click', () => { step--; showStep(); });
   document.querySelector('#booking-form').addEventListener('submit', (event) => event.preventDefault());
 
-  const localDate = new Date();
-  localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset());
-  dateField.min = localDate.toISOString().slice(0, 10);
+  dateField.min = manilaToday();
   const calendarGrid = document.querySelector('#calendar-grid');
   const calendarMonth = document.querySelector('#calendar-month');
   const previousMonth = document.querySelector('#previous-month');
-  const now = new Date();
+  let now = new Date(`${dateField.min}T12:00:00`);
   let displayedMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
   function dateKey(date) {
@@ -170,7 +181,7 @@
       const result = await response.json();
       if (requestId !== dateRequestId) return;
       if (!response.ok || !result.quote) throw new Error('Availability could not be checked.');
-      if (!result.quote.is_available || new Date(result.quote.starts_at) <= new Date()) {
+      if (!result.quote.is_available || !quoteIsOpen(result.quote)) {
         clearUnavailableSelection();
         return;
       }
@@ -221,7 +232,7 @@
       button.classList.toggle('is-booked', unavailable);
       button.classList.toggle('is-selected', !unavailable && (key === dateField.value || key === checkoutField.value));
       button.classList.toggle('in-range', !unavailable && Boolean(dateField.value && checkoutField.value && key > dateField.value && key < checkoutField.value));
-      button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${isCheckoutDate ? ', selected checkout date' : past || expired ? ', past date' : held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
+      button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${isCheckoutDate ? ', selected checkout date' : past ? ', past date' : expired ? ', booking window ended' : held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
       if (held) button.title = 'Temporarily held while payment is being completed';
       if (!unavailable && (key === dateField.value || key === checkoutField.value)) button.setAttribute('aria-pressed', 'true');
       button.addEventListener('click', () => {
@@ -310,7 +321,7 @@
   function updatePackage() {
     const selected = document.querySelector('input[name="package"]:checked');
     dateRequestId++;
-    nextButton.setAttribute('aria-disabled', String(!selected && step === 1));
+    nextButton.setAttribute('aria-disabled', String(loggedIn && !selected && step === 1));
     document.querySelectorAll('input[name="package"]').forEach((input) => {
       document.getElementById(input.getAttribute('aria-describedby')).hidden = !input.checked;
     });
@@ -525,7 +536,7 @@
         if (requestId !== chargeRequestId || step !== 3) return;
         if (!response.ok || !result.quote) throw new Error(result.message || 'Could not calculate charges.');
         const quote = result.quote;
-        if (!quote.is_available || !quote.fits_occupancy || new Date(quote.starts_at) <= new Date()) throw new Error('Check the dates and guest count.');
+        if (!quote.is_available || !quote.fits_occupancy || !quoteIsOpen(quote)) throw new Error('Check the dates and guest count.');
         if (!Array.isArray(quote.addon_items) || !Number.isFinite(Number(quote.extra_guest_charge)) || !Number.isFinite(Number(quote.additional_charge_total))) throw new Error('Could not calculate charges.');
         quote.addon_items.forEach(item => {
           const field = [...document.querySelectorAll('[data-booking-addon]')].find(input => input.dataset.bookingAddon === item.add_on_code);
@@ -556,8 +567,9 @@
     });
     backButton.hidden = step === 1;
     nextButton.hidden = step === 5;
+    nextButton.firstChild.nodeValue = step === 1 && !loggedIn ? 'Log In ' : 'Continue ';
     document.querySelector('#preview-confirm').hidden = step !== 5;
-    nextButton.setAttribute('aria-disabled', String((step === 1 && !document.querySelector('input[name="package"]:checked')) || (step === 4 && !document.querySelector('input[name="payment"]:checked'))));
+    nextButton.setAttribute('aria-disabled', String((step === 1 && loggedIn && !document.querySelector('input[name="package"]:checked')) || (step === 4 && !document.querySelector('input[name="payment"]:checked'))));
     error.classList.add('d-none');
     calendarError.classList.add('d-none');
     if (step === 2) { calendarCache.clear(); renderCalendar(); }
@@ -710,15 +722,6 @@
     }
   });
   document.querySelector('#preview-confirm').addEventListener('click', async () => {
-    if (booking.dataset.loggedIn !== 'true') {
-      error.replaceChildren(document.createTextNode('Please '));
-      const login = document.createElement('a');
-      login.href = 'login.php';
-      login.textContent = 'log in';
-      error.append(login, document.createTextNode(' to your guest account before booking.'));
-      error.classList.remove('d-none');
-      return;
-    }
     const button = document.querySelector('#preview-confirm');
     button.disabled = true;
     let result;
@@ -730,6 +733,7 @@
       parameters.set('payment', payment === 'Cash' ? 'cash' : payment === 'Card' ? 'card_debit' : 'qrph');
       const response = await fetch('../../../backend/api/bookings.php', { method: 'POST', body: parameters });
       result = await response.json();
+      if (response.status === 401) { loginForBooking(); return; }
       if (!response.ok) throw new Error(result.message || 'Could not create the booking.');
     } catch (problem) {
       error.textContent = problem.message || 'Could not create the booking.';
@@ -854,6 +858,10 @@
 
   function refreshCalendarAvailability() {
     if (step !== 2 || document.hidden) return;
+    dateField.min = manilaToday();
+    now = new Date(`${dateField.min}T12:00:00`);
+    const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (displayedMonth < currentMonth) displayedMonth = currentMonth;
     calendarCache.clear();
     renderCalendar();
     if (!nextButton.disabled && dateField.value) checkSelectedDates();

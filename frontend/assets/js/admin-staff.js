@@ -84,10 +84,41 @@
       status.textContent = '';return true;
     } catch (error) { status.textContent = error.message || 'Unable to load staff.';return false; }
   }
-  document.getElementById('staff-create').addEventListener('submit', async (event) => {
+  const createForm = document.getElementById('staff-create');
+  function validateContact(input) {
+    const value = input.value.trim();
+    let message = '';
+    if (input.name === 'phone' && !/^[0-9]{11}$/.test(value)) {
+      message = 'Enter exactly 11 digits.';
+    } else if (input.name === 'email' && value && (input.validity.typeMismatch || !/^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i.test(value))) {
+      message = 'Enter a valid email address, such as name@example.com.';
+    }
+    input.setCustomValidity(message);
+    input.setAttribute('aria-invalid', String(Boolean(message)));
+    document.getElementById(`staff-${input.name}-error`).textContent = message;
+    return !message;
+  }
+  ['phone', 'email'].forEach(name => {
+    const input = createForm.elements[name];
+    input.addEventListener('input', () => {
+      if (name === 'phone') input.value = input.value.replace(/[^0-9]/g, '');
+      validateContact(input);
+    });
+    input.addEventListener('invalid', () => validateContact(input));
+  });
+  createForm.addEventListener('reset', () => {
+    ['phone', 'email'].forEach(name => {
+      const input = createForm.elements[name];
+      input.setCustomValidity('');
+      input.removeAttribute('aria-invalid');
+      document.getElementById(`staff-${name}-error`).textContent = '';
+    });
+  });
+  createForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget, button = form.querySelector('[type="submit"]');
     const error = document.getElementById('staff-create-error'); error.textContent = '';
+    if (!['phone', 'email'].map(name => validateContact(form.elements[name])).every(Boolean)) return;
     if (form.elements.password.value !== form.elements.confirm_password.value) { error.textContent = 'Passwords do not match.'; return; }
     button.disabled = true;
     try { const data = new FormData(form); data.set('action', 'create'); const result = await call(data); form.reset(); document.getElementById('staff-create-dialog').close(); const refreshed=await load(); status.textContent = refreshed?result.message:`${result.message} The list could not be refreshed. Select Refresh to try again.`; }

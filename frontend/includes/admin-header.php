@@ -108,7 +108,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
           <form class="admin-global-search" action="reservations-billing.php" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="10" cy="10" r="6" />
               <path d="m15 15 5 5" />
-            </svg><input type="search" name="search" aria-label="Search room, guest or booking" placeholder="Search..."></form>
+            </svg><input type="search" name="search" aria-label="Search room, guest or booking" placeholder="Search"></form>
           <button type="button" class="admin-notification-button" id="admin-notification-bell" aria-controls="admin-notifications" aria-expanded="false" aria-haspopup="dialog" aria-label="Notifications"><span class="admin-icon icon-bell" aria-hidden="true"></span><span>Notifications</span><span id="admin-notification-badge" hidden></span></button>
           <div class="admin-account">
             <button type="button" class="admin-profile" id="admin-account-trigger" aria-expanded="false" aria-controls="admin-account-menu" aria-label="Account menu"><span class="admin-profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg></span><span class="admin-profile-copy d-none d-sm-inline"><strong><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><small data-admin-profile-role><?= htmlspecialchars($roleLabels[$adminRole], ENT_QUOTES, 'UTF-8') ?></small></span></button>
@@ -153,7 +153,7 @@ $adminRoutes = ['dashboard' => 'dashboard.php', 'reservations' => 'reservations-
         <button type="button" class="btn btn-outline-secondary mt-3" data-account-close>Close</button>
       </dialog>
 
-      <dialog class="admin-notifications" id="admin-notifications" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="admin-notifications-title">
+      <dialog class="admin-notifications" id="admin-notifications" data-user-id="<?= htmlspecialchars((string) $adminUser['user_id'], ENT_QUOTES, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" aria-labelledby="admin-notifications-title">
         <div class="notification-drawer-heading">
           <div>
             <p class="notification-eyebrow">STAY IN THE LOOP</p>

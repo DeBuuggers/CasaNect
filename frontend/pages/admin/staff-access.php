@@ -12,8 +12,8 @@ require __DIR__ . '/../../includes/header.php';
     <form id="staff-create" class="sa-form-grid">
       <label>First Name<input name="first_name" maxlength="100" required></label>
       <label>Last Name<input name="last_name" maxlength="100" required></label>
-      <label>Email (Optional)<input name="email" type="email" maxlength="254"></label>
-      <label>Phone Number<input name="phone" type="tel" pattern="[0-9]{11}" maxlength="11" required></label>
+      <label>Email (Optional)<input name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="staff-email-error"><small id="staff-email-error" class="sa-field-error" aria-live="polite"></small></label>
+      <label>Phone Number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required aria-describedby="staff-phone-error"><small id="staff-phone-error" class="sa-field-error" aria-live="polite"></small></label>
       <label>Role<select name="role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="owner">Owner</option><option value="super_admin">Super Admin</option></select></label>
       <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
       <label>Confirm Password<input name="confirm_password" type="password" autocomplete="new-password" required></label>

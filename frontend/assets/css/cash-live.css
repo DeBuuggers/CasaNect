@@ -1,7 +1,7 @@
 .admin-portal #cash-database { color: #1f3b2c; }
 .admin-portal #cash-database, .admin-portal #cash-database [data-cash-panel], .admin-portal #cash-database .ca-card { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
 .admin-portal #cash-database #cash-status { min-height: 0; margin: 0; color: #597461; font-size: 13px; }
-.admin-portal #cash-database #cash-status:not(:empty) { margin: 12px 0; }
+.admin-portal #cash-database #cash-status:not(:empty) { display: inline-flex; max-width: 100%; margin: 12px 0; padding: 8px 14px; border: 1px solid #cfe4d2; border-radius: 999px; background: #eaf5e9; color: #315b41; font-size: 12px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-portal #cash-database .ca-tabs { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 20px 0 24px; padding: 7px; overflow-x: auto; border: 1px solid #dce9dc; border-radius: 20px; background: #f4f8f2; scrollbar-width: thin; scrollbar-color: #789681 #eef4ec; }
 .admin-portal #cash-database .ca-tabs button { flex: 0 0 auto; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 14px; background: transparent; color: #496b53; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
 .admin-portal #cash-database .ca-tabs button:hover { background: #e7f1e6; color: #1f3b2c; }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/connect.php';
 require_once __DIR__ . '/../helpers/session.php';
 require_once __DIR__ . '/../helpers/api.php';
+require_once __DIR__ . '/../helpers/late_booking.php';
 start_app_session();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -58,12 +59,19 @@ function booking_receipt_rate(PDO $db): string
     return $rate;
 }
 
+function booking_window_open(array $quote, string $checkInDate): bool
+{
+    $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d');
+    return $checkInDate >= $today && !empty($quote['ends_at']) && new DateTimeImmutable($quote['ends_at']) > new DateTimeImmutable('now');
+}
+
 function booking_quote(PDO $db, array $data): array
 {
     $stmt = $db->prepare('SELECT * FROM casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(? AS date), CAST(? AS integer), CAST(? AS integer), CAST(? AS integer[]))');
     $stmt->execute([$data['room'], $data['package'], $data['date'], $data['nights'], $data['adults'], $data['ages']]);
     $quote = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$quote) throw new RuntimeException('Availability unavailable');
+    $quote['booking_open'] = booking_window_open($quote, $data['date']);
     if (($quote['unavailable_reason'] ?? null) === 'Already booked for those dates') {
         $quote['unavailable_reason'] = 'Sorry, your desired room has been claimed by another guest.';
     }
@@ -113,7 +121,7 @@ try {
         ]);
         $days = with_database_role('guest', function (PDO $db) use ($data) {
             $db->exec('RESET ROLE');
-            $stmt = $db->prepare("SELECT to_char(d.day, 'YYYY-MM-DD') AS date, q.is_available, (q.starts_at > now()) AS is_future, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AND EXISTS (SELECT 1 FROM casanect.reservation_room_assignments a JOIN casanect.reservations r ON r.reservation_id = a.reservation_id WHERE a.room_id = CAST(? AS integer) AND a.is_blocking AND a.stay_period && tstzrange(single_day.starts_at, single_day.ends_at, '[)') AND r.status NOT IN ('Cancelled', 'Completed') AND (r.status <> 'Pending' OR r.hold_expires_at > now() OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND (p.status = 'verified' OR (p.method = 'qrph' AND p.status = 'pending')))) AND (r.status <> 'Pending' OR r.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND p.method = 'qrph'))) AS is_booked, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AS is_unavailable FROM generate_series(CAST(? AS date), CAST(? AS date) + interval '1 month - 1 day', interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), CAST(? AS integer), 1, '{}'::integer[]) AS q CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), 1, 1, '{}'::integer[]) AS single_day ORDER BY d.day");
+            $stmt = $db->prepare("SELECT to_char(d.day, 'YYYY-MM-DD') AS date, q.is_available, (d.day::date >= (now() AT TIME ZONE 'Asia/Manila')::date AND q.ends_at > now()) AS is_future, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AND EXISTS (SELECT 1 FROM casanect.reservation_room_assignments a JOIN casanect.reservations r ON r.reservation_id = a.reservation_id WHERE a.room_id = CAST(? AS integer) AND a.is_blocking AND a.stay_period && tstzrange(single_day.starts_at, single_day.ends_at, '[)') AND r.status NOT IN ('Cancelled', 'Completed') AND (r.status <> 'Pending' OR r.hold_expires_at > now() OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND (p.status = 'verified' OR (p.method = 'qrph' AND p.status = 'pending')))) AND (r.status <> 'Pending' OR r.payment_option <> 'qrph' OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND p.method = 'qrph'))) AS is_booked, COALESCE(single_day.unavailable_reason = 'Already booked for those dates', false) AS is_unavailable FROM generate_series(CAST(? AS date), CAST(? AS date) + interval '1 month - 1 day', interval '1 day') AS d(day) CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), CAST(? AS integer), 1, '{}'::integer[]) AS q CROSS JOIN LATERAL casanect.fn_check_room_availability(CAST(? AS integer), CAST(? AS text), CAST(d.day AS date), 1, 1, '{}'::integer[]) AS single_day ORDER BY d.day");
             $stmt->execute([$data['room'], $data['date'], $data['date'], $data['room'], $data['package'], $data['nights'], $data['room'], $data['package']]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             $db->exec('SET LOCAL ROLE casanect_guest');
@@ -164,8 +172,10 @@ try {
                 $stmt = $db->prepare('SELECT f.discount_type_id, f.discount_percent, d.discount_code, d.discount_name FROM casanect.folios f LEFT JOIN casanect.discount_types d ON d.discount_type_id = f.discount_type_id WHERE f.reservation_id = CAST(? AS bigint)');
                 $stmt->execute([$id]);
                 $discount = $stmt->fetch(PDO::FETCH_ASSOC);
+                $rates = $db->query("SELECT add_on_code, amount FROM casanect.add_ons WHERE add_on_code IN ('ADD_EXTENSION', 'LOST_KEY') AND is_active AND amount_type = 'fixed'")->fetchAll(PDO::FETCH_KEY_PAIR);
                 $db->exec('SET LOCAL ROLE casanect_' . $user['role_name']);
                 if ($discount && isset($detail['bill']) && is_array($detail['bill'])) $detail['bill'] = array_merge($detail['bill'], $discount);
+                $detail['charge_rates'] = $rates;
             }
             return $detail;
         });
@@ -173,6 +183,7 @@ try {
         booking_response(200, ['booking' => $detail]);
     }
     if ($action === 'receipt' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        if (!$staff) booking_response(403, ['message' => 'Staff access is required.']);
         $id = api_id($_GET['reservation_id'] ?? null);
         $receipt = with_database_role($user['role_name'], function (PDO $db) use ($user, $id) {
             $stmt = $db->prepare('SELECT casanect.fn_get_receipt_details(CAST(? AS bigint),CAST(? AS bigint))');
@@ -272,6 +283,27 @@ try {
             $arguments[] = $approve ? 'true' : 'false'; $arguments[] = $reason;
         }
         with_database_role($user['role_name'], function (PDO $db) use ($sql, $arguments, $action, $user, $id): void {
+            if (in_array($action, ['extend', 'extend_hours'], true)) {
+                $db->query('SELECT pg_advisory_xact_lock(1512419201)');
+                $db->exec('RESET ROLE');
+                $alreadyApplied = false;
+                if ($action === 'extend_hours') {
+                    $lookup = $db->prepare('SELECT EXISTS (SELECT 1 FROM casanect.folio_items WHERE operation_key = CAST(? AS text))');
+                    $lookup->execute([$arguments[4]]);
+                    $alreadyApplied = in_array($lookup->fetchColumn(), [true, 1, '1', 't', 'true'], true);
+                }
+                if (!$alreadyApplied) {
+                    $current = $db->prepare('SELECT r.scheduled_end, a.room_id FROM casanect.reservations r JOIN casanect.reservation_room_assignments a ON a.reservation_id = r.reservation_id AND a.is_blocking WHERE r.reservation_id = CAST(? AS bigint) FOR UPDATE OF r, a');
+                    $current->execute([$id]);
+                    $assignment = $current->fetch(PDO::FETCH_ASSOC);
+                    if (!$assignment) throw new DomainException('This reservation has no active room assignment.');
+                    $interval = $action === 'extend_hours' ? '1 hour' : '1 day';
+                    $check = $db->prepare("SELECT EXISTS (SELECT 1 FROM casanect.reservation_room_assignments a JOIN casanect.reservations r ON r.reservation_id = a.reservation_id WHERE a.room_id = CAST(? AS integer) AND a.reservation_id <> CAST(? AS bigint) AND a.is_blocking AND a.starts_at >= CAST(? AS timestamptz) AND a.starts_at < CAST(? AS timestamptz) + CAST(? AS integer) * interval '$interval' + interval '1 hour' AND r.status NOT IN ('Cancelled', 'Completed') AND (r.status <> 'Pending' OR r.hold_expires_at > now() OR EXISTS (SELECT 1 FROM casanect.folios f JOIN casanect.payments p ON p.folio_id = f.folio_id WHERE f.reservation_id = r.reservation_id AND (p.status = 'verified' OR (p.method = 'qrph' AND p.status = 'pending' AND p.proof_url IS NOT NULL)))))");
+                    $check->execute([$assignment['room_id'], $id, $assignment['scheduled_end'], $assignment['scheduled_end'], $arguments[2]]);
+                    if (in_array($check->fetchColumn(), [true, 1, '1', 't', 'true'], true)) throw new DomainException('Cannot extend this stay: allow at least one hour before the next reservation checks in.');
+                }
+                $db->exec('SET LOCAL ROLE casanect_' . $user['role_name']);
+            }
             $stmt = $db->prepare($sql);
             $stmt->execute($arguments);
             if ($action === 'cancel' && $user['role_name'] === 'guest') {
@@ -296,10 +328,14 @@ try {
         $db->query('SELECT pg_advisory_xact_lock(1512419201)');
         $quote = booking_quote($db, $data);
         if (!$quote['is_available'] || !$quote['fits_occupancy']) throw new DomainException('This room is unavailable for the selected stay or guest count.');
-        if (new DateTimeImmutable($quote['starts_at']) <= new DateTimeImmutable('now')) throw new DomainException('Choose a future check-in time.');
-        $stmt = $db->prepare("CALL casanect.sp_create_reservation(CAST(? AS bigint), CAST(? AS text), CAST(? AS date), CAST(? AS integer), CAST(? AS integer), CAST(? AS integer[]), CAST(? AS integer), CAST(? AS text), 'online'::text, NULL::bigint, NULL::text, NULL::text, NULL::text, NULL::text, NULL::bigint, NULL::text)");
-        $stmt->execute([$user['user_id'], $data['package'], $data['date'], $data['nights'], $data['adults'], $data['ages'], $data['room'], $payment]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!booking_window_open($quote, $data['date'])) throw new DomainException('The selected stay has already ended. Please choose another date or package.');
+        if ($payment !== 'qrph' && new DateTimeImmutable($quote['starts_at']) <= new DateTimeImmutable('now')) {
+            $result = create_late_pay_at_hotel_booking($db, (int) $user['user_id'], $data, $payment, $quote);
+        } else {
+            $stmt = $db->prepare("CALL casanect.sp_create_reservation(CAST(? AS bigint), CAST(? AS text), CAST(? AS date), CAST(? AS integer), CAST(? AS integer), CAST(? AS integer[]), CAST(? AS integer), CAST(? AS text), 'online'::text, NULL::bigint, NULL::text, NULL::text, NULL::text, NULL::text, NULL::bigint, NULL::text)");
+            $stmt->execute([$user['user_id'], $data['package'], $data['date'], $data['nights'], $data['adults'], $data['ages'], $data['room'], $payment]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
         if (!$result || empty($result['p_reservation_id'])) throw new RuntimeException('Reservation result missing');
         if ($data['addons']) {
             $stmt = $db->prepare('CALL casanect.sp_reserve_booking_addons(CAST(? AS bigint), CAST(? AS bigint), CAST(? AS jsonb))');

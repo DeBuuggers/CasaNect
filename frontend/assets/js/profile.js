@@ -45,18 +45,15 @@ cancelForm.addEventListener('submit', async event => {
   finally { submit.disabled = false; cancelBack.disabled = false; cancelReason.disabled = false; }
 });
 
-function showBookingBill(data, money, receipt = false) {
+function showBookingBill(data, money) {
   const dialog = document.createElement('dialog'); dialog.className = 'profile-bill-dialog';
   dialog.setAttribute('aria-labelledby', 'profile-bill-title');
   const header = document.createElement('div'); header.className = 'profile-bill-heading';
   const heading = document.createElement('div');
-  const eyebrow = document.createElement('span'); eyebrow.className = 'profile-bill-eyebrow'; eyebrow.textContent = receipt ? 'Receipt' : 'Booking details';
-  const title = document.createElement('h3'); title.id = 'profile-bill-title'; title.textContent = receipt ? 'Your receipt' : 'Your Bill';
-  const reference = document.createElement('p'); reference.textContent = receipt ? `Receipt ${data.receipt_number} · ${data.booking_reference}` : data.booking_reference;
+  const eyebrow = document.createElement('span'); eyebrow.className = 'profile-bill-eyebrow'; eyebrow.textContent = 'Booking details';
+  const title = document.createElement('h3'); title.id = 'profile-bill-title'; title.textContent = 'Your Bill';
+  const reference = document.createElement('p'); reference.textContent = data.booking_reference;
   heading.append(eyebrow, title, reference);
-  if (receipt && (data.guest_name || data.room_number)) {
-    const guest = document.createElement('p'); guest.textContent = [data.guest_name, data.room_number ? `Room ${data.room_number}` : ''].filter(Boolean).join(' · '); heading.append(guest);
-  }
   const close = document.createElement('button'); close.type = 'button'; close.className = 'profile-bill-close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×'; close.addEventListener('click', () => dialog.close());
   header.append(heading, close);
   const lines = document.createElement('div'); lines.className = 'profile-bill-lines';
@@ -72,14 +69,12 @@ function showBookingBill(data, money, receipt = false) {
     addLine(totals, 'Subtotal', money.format(Number(data.bill.subtotal)));
     if (Number(data.bill.discount) > 0) addLine(totals, 'Discount', `−${money.format(Number(data.bill.discount))}`);
     if (Number(data.bill.receipt_fee) > 0) addLine(totals, 'Receipt Fee', money.format(Number(data.bill.receipt_fee)));
-    addLine(totals, 'Total', money.format(Number(receipt ? data.final_total : data.bill.total)), true);
+    addLine(totals, 'Total', money.format(Number(data.bill.total)), true);
   }
-  if (!receipt) {
-    addLine(totals, 'Verified Payment', money.format(Number(data.paid)));
-    addLine(totals, 'Balance', money.format(Number(data.balance)), true);
-  }
+  addLine(totals, 'Verified Payment', money.format(Number(data.paid)));
+  addLine(totals, 'Balance', money.format(Number(data.balance)), true);
   dialog.append(header, lines, totals);
-  if (!receipt && Number(data.pending_amount) > 0) {
+  if (Number(data.pending_amount) > 0) {
     const pending = document.createElement('p'); pending.className = 'profile-bill-note';
     pending.textContent = `${money.format(Number(data.pending_amount))} is awaiting verification and is not yet deducted from the balance.`;
     dialog.append(pending);
@@ -163,20 +158,6 @@ async function loadBookings() {
         finally { bill.disabled = false; }
       });
       actions.append(bill);
-      if (booking.status === 'Completed') {
-        const receipt = document.createElement('button'); receipt.type = 'button'; receipt.className = 'profile-booking-button'; receipt.textContent = 'View receipt';
-        receipt.addEventListener('click', async () => {
-          receipt.disabled = true;
-          cardError.textContent = '';
-          try {
-            const response = await fetch(`../../../backend/api/bookings.php?action=receipt&reservation_id=${encodeURIComponent(booking.reservation_id)}`); const result = await response.json();
-            if (!response.ok) throw new Error(result.message || 'Could not load the receipt.');
-            showBookingBill(result.receipt, money, true);
-          } catch (error) { cardError.textContent = error.message || 'Could not load the receipt.'; }
-          finally { receipt.disabled = false; }
-        });
-        actions.append(receipt);
-      }
       if (booking.can_pay_qrph) {
         const pay = document.createElement('button');
         pay.type = 'button';

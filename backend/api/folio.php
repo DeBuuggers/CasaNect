@@ -63,7 +63,7 @@ try {
     $reservation = api_id($_POST['reservation_id'] ?? null);
     if ($action === 'discount' || $action === 'receipt') {
         $value = $action === 'discount' ? api_id($_POST['discount_id'] ?? null) : ($_POST['receipt_type'] ?? '');
-        if ($action === 'receipt' && !in_array($value, ['digital', 'physical'], true)) throw new InvalidArgumentException('Choose digital or physical receipt.');
+        if ($action === 'receipt' && !in_array($value, ['digital', 'physical'], true)) throw new InvalidArgumentException('Choose a valid receipt option.');
         with_database_role($actor['role_name'], function (PDO $db) use ($actor, $action, $reservation, $value): void {
             if ($action === 'discount') {
                 $lookup = $db->prepare('SELECT * FROM casanect.fn_get_discount_types(CAST(? AS bigint),false)');

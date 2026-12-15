@@ -9,7 +9,7 @@
   const badge = document.getElementById(admin ? 'admin-notification-badge' : 'client-notification-badge');
   const endpoint = '../../../backend/api/notifications.php';
   const authenticated = Boolean(admin) || root.dataset.authenticated === 'true';
-  let items = [], next = null, unread = 0, view = 'all', loading = false, polling = false, deleting = false;
+  let items = [], next = null, unread = 0, view = 'all', loading = false, polling = false, deleting = false, sessionChanged = false;
 
   function showError(message) {
     if (admin) { const error = document.getElementById('admin-notification-error'); error.textContent = message; error.hidden = !message; return; }
@@ -19,8 +19,15 @@
   }
 
   async function request(url, options) {
-    const response = await fetch(url, options);
+    const response = await fetch(url, { ...options, headers: { ...options?.headers, 'X-Notification-Portal': admin ? 'admin' : 'client', 'X-Notification-User': root.dataset.userId } });
     const result = await response.json();
+    if (result.session_changed || response.status === 401) {
+      sessionChanged = true; items = []; next = null; updateCount(0);
+      list.textContent = 'Your account session has changed. Please refresh this page.';
+      if (pageList) pageList.textContent = list.textContent;
+      showError(list.textContent);
+      throw new Error(list.textContent);
+    }
     if (!response.ok) throw new Error(result.message || 'Could not load notifications.');
     return result;
   }
@@ -34,11 +41,11 @@
     if (badge) { badge.hidden = unread === 0; badge.textContent = unread > 99 ? '99+' : String(unread); }
     bell.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
     if (admin) {
-      root.querySelector('[data-notification-read-all]').disabled = deleting || unread === 0;
-      root.querySelector('[data-notification-delete-all]').disabled = deleting || !items.length;
+      root.querySelector('[data-notification-read-all]').disabled = sessionChanged || deleting || unread === 0;
+      root.querySelector('[data-notification-delete-all]').disabled = sessionChanged || deleting || !items.length;
     } else {
-      document.getElementById('clear-notifications').disabled = !authenticated || deleting || unread === 0;
-      document.getElementById('delete-all-notifications').disabled = !authenticated || deleting || !items.length;
+      document.getElementById('clear-notifications').disabled = !authenticated || sessionChanged || deleting || unread === 0;
+      document.getElementById('delete-all-notifications').disabled = !authenticated || sessionChanged || deleting || !items.length;
     }
   }
   function makeButton(label, operation) {
@@ -162,7 +169,7 @@
     if (pageList) renderList(pageList);
   }
   async function load(reset = true, allowDuringDelete = false) {
-    if (!authenticated || loading || (deleting && !allowDuringDelete) || (!reset && next === null)) return;
+    if (!authenticated || sessionChanged || loading || (deleting && !allowDuringDelete) || (!reset && next === null)) return;
     loading = true;
     try {
       const result = await request(`${endpoint}?offset=${reset ? 0 : next}`);
@@ -172,7 +179,7 @@
     finally { loading = false; }
   }
   async function poll() {
-    if (!authenticated || document.hidden || polling || deleting) return;
+    if (!authenticated || sessionChanged || document.hidden || polling || deleting) return;
     polling = true;
     try {
       const result = await request(`${endpoint}?action=count`);

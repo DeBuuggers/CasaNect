@@ -131,7 +131,14 @@ document.querySelectorAll('.auth-form').forEach((form) => {
         document.querySelector('#user-password').focus();
         submit.disabled = false;
       } else {
-        window.location.assign(body.redirect === 'admin' ? '../admin/dashboard.php' : '../../../index.php');
+        const room = new URLSearchParams(window.location.search).get('booking_room');
+        if (body.redirect !== 'admin' && form.id === 'user-login-form' && room && room.trim() && room.trim().length <= 30 && !/[\x00-\x1f\x7f]/.test(room)) {
+          const booking = new URL('booking.php', window.location.href);
+          booking.searchParams.set('room', room.trim());
+          window.location.assign(booking.href);
+        } else {
+          window.location.assign(body.redirect === 'admin' ? '../admin/dashboard.php' : '../../../index.php');
+        }
       }
     } catch (error) {
       const input = registering && ['first_name', 'last_name', 'phone', 'email'].includes(error.field) ? form.elements[error.field] : null;

@@ -4,6 +4,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../helpers/api.php';
 api_start();
 $actor = api_actor(['guest', 'staff', 'manager', 'owner', 'super_admin']);
+if (isset($_SERVER['HTTP_X_NOTIFICATION_PORTAL'], $_SERVER['HTTP_X_NOTIFICATION_USER'])) {
+    $portal = $_SERVER['HTTP_X_NOTIFICATION_PORTAL'];
+    $expectedUser = $_SERVER['HTTP_X_NOTIFICATION_USER'];
+    $expectedRole = $portal === 'client' ? $actor['role_name'] === 'guest' : ($portal === 'admin' && $actor['role_name'] !== 'guest');
+    if (!$expectedRole || !hash_equals((string) $actor['user_id'], (string) $expectedUser)) {
+        api_response(409, ['message' => 'Your account session has changed. Please refresh this page.', 'session_changed' => true]);
+    }
+}
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $action = $_GET['action'] ?? 'list';

@@ -68,15 +68,15 @@
         <div class="col-6 col-md">
           <h3>Guest Support</h3>
           <ul>
-            <li>FAQs</li>
-            <li>Booking Policy</li>
+            <li><a href="faqs.php">FAQs</a></li>
+            <li><a href="booking-policy.php">Booking Policy</a></li>
           </ul>
         </div>
         <div class="col-6 col-md">
           <h3>Legal</h3>
           <ul>
-            <li>Terms and Conditions</li>
-            <li>Privacy Policy</li>
+            <li><a href="terms-and-conditions.php">Terms and Conditions</a></li>
+            <li><a href="privacy-policy.php">Privacy Policy</a></li>
           </ul>
         </div>
       </div>
