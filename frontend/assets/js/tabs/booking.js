@@ -228,12 +228,13 @@
       button.type = 'button';
       button.className = 'calendar-day';
       button.textContent = day;
-      button.disabled = past || expired || outsideCheckoutRange || held;
+      button.disabled = past || expired || outsideCheckoutRange || held || unavailable;
       button.classList.toggle('is-booked', unavailable);
       button.classList.toggle('is-selected', !unavailable && (key === dateField.value || key === checkoutField.value));
       button.classList.toggle('in-range', !unavailable && Boolean(dateField.value && checkoutField.value && key > dateField.value && key < checkoutField.value));
       button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${isCheckoutDate ? ', selected checkout date' : past ? ', past date' : expired ? ', booking window ended' : held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
       if (held) button.title = 'Temporarily held while payment is being completed';
+      else if (unavailable) button.title = 'This date is unavailable for check-in';
       if (!unavailable && (key === dateField.value || key === checkoutField.value)) button.setAttribute('aria-pressed', 'true');
       button.addEventListener('click', () => {
         if (selectingCheckout) {
@@ -825,11 +826,12 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = day;
-        button.disabled = key < dateField.min || expired || held || (input === checkoutField && (!dateField.value || key < checkoutField.min || key > checkoutField.max));
+        button.disabled = key < dateField.min || expired || held || unavailable || (input === checkoutField && (!dateField.value || key < checkoutField.min || key > checkoutField.max));
         button.classList.toggle('is-booked', unavailable);
         button.classList.toggle('is-selected', !unavailable && key === input.value);
         button.setAttribute('aria-label', `${date.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}${held ? ', temporarily held while payment is being completed' : unavailable ? ', unavailable for this stay' : ''}`);
         if (held) button.title = 'Temporarily held while payment is being completed';
+        else if (unavailable) button.title = 'This date is unavailable for check-in';
         button.addEventListener('click', () => {
           input.value = key;
           input.dispatchEvent(new Event('input', { bubbles: true }));
