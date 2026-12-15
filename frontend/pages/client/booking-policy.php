@@ -5,7 +5,8 @@ $supportPage = [
   'title' => 'Booking',
   'accent' => 'Policy',
   'intro' => 'Everything you need to know about reserving a room and planning your stay with us.',
-  'section' => 'Your reservation, explained',
+  'section' => 'Your reservation,',
+  'section_accent' => 'explained',
   'description' => 'Please review these details before completing your reservation at Casa Eskenita.',
   'sections' => [
     ['title' => 'Reservations and Availability', 'paragraphs' => ['Select your room, package, dates, guest details, and payment method through CasaNect. Room availability is checked for the selected stay, and a reservation may remain pending until the hotel confirms it.', 'Please review your reservation details before submitting. A payment or payment screenshot does not by itself confirm a room.']],

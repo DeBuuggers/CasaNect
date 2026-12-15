@@ -157,6 +157,45 @@
     return entry;
   }
 
+  function openCalendarDay(key, roomNumber) {
+    const dialog = element('dialog', 'dash-day-dialog');
+    dialog.setAttribute('aria-labelledby', 'dash-day-dialog-title');
+    const shell = element('div', 'dash-day-dialog-shell'), header = element('header', 'dash-day-dialog-header');
+    const heading = element('div'), eyebrow = element('p', 'dash-day-dialog-eyebrow', 'BOOKING CALENDAR');
+    const title = element('h2', '', date(`${key}T12:00:00+08:00`)); title.id = 'dash-day-dialog-title';
+    const subtitle = element('p', 'dash-day-dialog-subtitle', roomNumber ? `Reservations for Room ${roomNumber}` : 'Reservations scheduled for this day');
+    heading.append(eyebrow, title, subtitle);
+    const close = element('button', 'dash-day-dialog-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close day details'); close.addEventListener('click', () => dialog.close());
+    header.append(heading, close);
+    const content = element('div', 'dash-day-dialog-content'), count = element('p', 'dash-day-dialog-count', 'Loading reservations…'), list = element('div', 'dash-day-dialog-list');
+    content.append(count, list); shell.append(header, content); dialog.append(shell); document.body.append(dialog);
+    dialog.addEventListener('close', () => { dialog.remove(); get('dash-calendar').querySelector('.is-selected .dash-day-number')?.focus({ preventScroll: true }); }, { once: true });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.showModal();
+    fetch('../../../backend/api/dashboard.php', { cache: 'no-store' }).then(async response => {
+      const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load reservations.'); return result;
+    }).then(result => {
+      if (!dialog.isConnected) return;
+      const activeRooms = new Set(result.rooms.filter(room => room.is_active).map(room => String(room.room_number)));
+      const matches = result.reservations.filter(item => item.status !== 'Cancelled' && activeRooms.has(String(item.room_number)) && (!roomNumber || String(item.room_number) === String(roomNumber)) && dateKey(item.scheduled_start) <= key && dateKey(item.scheduled_end) >= key).sort((a, b) => new Date(a.scheduled_start) - new Date(b.scheduled_start));
+      count.textContent = `${matches.length} ${matches.length === 1 ? 'reservation' : 'reservations'}`;
+      if (!matches.length) { list.append(element('p', 'dash-day-dialog-empty', 'No reservations for this date.')); return; }
+      const time = value => new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+      matches.forEach(item => {
+        const card = element('article', 'dash-day-dialog-item');
+        const top = element('div', 'dash-day-dialog-item-top'), identity = element('div');
+        identity.append(element('h3', '', `Room ${item.room_number}`), element('p', '', item.booking_reference));
+        const badge = element('span', 'dash-day-dialog-status', item.display_status || item.status); badge.dataset.status = statusClass(item);
+        top.append(identity, badge);
+        const guest = element('p', 'dash-day-dialog-guest', item.guest_name || 'Guest');
+        const times = element('div', 'dash-day-dialog-times');
+        [['Check-In', item.scheduled_start], ['Check-Out', item.scheduled_end]].forEach(([label, value]) => { const detail = element('div'); detail.append(element('span', '', label), element('strong', '', time(value))); times.append(detail); });
+        const link = element('a', 'dash-day-dialog-link', 'View Booking'); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`;
+        card.append(top, guest, times, link); list.append(card);
+      });
+    }).catch(error => { if (dialog.isConnected) { count.textContent = 'Unable to load reservations'; list.append(element('p', 'dash-day-dialog-empty', error.message || 'Please try again.')); } });
+  }
+
   function renderCalendar() {
     const calendar = get('dash-calendar'), reference = new Date(`${anchor}T12:00:00Z`), weekday = reference.getUTCDay();
     const first = calendarView === 'monthly' ? `${anchor.slice(0, 7)}-01` : anchor;
@@ -187,11 +226,12 @@
       day.classList.toggle('is-selected', key === selected); day.classList.toggle('is-today', key === data.revenue.business_date); day.classList.toggle('is-other-month', calendarView === 'monthly' && key.slice(0, 7) !== anchor.slice(0, 7));
       const dayAvailability = availability.get(key.slice(0, 7))?.days.get(key);
       const unavailable = Boolean(dayAvailability && dayAvailability.is_future && dayAvailability.is_booked);
-      const button = element('button', 'dash-day-number', String(Number(key.slice(-2)))); button.type = 'button'; button.classList.toggle('is-unavailable', unavailable); button.setAttribute('aria-label', `${key}${unavailable ? ', unavailable for arrival' : ''}`); button.addEventListener('click', () => { selected = key; renderCalendar(); }); day.append(button);
+      const button = element('button', 'dash-day-number', String(Number(key.slice(-2)))); button.type = 'button'; button.classList.toggle('is-unavailable', unavailable); button.setAttribute('aria-label', `View reservations for ${key}${unavailable ? ', unavailable for arrival' : ''}`); day.append(button);
       const events = element('div', 'dash-day-events');
       const dayItems = visibleReservations.filter(item => item.status !== 'Cancelled' && dateKey(item.scheduled_start) <= key && dateKey(item.scheduled_end) >= key);
-      dayItems.slice(0, 2).forEach(item => { const label = item.status === 'Completed' ? 'Completed' : item.display_status; const text = `Room ${item.room_number} · ${label}`; const link = element('a', 'dash-calendar-pill', text); link.title = text; link.dataset.status = statusClass(item); link.href = `reservations-billing.php?reservation_id=${encodeURIComponent(item.reservation_id)}`; events.append(link); });
-      if (dayItems.length > 2) { const more = element('a', 'dash-more', `+${dayItems.length - 2} more`); more.href = 'reservations-billing.php'; events.append(more); }
+      dayItems.slice(0, 2).forEach(item => { const label = item.status === 'Completed' ? 'Completed' : item.display_status; const text = `Room ${item.room_number} · ${label}`; const pill = element('span', 'dash-calendar-pill', text); pill.title = text; pill.dataset.status = statusClass(item); events.append(pill); });
+      if (dayItems.length > 2) events.append(element('span', 'dash-more', `+${dayItems.length - 2} more`));
+      day.addEventListener('click', () => { selected = key; renderCalendar(); openCalendarDay(key, selectedRoom?.room_number || ''); });
       day.append(events); calendar.append(day);
     }
     root.querySelectorAll('[data-calendar-view]').forEach(button => { const isActive = button.dataset.calendarView === calendarView; button.classList.toggle('is-active', isActive); button.setAttribute('aria-pressed', String(isActive)); });

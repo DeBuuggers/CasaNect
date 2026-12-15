@@ -5,7 +5,8 @@ $supportPage = [
   'title' => 'Terms and',
   'accent' => 'Conditions',
   'intro' => 'Please review the terms that apply when using CasaNect and reserving a stay at Casa Eskenita.',
-  'section' => 'Using CasaNect',
+  'section' => 'Using',
+  'section_accent' => 'Casa Eskenita',
   'description' => 'These terms help keep the booking process clear for every guest.',
   'sections' => [
     ['title' => 'Using the Website', 'paragraphs' => ['CasaNect lets guests explore rooms, request reservations, manage account details, and view booking updates for Casa Eskenita. Please use the website responsibly and provide accurate information when creating an account or making a reservation.']],

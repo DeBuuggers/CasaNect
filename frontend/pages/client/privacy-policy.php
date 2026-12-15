@@ -5,7 +5,8 @@ $supportPage = [
   'title' => 'Privacy',
   'accent' => 'Policy',
   'intro' => 'Learn how information provided through CasaNect is used to support your stay at Casa Eskenita.',
-  'section' => 'Your information matters',
+  'section' => 'Your information',
+  'section_accent' => 'matters',
   'description' => 'This notice describes the information involved in using the website and requesting a reservation.',
   'sections' => [
     ['title' => 'Information You Provide', 'paragraphs' => ['When you create an account or make a booking, you may provide your name, contact details, address information, room and stay preferences, and guest details. If you pay through the QR payment option, you may also submit a payment screenshot for staff verification.']],

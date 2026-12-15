@@ -366,6 +366,36 @@
     button.addEventListener('click', async () => { button.disabled = true; try { await operation(); } catch (error) { errorTarget.textContent = error.message || 'Could not update booking.'; } finally { button.disabled = false; } });
     return button;
   }
+  async function showReservationGuests(booking) {
+    const response = await fetch(`../../../backend/api/bookings.php?action=detail&reservation_id=${encodeURIComponent(booking.reservation_id)}`, { cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok || !result.booking) throw new Error(result.message || 'Could not load guests.');
+    const details = result.booking;
+    const adults = Number(details.adults) || 0;
+    const ages = Array.isArray(details.child_ages) ? details.child_ages : [];
+    const dialog = document.createElement('dialog'); dialog.className = 'rb-guests-dialog'; dialog.setAttribute('aria-labelledby', 'rb-guests-title');
+    const shell = document.createElement('div'); shell.className = 'rb-guests-dialog-scroll';
+    const header = document.createElement('header'); header.className = 'rb-guests-header';
+    const heading = document.createElement('div'), eyebrow = document.createElement('p'), title = document.createElement('h2'), caption = document.createElement('p');
+    eyebrow.className = 'rb-guests-eyebrow'; eyebrow.textContent = 'RESERVATION DETAILS';
+    title.id = 'rb-guests-title'; title.append('Reservation ', Object.assign(document.createElement('em'), { textContent: 'Guests' }));
+    caption.textContent = `${details.booking_reference} · Room ${details.room_number}`;
+    heading.append(eyebrow, title, caption);
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'rb-guests-close'; close.setAttribute('aria-label', 'Close guest list'); close.textContent = '×'; close.addEventListener('click', () => dialog.close());
+    header.append(heading, close); shell.append(header);
+    const counts = document.createElement('div'); counts.className = 'rb-guests-counts';
+    [[adults, adults === 1 ? 'Adult' : 'Adults'], [ages.length, ages.length === 1 ? 'Child' : 'Children']].forEach(([count, label]) => { const item = document.createElement('div'), number = document.createElement('strong'), text = document.createElement('span'); number.textContent = count; text.textContent = label; item.append(number, text); counts.append(item); });
+    shell.append(counts);
+    const list = document.createElement('div'); list.className = 'rb-guests-list';
+    const addRow = (initial, label, value) => { const row = document.createElement('div'), icon = document.createElement('span'), copy = document.createElement('div'), name = document.createElement('strong'), note = document.createElement('small'); row.className = 'rb-guests-row'; icon.className = 'rb-guests-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = initial; name.textContent = label; note.textContent = value; copy.append(name, note); row.append(icon, copy); list.append(row); };
+    addRow('G', details.guest_name || 'Not Provided', 'Primary Guest');
+    if (adults > 1) addRow('A', `${adults - 1} Additional ${adults - 1 === 1 ? 'Adult' : 'Adults'}`, 'Names are not collected during booking');
+    ages.forEach((age, index) => { const years = Number(age); const label = Number.isInteger(years) && years >= 0 ? (years === 0 ? 'Under 1 year old' : `${years} ${years === 1 ? 'year' : 'years'} old`) : 'Age Not Provided'; addRow('C', `Child ${index + 1}`, label); });
+    shell.append(list); dialog.append(shell); document.body.append(dialog);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.showModal();
+  }
   function reservationDialog(message, initialValue = null) {
     return new Promise(resolve => {
       const isInput = initialValue !== null;
@@ -393,6 +423,15 @@
   }
   const askConfirm = message => reservationDialog(message);
   const askInput = (message, value = '') => reservationDialog(message, value);
+  function showReservationError(message) {
+    const dialog = document.createElement('dialog'); dialog.className = 'rb-prompt-dialog'; dialog.setAttribute('aria-labelledby', 'rb-extension-error-title');
+    const title = document.createElement('h2'); title.id = 'rb-extension-error-title'; title.append('Unable to ', Object.assign(document.createElement('em'), { textContent: 'Extend' }));
+    const description = document.createElement('p'); description.textContent = message; description.setAttribute('role', 'alert');
+    const actions = document.createElement('div'); actions.className = 'rb-prompt-actions';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'rb-prompt-primary'; close.textContent = 'Okay'; close.addEventListener('click', () => dialog.close());
+    actions.append(close); dialog.append(title, description, actions); document.body.append(dialog);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true }); dialog.showModal(); close.focus();
+  }
   function styleQueueActions(cell) {
     const group = document.createElement('div');
     group.className = 'rb-queue-actions';
@@ -411,7 +450,7 @@
   }
   function setupFolioAddonDropdown(select, dialog) {
     const wrapper = document.createElement('div'); wrapper.className = 'rb-folio-dropdown';
-    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'rb-folio-dropdown-trigger'; trigger.disabled = select.disabled; trigger.setAttribute('aria-label', 'Choose Add-On'); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'rb-folio-dropdown-trigger'; trigger.disabled = select.disabled; trigger.setAttribute('aria-label', select.getAttribute('aria-label') || 'Choose Add-On'); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
     const value = document.createElement('span'), arrow = document.createElement('span'); arrow.className = 'rb-folio-dropdown-arrow'; arrow.setAttribute('aria-hidden', 'true'); trigger.append(value, arrow); wrapper.append(trigger); select.after(wrapper); select.hidden = true;
     const menu = document.createElement('div'); menu.className = 'rb-folio-dropdown-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true; dialog.append(menu);
     const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
@@ -578,14 +617,17 @@
       const notice = document.createElement('p'); notice.className = 'rb-folio-addon-info'; notice.textContent = 'Add-ons cannot be added to this reservation because its bill can no longer be changed.';
       section.append(title, notice); dialog.append(section);
     }
+    let chargeSection = null;
     if (canChange) {
-      const section = document.createElement('section'); section.className = 'rb-live-folio-addons';
-      const title = document.createElement('h3'); title.textContent = 'Additional Charges'; section.append(title);
+      const section = document.createElement('section'); section.className = 'rb-stay-charges'; chargeSection = section;
+      const title = document.createElement('h3'); title.textContent = 'Stay Charges & Check-Out'; section.append(title);
       const rates = details.charge_rates || {};
-      const note = document.createElement('p'); note.className = 'rb-folio-addon-info';
-      note.textContent = `Extra Hour: ${rates.ADD_EXTENSION != null ? money(rates.ADD_EXTENSION) + ' per hour' : 'Rate unavailable'} · Lost Key: ${rates.LOST_KEY != null ? money(rates.LOST_KEY) : 'Rate unavailable'}. A lost key is recorded during Check-Out Inspection.`;
-      section.append(note);
+      const note = document.createElement('p'); note.className = 'rb-stay-charges-intro'; note.textContent = 'Manage stay extensions and complete the room inspection before check-out.'; section.append(note);
+      const prices = document.createElement('div'); prices.className = 'rb-stay-charge-rates';
+      [['Extra Hour', rates.ADD_EXTENSION, ' / hour'], ['Lost Key', rates.LOST_KEY, '']].forEach(([name, price, unit]) => { const item = document.createElement('div'), label = document.createElement('span'), amount = document.createElement('strong'); label.textContent = name; amount.textContent = price != null ? money(price) + unit : 'Rate Unavailable'; item.append(label, amount); prices.append(item); });
+      section.append(prices);
       if (details.status === 'Checked-In') {
+        const extendError = document.createElement('p'); extendError.className = 'rb-stay-charge-error'; extendError.setAttribute('role', 'alert');
         const extend = actionButton('Extend Stay', async () => {
           const response = await fetch('../../../backend/api/bookings.php?action=hourly_rate');
           const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Could not load the hourly rate.');
@@ -596,8 +638,8 @@
           const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
           await changeBooking('extend_hours', booking, { hours: hours.trim(), expected_rate: String(result.hourly_rate), operation_key: key });
           dialog.close(); await showDetails(booking);
-        }, dialogError);
-        section.append(extend);
+        }, extendError);
+        section.append(extend, extendError);
       }
       dialog.append(section);
     }
@@ -639,22 +681,22 @@
       if (needsReview) {
         const notice = document.createElement('p');
         notice.textContent = 'Approve the early checkout request before inspection or checkout.';
-        dialog.append(notice);
+        (chargeSection || dialog).append(notice);
       } else if (!details.inspection) {
-        const form = document.createElement('form'); form.className = 'rb-live-folio-addons';
+        const form = document.createElement('form'); form.className = 'rb-stay-inspection';
         const title = document.createElement('h3'); title.textContent = 'Check-Out Inspection'; form.append(title);
-        const key = document.createElement('select'); key.required = true; key.setAttribute('aria-label','Key returned');
-        [['','Key returned?'],['true','Yes'],['false',`No — Lost Key (${details.charge_rates?.LOST_KEY != null ? money(details.charge_rates.LOST_KEY) : 'fee applies'})`]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; key.append(option); }); form.append(key);
+        const key = document.createElement('select'); key.setAttribute('aria-label','Key returned');
+        [['','Select an Option'],['true','Yes, Returned'],['false',`No — Lost Key (${details.charge_rates?.LOST_KEY != null ? money(details.charge_rates.LOST_KEY) : 'fee applies'})`]].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; key.append(option); }); const keyLabel = document.createElement('label'); keyLabel.append('Key Returned', key); form.append(keyLabel);
         const condition = document.createElement('select'); condition.setAttribute('aria-label','Room condition');
-        [['good','Good'],['needs_attention','Needs attention'],['damaged','Damaged']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; condition.append(option); }); form.append(condition);
-        const notes = document.createElement('textarea'); notes.maxLength = 1000; notes.placeholder = 'Inspection notes (optional)'; notes.setAttribute('aria-label','Inspection notes'); form.append(notes);
-        const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button secondary'; submit.textContent = 'Save inspection'; form.append(submit);
+        [['good','Good'],['needs_attention','Needs Attention'],['damaged','Damaged']].forEach(([value,label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; condition.append(option); }); const conditionLabel = document.createElement('label'); conditionLabel.append('Room Condition', condition); form.append(conditionLabel);
+        const notes = document.createElement('textarea'); notes.maxLength = 1000; notes.rows = 2; notes.placeholder = 'Add any inspection notes'; notes.setAttribute('aria-label','Inspection notes'); const notesLabel = document.createElement('label'); notesLabel.className = 'rb-stay-inspection-notes'; notesLabel.append('Notes (Optional)', notes); form.append(notesLabel);
+        const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'rb-button rb-live-folio-primary'; submit.textContent = 'Save Inspection'; form.append(submit);
         const error = document.createElement('p'); error.setAttribute('role','alert'); form.append(error);
-        form.addEventListener('submit', async event => { event.preventDefault(); submit.disabled = true; try { await changeBooking('inspect', booking, { key_returned:key.value, room_condition:condition.value, notes:notes.value }); dialog.close(); await showDetails(booking); } catch (problem) { error.textContent = problem.message; } finally { submit.disabled = false; } });
-        dialog.append(form);
+        form.addEventListener('submit', async event => { event.preventDefault(); if (!key.value) { error.textContent = 'Please select whether the key was returned.'; return; } error.textContent = ''; submit.disabled = true; try { await changeBooking('inspect', booking, { key_returned:key.value, room_condition:condition.value, notes:notes.value }); dialog.close(); await showDetails(booking); } catch (problem) { error.textContent = problem.message; } finally { submit.disabled = false; } });
+        (chargeSection || dialog).append(form); setupFolioAddonDropdown(key, dialog); setupFolioAddonDropdown(condition, dialog);
       } else {
-        const inspection = document.createElement('p'); inspection.textContent = `Inspection completed · Key ${details.inspection.key_returned ? 'returned' : 'not returned'} · ${details.inspection.room_condition.replaceAll('_',' ')}`; dialog.append(inspection);
-        if (Number(details.balance) === 0) dialog.append(actionButton('Complete checkout', async () => { if (await askConfirm('Complete checkout and issue the receipt?')) { await changeBooking('checkout', booking); dialog.close(); } }, dialogError));
+        const inspection = document.createElement('p'); inspection.className = 'rb-stay-inspection-complete'; inspection.textContent = `Inspection completed · Key ${details.inspection.key_returned ? 'returned' : 'not returned'} · ${details.inspection.room_condition.replaceAll('_',' ')}`; (chargeSection || dialog).append(inspection);
+        if (Number(details.balance) === 0) (chargeSection || dialog).append(actionButton('Complete Check-Out', async () => { if (await askConfirm('Complete checkout and issue the receipt?')) { await changeBooking('checkout', booking); dialog.close(); } }, dialogError));
       }
     }
     if (details.status === 'Completed') {
@@ -891,17 +933,13 @@
           if (Number(booking.paid) > 0 && !await askConfirm('Verified payments are not automatically refunded. Continue?')) return;
           const reason = await askInput('Cancellation reason:'); if (reason?.trim()) await changeBooking('cancel', booking, { reason });
         }));
-        if (['Pending','Confirmed','Checked-In','To Be Reviewed'].includes(booking.status)) actions.append(actionButton('Guests', async () => {
-          const adults = await askInput('Number of adults:', String(booking.adults)); if (adults === null) return;
-          const children = await askInput('Child ages in years, separated by commas (leave blank if none):', ''); if (children === null) return;
-          const ages = children.trim() ? children.split(',').map(age => age.trim()) : [];
-          if (!/^\d+$/.test(adults.trim()) || ages.some(age => !/^\d+$/.test(age))) throw new Error('Enter whole-number guest counts and ages.');
-          await changeBooking('guests', booking, { adults: adults.trim(), ages });
-        }));
-        if (['Confirmed','Checked-In','To Be Reviewed'].includes(booking.status) && booking.package_code === 'OVERNIGHT') actions.append(actionButton('Extend nights', async () => {
+        if (['Pending','Confirmed','Checked-In','To Be Reviewed'].includes(booking.status)) actions.append(actionButton('Guests', () => showReservationGuests(booking)));
+        if (['Confirmed','Checked-In','To Be Reviewed'].includes(booking.status) && booking.package_code === 'OVERNIGHT') actions.append(actionButton('Extend Nights', async () => {
           const nights = await askInput('Additional nights:', '1'); if (nights === null) return;
-          if (!/^[1-9]\d*$/.test(nights.trim())) throw new Error('Enter a valid number of nights.');
-          await changeBooking('extend', booking, { nights: nights.trim() });
+          try {
+            if (!/^[1-9]\d*$/.test(nights.trim())) throw new Error('Enter a valid number of nights.');
+            await changeBooking('extend', booking, { nights: nights.trim() });
+          } catch (error) { showReservationError(error.message || 'Could not extend this stay.'); }
         }));
         if (booking.status === 'To Be Reviewed' && booking.early_checkout_status === 'requested') {
           actions.append(actionButton('Approve early checkout', async () => { if (await askConfirm('Approve this early checkout request?')) await changeBooking('review_early', booking, { approve: 'true', reason: '' }); }));
